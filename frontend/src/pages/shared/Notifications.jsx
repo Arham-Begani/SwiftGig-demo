@@ -40,10 +40,10 @@ export default function Notifications() {
         groups.map((g) => (
           <section key={g.day} className="mb-8">
             <h2 className="mb-1 text-sm font-medium text-muted">{g.day}</h2>
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
               {g.items.map((n) => (
                 <li key={n.id}>
-                  <Link to={n.link || "/"} className="flex gap-3 py-4 hover:bg-hover sm:-mx-3 sm:rounded-lg sm:px-3">
+                  <Link to={n.link || "/"} className="flex gap-3 px-4 py-4 transition-colors hover:bg-hover">
                     <Avatar src={n.fromPhoto} name={n.fromName || "SwiftGig"} size={36} />
                     <div className="min-w-0 flex-1">
                       <p className={cx("leading-snug", !n.read && "font-medium")}>{notifTitle(n)}</p>

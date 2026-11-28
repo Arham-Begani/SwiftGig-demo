@@ -34,7 +34,7 @@ export default function Messages() {
   }, [conversations.data, q, me.uid]);
 
   return (
-    <div className={cx("flex lg:h-[calc(100dvh-4rem)]", conversationId && "h-dvh")}>
+    <div className={cx("flex lg:h-dvh", conversationId && "h-dvh")}>
       {/* List */}
       <aside className={cx("w-full shrink-0 flex-col border-line lg:flex lg:w-[360px] lg:border-r", conversationId ? "hidden" : "flex")}>
         <div className="px-4 pb-4 pt-6 sm:px-6 lg:pt-8">
@@ -221,9 +221,9 @@ function Thread({ conversationId, me }) {
                     <div
                       className={cx(
                         "max-w-[80%] overflow-hidden text-[15px] leading-snug sm:max-w-[65%]",
-                        m.imageUrl ? "rounded-xl border border-line" : "rounded-xl px-3 py-2",
+                        m.imageUrl ? "rounded-2xl border border-line" : "rounded-[20px] px-3.5 py-2.5",
                         mine ? "bg-ink text-on-ink" : "border border-line bg-surface",
-                        tail && !m.imageUrl && (mine ? "rounded-br-sm" : "rounded-bl-sm")
+                        tail && !m.imageUrl && (mine ? "rounded-br-md" : "rounded-bl-md")
                       )}
                     >
                       {m.imageUrl ? (
@@ -266,9 +266,9 @@ function Thread({ conversationId, me }) {
             rows={1}
             placeholder={t("Message")}
             aria-label={t("Message")}
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-[15px] outline-none placeholder:text-muted focus:border-ink"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-line-strong bg-surface px-3 py-2.5 text-[15px] outline-none placeholder:text-muted focus:border-ink"
           />
-          <button type="submit" disabled={!text.trim() || sending} className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink text-on-ink transition-opacity disabled:opacity-30" aria-label={t("Send")}>
+          <button type="submit" disabled={!text.trim() || sending} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-30" aria-label={t("Send")}>
             <ArrowUp className="size-5" />
           </button>
         </div>

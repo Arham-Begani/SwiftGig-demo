@@ -30,7 +30,7 @@ export default function Help() {
     <Page size="narrow">
       <PageTitle title={t("Help")} subtitle={t("Answers to the questions people ask most.")} back={{ fallback: "/profile" }} />
       <Section>
-        <div className="divide-y divide-line border-y border-line">
+        <div className="divide-y divide-line px-5 rounded-2xl border border-line bg-surface shadow-card">
           {items.map(([q, a]) => (
             <details key={q} className="group py-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
@@ -77,7 +77,7 @@ function Ask({ role }) {
         <Textarea value={q} onChange={(e) => setQ(e.target.value)} rows={3} maxLength={500} aria-label={t("Your question")} placeholder={t("e.g. Can I accept two jobs on the same day?")} />
         <Button type="submit" className="mt-3" loading={busy} disabled={!q.trim()}>{t("Ask")}</Button>
       </form>
-      {answer && <p className="mt-5 whitespace-pre-wrap rounded-lg bg-sunken p-4 leading-relaxed">{answer}</p>}
+      {answer && <p className="mt-5 whitespace-pre-wrap rounded-2xl bg-sunken p-5 leading-relaxed">{answer}</p>}
     </Section>
   );
 }

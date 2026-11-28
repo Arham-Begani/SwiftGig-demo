@@ -163,7 +163,7 @@ export default function Profile() {
       {isWorker && <MyGigId me={me} />}
 
       <Section title={t("Settings")}>
-        <div className="divide-y divide-line border-y border-line">
+        <div className="divide-y divide-line px-5 rounded-2xl border border-line bg-surface shadow-card">
           <div className="py-4">
             <label htmlFor="profile-lang" className="mb-2.5 block text-[15px]">{t("Language")}</label>
             <LanguageSelect id="profile-lang" className="max-w-md" />

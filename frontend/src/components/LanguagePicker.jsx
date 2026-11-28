@@ -34,7 +34,7 @@ export function LanguageRow({ className }) {
           onClick={() => choose(l.code)}
           aria-pressed={lang === l.code}
           className={cx(
-            "rounded-md px-2 py-1 text-[14px] transition-colors",
+            "rounded-full px-2.5 py-1 text-[14px] transition-colors",
             lang === l.code ? "bg-ink font-medium text-on-ink" : "text-ink-2 hover:bg-hover hover:text-ink"
           )}
         >

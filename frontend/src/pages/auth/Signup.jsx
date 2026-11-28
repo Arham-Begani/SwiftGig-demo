@@ -62,7 +62,7 @@ export default function Signup() {
         <Field label={t("Password")} hint={t("At least 6 characters.")} error={errors.password}>
           {(id, bad) => <Input id={id} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} invalid={bad} />}
         </Field>
-        {errors.form && <p role="alert" className="rounded-lg bg-bad-wash px-3 py-2.5 text-sm text-bad">{errors.form}</p>}
+        {errors.form && <p role="alert" className="rounded-xl bg-bad-wash px-4 py-3 text-sm text-bad">{errors.form}</p>}
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           {t("Continue")}
         </Button>

@@ -111,13 +111,13 @@ export default function GigId({ publicView = false }) {
       {/* The record */}
       <section className="mt-10">
         <h2 className="font-display text-[28px]">{t("Verified record")}</h2>
-        <dl className="mt-3 grid grid-cols-2 border-y border-line sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Figure label={t("Jobs done")} value={w.completedGigs} />
-          <Figure label={t("Rating")} value={w.totalRatings ? w.rating.toFixed(1) : "—"} sub={w.totalRatings ? tn(w.totalRatings, "{n} review", "{n} reviews") : t("No reviews yet")} className="border-l pl-4" />
-          <Figure label={t("Respect")} value={respect} sub={tn(posts.data.length, "{n} post", "{n} posts")} className="border-t pr-4 sm:border-l sm:border-t-0 sm:pl-4" />
-          <Figure label={t("Verified photos")} value={verifiedPosts} sub={since ? t("Since {date}", { date: formatDate(since, { month: "short", year: "numeric" }) }) : undefined} className="border-l border-t pl-4 sm:border-t-0" />
+          <Figure label={t("Rating")} value={w.totalRatings ? w.rating.toFixed(1) : "—"} sub={w.totalRatings ? tn(w.totalRatings, "{n} review", "{n} reviews") : t("No reviews yet")} />
+          <Figure label={t("Respect")} value={respect} sub={tn(posts.data.length, "{n} post", "{n} posts")} />
+          <Figure label={t("Verified photos")} value={verifiedPosts} sub={since ? t("Since {date}", { date: formatDate(since, { month: "short", year: "numeric" }) }) : undefined}  />
         </dl>
-        <p className="mt-3 flex gap-2 text-[13px] text-muted">
+        <p className="mt-3 flex gap-2 rounded-2xl bg-good-wash px-4 py-3 text-[13px] text-ink-2">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" />
           {t("Jobs and ratings are recorded by SwiftGig when a customer confirms the work. Workers can't edit them.")}
         </p>
@@ -126,9 +126,9 @@ export default function GigId({ publicView = false }) {
       {/* Trades */}
       {trades.length > 0 && (
         <Section title={t("Trades")} className="mt-10">
-          <ul className="border-t border-line">
+          <ul className="divide-y divide-line rounded-2xl border border-line bg-surface px-4 shadow-card">
             {trades.map((tr) => (
-              <li key={tr.id} className="flex items-baseline gap-2 border-b border-line py-3">
+              <li key={tr.id} className="flex items-baseline gap-2 py-3">
                 <span className="text-[15px]">{serviceLabel(tr.id)}</span>
                 <span className="mb-1 flex-1 border-b border-dotted border-line-strong" aria-hidden="true" />
                 <span className="font-mono text-[13px] text-ink-2">
@@ -160,9 +160,9 @@ export default function GigId({ publicView = false }) {
         {reviews.loading ? (
           <Placeholder className="h-20" />
         ) : reviews.data.length ? (
-          <ol className="border-t border-line">
+          <ol className="divide-y divide-line rounded-2xl border border-line bg-surface px-4 shadow-card">
             {reviews.data.map((r) => (
-              <li key={r.id} className="grid grid-cols-[64px_1fr] gap-x-3 border-b border-line py-4">
+              <li key={r.id} className="grid grid-cols-[64px_1fr] gap-x-3 py-4">
                 <span className="pt-0.5 font-mono text-[12px] text-muted">{formatDate(r.createdAt, { day: "2-digit", month: "short" })}<br />{toDate(r.createdAt)?.getFullYear()}</span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -185,12 +185,12 @@ export default function GigId({ publicView = false }) {
 
       {w.bio && (
         <Section title={t("About {name}", { name: first })} className="mt-10">
-          <p className="whitespace-pre-wrap leading-relaxed text-ink-2">{w.bio}</p>
+          <p className="whitespace-pre-wrap rounded-2xl border border-line bg-surface p-4 leading-relaxed text-ink-2 shadow-card">{w.bio}</p>
           {w.city && <p className="mt-2 text-sm text-muted">{t("Works in and around {city}", { city: w.city })}</p>}
         </Section>
       )}
 
-      <footer className="mt-12 rounded-xl border border-line bg-surface p-4 text-[13px] text-muted">
+      <footer className="mt-12 rounded-3xl border border-line bg-surface p-5 text-[13px] text-muted shadow-card">
         <p className="flex items-center gap-1.5 font-medium text-ink">
           <Check className="size-4 text-good" strokeWidth={3} />
           {t("SwiftGig Gig ID")} <span className="font-mono">SG-{docketNo(w.uid)}</span>
@@ -206,7 +206,7 @@ export default function GigId({ publicView = false }) {
 
 function Figure({ label, value, sub, className = "" }) {
   return (
-    <div className={`border-line py-4 ${className}`}>
+    <div className={`rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card ${className}`}>
       <dt className="docket-label">{label}</dt>
       <dd className="mt-1.5 font-display text-[34px] leading-none">{value}</dd>
       {sub && <dd className="mt-1 text-[13px] text-muted">{sub}</dd>}
@@ -243,8 +243,8 @@ function PublicFrame({ children }) {
             <Wordmark />
           </Link>
           <div className="flex items-center gap-2">
-            <Link to="/login" className="rounded-lg px-3 py-2 text-sm hover:bg-hover">{t("Sign in")}</Link>
-            <Link to="/signup" className="rounded-lg bg-ink px-3 py-2 text-sm font-medium text-on-ink">{t("Join SwiftGig")}</Link>
+            <Link to="/login" className="rounded-full px-3.5 py-2 text-sm hover:bg-hover">{t("Sign in")}</Link>
+            <Link to="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-on-ink">{t("Join SwiftGig")}</Link>
           </div>
         </div>
         <div className="mx-auto max-w-[720px] px-4 pb-2 sm:px-6">

@@ -200,7 +200,7 @@ export default function PostJob() {
         </form>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-8">
             <Preview job={preview} />
           </div>
         </aside>

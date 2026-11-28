@@ -38,16 +38,16 @@ const steps = () => [
 export default function AuthLayout({ children }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between border-r border-line px-12 py-10 lg:flex xl:px-20">
+      <aside className="m-3 hidden flex-col justify-between rounded-[32px] border border-line bg-rail px-12 py-10 lg:flex xl:px-16">
         <Link to="/login" aria-label="SwiftGig">
           <Wordmark className="text-[22px]" />
         </Link>
         <div className="max-w-md">
           <h1 className="font-display text-[64px] xl:text-[76px]">
-            {t("Small jobs, done by people nearby.")}
+            {t("Get hired. Get recognised.")}
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-2">
-            {t("Get a tap fixed, a flat cleaned or a fan fitted. Or earn by doing that work in your own area.")}
+            {t("Hire skilled people nearby — and every job they finish builds a Gig ID that's theirs to keep.")}
           </p>
           <SampleDocket />
           <ol className="mt-12 space-y-6">

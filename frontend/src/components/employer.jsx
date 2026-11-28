@@ -1,8 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import { Avatar, Button, Rating, cx } from "./ui";
+import { ArrowUp } from "lucide-react";
+import { Avatar, Rating, cx } from "./ui";
 import { JobDocket } from "./rows";
 import { docketNo } from "./brand";
 import { SERVICES, getService, guessService, serviceLabel } from "../lib/constants";
@@ -34,11 +34,11 @@ export function StatsStrip({ stats, className }) {
     [t("Workers hired"), stats.hired],
   ];
   return (
-    <dl className={cx("grid grid-cols-2 border-y border-line sm:grid-cols-4", className)}>
-      {items.map(([label, value], i) => (
-        <div key={label} className={cx("py-4", i % 2 === 1 && "border-l border-line pl-4", i >= 2 && "border-t border-line sm:border-t-0", i === 2 && "sm:border-l sm:pl-4")}>
+    <dl className={cx("grid grid-cols-2 gap-3 sm:grid-cols-4", className)}>
+      {items.map(([label, value]) => (
+        <div key={label} className="rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card">
           <dt className="docket-label">{label}</dt>
-          <dd className="mt-1.5 font-display text-[34px] leading-none">{value}</dd>
+          <dd className="mt-2 font-display text-[32px] leading-none">{value}</dd>
         </div>
       ))}
     </dl>
@@ -65,46 +65,64 @@ export function WorkOrderComposer({ city }) {
     navigate(`/post${qs.size ? `?${qs}` : ""}`);
   };
 
+  const ready = text.trim().length > 0;
   return (
-    <form onSubmit={submit} className="relative flex flex-col overflow-hidden rounded-xl border-2 border-ink bg-surface sm:flex-row">
-      <div className="min-w-0 flex-1 p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="docket-label">{t("Work order")}{city ? ` · ${city}` : ""}</p>
-          <p className="font-mono text-[11px] text-muted">{t("No.")} ————</p>
-        </div>
-        <label htmlFor="wo-text" className="sr-only">{t("Describe the job")}</label>
-        <input
-          id="wo-text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t("e.g. Kitchen tap is leaking")}
-          autoComplete="off"
-          className="mt-3 w-full border-b-2 border-dashed border-line-strong bg-transparent pb-2 font-display text-[28px] leading-tight text-ink placeholder:text-muted/45 focus:border-ink focus:outline-none sm:text-[34px]"
-        />
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[13px] text-muted">{t("Type of work")}:</span>
+    <form
+      onSubmit={submit}
+      className="group/composer rounded-[28px] border border-line bg-surface p-2 shadow-lift transition-[border-color,box-shadow] focus-within:border-line-strong"
+    >
+      <div className="flex items-center justify-between gap-3 px-4 pt-3">
+        <p className="docket-label">{t("Work order")}{city ? ` · ${city}` : ""}</p>
+        <p className="hidden text-[12px] text-muted sm:block">{t("Free to post. Pay the worker only when it's done.")}</p>
+      </div>
+      <label htmlFor="wo-text" className="sr-only">{t("Describe the job")}</label>
+      <textarea
+        id="wo-text"
+        rows={2}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submit(e);
+          }
+        }}
+        placeholder={t("e.g. Kitchen tap is leaking")}
+        autoComplete="off"
+        className="block w-full resize-none bg-transparent px-4 pb-2 pt-2 text-[20px] leading-snug text-ink placeholder:text-muted/60 focus:outline-none sm:text-[22px]"
+      />
+      <div className="flex items-end gap-2 px-2 pb-1">
+        <div className="scrollbar-none flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
           {QUICK.map((id) => {
             const on = chosen === id;
+            const Icon = getService(id).icon;
             return (
               <button
                 key={id}
                 type="button"
                 onClick={() => setService(on && service ? "" : id)}
                 aria-pressed={on}
-                className={cx("rounded-md border px-2 py-1 text-[13px] transition-colors", on ? "border-ink bg-ink text-on-ink" : "border-line-strong text-ink-2 hover:border-ink")}
+                className={cx(
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
+                  on ? "border-ink bg-ink text-on-ink" : "border-line text-ink-2 hover:border-ink/40 hover:bg-hover"
+                )}
               >
+                <Icon className="size-3.5" strokeWidth={1.8} />
                 {serviceLabel(id)}
               </button>
             );
           })}
-          {chosen && !QUICK.includes(chosen) && <span className="rounded-md border border-ink bg-ink px-2 py-1 text-[13px] text-on-ink">{serviceLabel(chosen)}</span>}
+          {chosen && !QUICK.includes(chosen) && <span className="inline-flex h-8 shrink-0 items-center rounded-full border border-ink bg-ink px-3 text-[13px] text-on-ink">{serviceLabel(chosen)}</span>}
         </div>
-      </div>
-      <div className="relative flex items-center gap-3 border-t-2 border-dashed border-ink/25 p-4 sm:w-48 sm:flex-col sm:items-stretch sm:justify-center sm:border-l-2 sm:border-t-0 sm:p-5">
-        <p className="flex-1 text-[13px] leading-snug text-muted sm:flex-none">{t("Free to post. Pay the worker only when it's done.")}</p>
-        <Button type="submit" size="lg" className="shrink-0">
-          {t("Post job")} <ArrowRight className="size-4" />
-        </Button>
+        <button
+          type="submit"
+          className={cx(
+            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-[background-color,color,transform] active:scale-95",
+            ready ? "bg-accent-fill text-white hover:brightness-95" : "bg-ink text-on-ink hover:bg-ink/88"
+          )}
+        >
+          {t("Post job")} <ArrowUp className="size-4" strokeWidth={2.4} />
+        </button>
       </div>
     </form>
   );
@@ -123,11 +141,11 @@ export function JobBoard({ jobs, compact }) {
   const live = jobs.filter((j) => ["open", "accepted", "submitted"].includes(j.status) && !isExpired(j));
   const by = (k) => live.filter((j) => j.status === k);
   return (
-    <div className={cx("grid gap-6", compact ? "lg:grid-cols-3" : "md:grid-cols-3")}>
+    <div className={cx("grid gap-6", compact ? "2xl:grid-cols-3" : "md:grid-cols-3")}>
       {COLUMNS.map((col) => {
         const items = by(col.key);
         return (
-          <section key={col.key} className={cx(!items.length && "hidden md:block")} aria-label={t(col.title)}>
+          <section key={col.key} className={cx(!items.length && (compact ? "hidden 2xl:block" : "hidden md:block"))} aria-label={t(col.title)}>
             <header className="mb-4">
               <div className={cx("mb-2.5 h-1.5 rounded-full", col.rule)} />
               <div className="flex items-baseline justify-between gap-2">
@@ -145,7 +163,7 @@ export function JobBoard({ jobs, compact }) {
                   </div>
                 ))
               ) : (
-                <div className="rounded-xl border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-muted">{t("Nothing here")}</div>
+                <div className="rounded-2xl border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-muted">{t("Nothing here")}</div>
               )}
             </div>
           </section>
@@ -175,8 +193,8 @@ export function Regulars({ people }) {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {people.map((p) => (
-        <li key={p.uid} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
-          <Avatar src={p.photo} name={p.name} size={44} className="!rounded-md" />
+        <li key={p.uid} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card">
+          <Avatar src={p.photo} name={p.name} size={44} className="!rounded-xl" />
           <div className="min-w-0 flex-1">
             <Link to={`/workers/${p.uid}`} className="block truncate font-medium hover:underline hover:underline-offset-4">{p.name}</Link>
             <p className="truncate text-[13px] text-muted">
@@ -185,7 +203,7 @@ export function Regulars({ people }) {
           </div>
           <Link
             to={`/post?worker=${p.uid}&service=${encodeURIComponent(getService(p.service).id)}`}
-            className="shrink-0 rounded-lg border border-ink px-3 py-1.5 text-[13px] font-medium hover:bg-ink hover:text-on-ink"
+            className="shrink-0 rounded-full border border-ink px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:bg-ink hover:text-on-ink"
           >
             {t("Book again")}
           </Link>
@@ -201,7 +219,7 @@ export function Regulars({ people }) {
 export function RateCard({ city }) {
   return (
     <div className="drop-shadow-[0_0_0.75px_var(--line-strong)]">
-      <div className="receipt-edge bg-surface px-5 pt-5 sm:px-6">
+      <div className="receipt-edge rounded-t-3xl bg-surface px-5 pt-6 sm:px-7">
         <div className="flex items-baseline justify-between gap-3 border-b-2 border-double border-line-strong pb-3">
           <h2 className="font-display text-[26px]">{t("Rate card")}</h2>
           <span className="font-mono text-[11px] text-muted">{city ? t("Typical in {city}", { city }) : t("Typical prices")}</span>
@@ -232,16 +250,16 @@ export function RateCard({ city }) {
 export function WorkerBadge({ worker }) {
   const trades = worker.skills.map((s) => serviceLabel(s));
   return (
-    <Link to={`/workers/${worker.uid}`} className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-ink">
-      <div className="flex h-6 items-center justify-between bg-ink px-3 text-on-ink">
+    <Link to={`/workers/${worker.uid}`} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-[box-shadow,border-color] hover:border-line-strong hover:shadow-lift">
+      <div className="flex h-7 items-center justify-between bg-ink px-3.5 text-on-ink">
         <span className="font-display text-[13px]">{t("swiftgig worker")}</span>
         <span className="font-mono text-[10px] opacity-75">SG-{docketNo(worker.uid)}</span>
       </div>
       <div className="flex gap-3 p-3.5">
         {worker.photo ? (
-          <img src={worker.photo} alt="" className="size-16 shrink-0 rounded-md border border-line object-cover" referrerPolicy="no-referrer" />
+          <img src={worker.photo} alt="" className="size-16 shrink-0 rounded-xl border border-line object-cover" referrerPolicy="no-referrer" />
         ) : (
-          <Avatar name={worker.name} size={64} className="!rounded-md" />
+          <Avatar name={worker.name} size={64} className="!rounded-xl" />
         )}
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[22px] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{worker.name}</p>
@@ -281,7 +299,7 @@ export function PaymentsLedger({ jobs }) {
   let running = 0;
   const rows = done.map((j) => ({ j, total: (running += earningsOf(j)) })).reverse();
   return (
-    <div className="-mx-4 border-y border-line bg-surface sm:mx-0 sm:rounded-xl sm:border">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       <div className="grid grid-cols-[52px_1fr_auto] gap-x-3 border-b-2 border-double border-line-strong px-4 py-2.5 sm:grid-cols-[72px_1fr_110px_110px] sm:px-5">
         <span className="docket-label">{t("Date")}</span>
         <span className="docket-label">{t("Job")}</span>

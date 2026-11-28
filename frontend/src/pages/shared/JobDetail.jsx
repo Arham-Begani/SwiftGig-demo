@@ -84,7 +84,7 @@ export default function JobDetail() {
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* Actions first on phones, on the right on desktop */}
         <aside className="space-y-4 lg:order-2">
-          <div className="lg:sticky lg:top-24 lg:space-y-4">
+          <div className="lg:sticky lg:top-8 lg:space-y-4">
             <ActionPanel
               job={job}
               me={me}

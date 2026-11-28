@@ -26,7 +26,7 @@ export function ToastProvider({ children }) {
           <div
             key={item.id}
             role={item.type === "error" ? "alert" : "status"}
-            className="pointer-events-auto flex w-full max-w-md animate-sheet items-start gap-3 rounded-lg bg-[#1a1a17] px-4 py-3 text-[15px] text-[#f7f6f2] shadow-pop dark:bg-[#edebe4] dark:text-[#1a1a17]"
+            className="pointer-events-auto flex w-full max-w-md animate-sheet items-start gap-3 rounded-2xl bg-[#1a1a17] shadow-pop px-4 py-3 text-[15px] text-[#f7f6f2] shadow-pop dark:bg-[#edebe4] dark:text-[#1a1a17]"
           >
             {item.type === "error" && <span className="mt-[7px] size-2 shrink-0 rounded-full bg-[#f2786a] dark:bg-[#b42318]" />}
             <p className="flex-1 leading-snug">{item.message}</p>

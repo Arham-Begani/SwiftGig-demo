@@ -1,11 +1,12 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Plus } from "lucide-react";
+import { Camera, Plus, Sparkles } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useFeed, useMyRespects } from "../../lib/queries";
 import { SERVICES, getService, serviceLabel } from "../../lib/constants";
 import { formatDate } from "../../lib/format";
-import { Button, ButtonLink, Chip, Empty, Page, Placeholder, Spinner, Tabs } from "../../components/ui";
+import { Avatar, Button, ButtonLink, Chip, Empty, Page, Placeholder, Spinner, Tabs, cx } from "../../components/ui";
+import { Stamp } from "../../components/brand";
 import { DataSaverToggle, OfflineBanner, PostCard, PostViewer } from "../../components/gigworld";
 import { t } from "../../i18n";
 
@@ -55,21 +56,25 @@ export default function GigWorld() {
     </>
   );
 
+  const tradeChip = (id) => {
+    const Icon = id ? getService(id).icon : Sparkles;
+    const on = trade === id;
+    return (
+      <Chip key={id || "all"} on={on} onClick={() => setTrade(on && id ? "" : id)}>
+        <Icon className="size-3.5" strokeWidth={1.8} />
+        {id ? serviceLabel(id) : t("All work")}
+      </Chip>
+    );
+  };
+
   return (
     <Page>
-      <header className="mb-5 sm:mb-6">
+      <header className="mb-6">
         <p className="docket-label">
           {t("Gig World")} · {formatDate(new Date(), { day: "numeric", month: "short" })}
           {me.city ? ` · ${me.city}` : ""}
         </p>
-        <div className="mt-1.5 flex items-end justify-between gap-3">
-          <h1 className="font-display text-[38px] sm:text-[60px]">{t("Proof of work.")}</h1>
-          {isWorker && (
-            <ButtonLink to="/world/new" icon={Plus} className="mb-1 shrink-0 sm:h-12 sm:px-5 sm:text-base">
-              {t("Post work")}
-            </ButtonLink>
-          )}
-        </div>
+        <h1 className="mt-1.5 font-display text-[40px] sm:text-[60px]">{t("Proof of work.")}</h1>
         <p className="mt-1.5 hidden max-w-xl text-muted sm:block">
           {t("Real jobs by real workers. A green tick means the job was done and paid for through SwiftGig — it can't be faked.")}
         </p>
@@ -78,7 +83,7 @@ export default function GigWorld() {
       <Tabs
         value={tab}
         onChange={(v) => setParams(v === "work" ? {} : { tab: v }, { replace: true })}
-        className="mb-4 sm:mb-6"
+        className="mb-5 sm:mb-7"
         options={[
           { value: "work", label: t("Work") },
           { value: "workers", label: t("Workers") },
@@ -90,38 +95,35 @@ export default function GigWorld() {
           <WorkersDirectory />
         </Suspense>
       ) : (
-        <div className="lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-12">
+        <div className="lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0">
             <OfflineBanner />
+            {isWorker && <ShareYourWork me={me} />}
+
             {/* Phone & tablet filters; on desktop they move to the side rail. */}
             <div className="lg:hidden">
               <div className="scrollbar-none -mx-4 mb-2.5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-                <Chip on={!trade} onClick={() => setTrade("")}>{t("All work")}</Chip>
-                {trades.map((id) => (
-                  <Chip key={id} on={trade === id} onClick={() => setTrade(trade === id ? "" : id)}>
-                    {serviceLabel(id)}
-                  </Chip>
-                ))}
+                {["", ...trades].map(tradeChip)}
               </div>
-              <div className="mb-4 flex flex-wrap items-center gap-2">
+              <div className="mb-5 flex flex-wrap items-center gap-2">
                 {scopeChips}
                 <span className="ml-auto"><DataSaverToggle /></span>
               </div>
             </div>
 
             {feed.loading ? (
-              <div className="-mx-4 space-y-4 sm:mx-0">
+              <div className="space-y-5">
                 {[0, 1].map((i) => (
-                  <div key={i} className="border-y border-line bg-surface sm:rounded-xl sm:border">
-                    <div className="flex items-center gap-3 p-4"><Placeholder className="size-10" /><Placeholder className="h-4 w-40" /></div>
-                    <Placeholder className="aspect-[4/3] !rounded-none" />
+                  <div key={i} className="rounded-3xl border border-line bg-surface p-3 shadow-card">
+                    <div className="flex items-center gap-3 p-1 pb-3"><Placeholder className="size-10" /><Placeholder className="h-4 w-40" /></div>
+                    <Placeholder className="aspect-[4/3] !rounded-2xl" />
                   </div>
                 ))}
               </div>
             ) : feed.error && !feed.items.length ? (
               <Empty title={t("Couldn't load Gig World")} body={t("Check your connection and try again.")} action={<Button variant="secondary" onClick={feed.refresh}>{t("Try again")}</Button>} />
             ) : items.length ? (
-              <div className="-mx-4 space-y-4 sm:mx-0">
+              <div className="space-y-5">
                 {items.map((p) => (
                   <PostCard key={p.id} post={p} respected={respected.has(p.id)} onRespected={onRespected} onDeleted={feed.remove} onOpen={setViewing} />
                 ))}
@@ -148,7 +150,7 @@ export default function GigWorld() {
 
             {!feed.loading && feed.items.length > 0 && !feed.done && (
               <div className="mt-6 flex justify-center">
-                <Button variant="secondary" loading={feed.more} onClick={feed.loadMore}>{t("Show more")}</Button>
+                <Button variant="secondary" loading={feed.more} onClick={feed.loadMore} className="!rounded-full">{t("Show more")}</Button>
               </div>
             )}
             {!feed.loading && feed.done && feed.items.length > 4 && <p className="mt-6 text-center text-sm text-muted">{t("You've seen everything for now.")}</p>}
@@ -162,35 +164,40 @@ export default function GigWorld() {
 
           {/* Desktop side rail */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24 space-y-8">
-              <div>
-                <p className="docket-label mb-3">{t("Show")}</p>
+            <div className="sticky top-8 space-y-4">
+              <RailCard title={t("Show")}>
                 <div className="flex flex-wrap gap-2">{scopeChips}</div>
-                <div className="mt-4"><DataSaverToggle /></div>
-              </div>
-              <div>
-                <p className="docket-label mb-2">{t("Trades")}</p>
-                <ul className="grid grid-cols-2 gap-x-4 border-t border-line">
-                  {["", ...trades].map((id) => (
-                    <li key={id || "all"}>
-                      <button
-                        type="button"
-                        onClick={() => setTrade(id)}
-                        aria-pressed={trade === id}
-                        className={`flex w-full items-center gap-2 border-b border-line py-2 text-left text-[14px] ${trade === id ? "font-semibold text-ink" : "text-ink-2 hover:text-ink"}`}
-                      >
-                        <span className={`h-3.5 w-0.5 rounded-full ${trade === id ? "bg-accent" : "bg-transparent"}`} aria-hidden="true" />
-                        {id ? serviceLabel(id) : t("All work")}
-                      </button>
-                    </li>
-                  ))}
+                <div className="mt-4 border-t border-line pt-3.5"><DataSaverToggle /></div>
+              </RailCard>
+              <RailCard title={t("Trades")}>
+                <ul className="-mx-1.5 grid grid-cols-2 gap-0.5">
+                  {["", ...trades].map((id) => {
+                    const Icon = id ? getService(id).icon : Sparkles;
+                    const on = trade === id;
+                    return (
+                      <li key={id || "all"}>
+                        <button
+                          type="button"
+                          onClick={() => setTrade(id)}
+                          aria-pressed={on}
+                          className={cx(
+                            "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[14px] transition-colors",
+                            on ? "bg-ink font-medium text-on-ink" : "text-ink-2 hover:bg-hover hover:text-ink"
+                          )}
+                        >
+                          <Icon className={cx("size-4 shrink-0", on ? "" : "text-muted")} strokeWidth={1.8} />
+                          <span className="truncate">{id ? serviceLabel(id) : t("All work")}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </div>
-              <div className="rounded-xl border border-line bg-surface p-4 text-[14px]">
-                <p className="stamp mb-2 text-[11px] text-good">✓ {t("Verified job")}</p>
-                <p className="text-ink-2">{t("Real jobs by real workers. A green tick means the job was done and paid for through SwiftGig — it can't be faked.")}</p>
+              </RailCard>
+              <div className="rounded-3xl border border-line bg-surface p-5 text-[14px] shadow-card">
+                <Stamp tone="good" size="sm">✓ {t("Verified job")}</Stamp>
+                <p className="mt-3 text-ink-2">{t("Real jobs by real workers. A green tick means the job was done and paid for through SwiftGig — it can't be faked.")}</p>
                 {!isWorker && (
-                  <Link to="/world?tab=workers" className="mt-3 inline-block font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">
+                  <Link to="/world?tab=workers" className="mt-3 inline-flex items-center gap-1 font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                     {t("Browse all workers")}
                   </Link>
                 )}
@@ -202,5 +209,33 @@ export default function GigWorld() {
 
       <PostViewer post={viewing} onClose={() => setViewing(null)} />
     </Page>
+  );
+}
+
+function RailCard({ title, children }) {
+  return (
+    <section className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+      <p className="docket-label mb-3">{title}</p>
+      {children}
+    </section>
+  );
+}
+
+/** A worker's way in: looks like a message box, opens the post composer. */
+function ShareYourWork({ me }) {
+  return (
+    <Link
+      to="/world/new"
+      className="group mb-5 flex items-center gap-3 rounded-[28px] border border-line bg-surface p-2.5 pl-3 shadow-lift transition-[border-color] hover:border-line-strong"
+    >
+      <Avatar src={me.photo} name={me.name} size={40} className="!rounded-xl" />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[16px] text-muted group-hover:text-ink-2">{t("What did you finish today?")}</span>
+        <span className="block truncate text-[12px] text-muted/80">{t("SwiftGig jobs get a verified stamp.")}</span>
+      </span>
+      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-transform group-active:scale-95">
+        <Camera className="size-5" />
+      </span>
+    </Link>
   );
 }

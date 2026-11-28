@@ -22,7 +22,7 @@ export function Ticket({ children, stub, className, tone, stubClassName, stubSid
     <Tag
       {...props}
       className={cx(
-        "relative flex overflow-hidden rounded-xl border bg-surface",
+        "relative flex overflow-hidden rounded-2xl border bg-surface shadow-card",
         side === "row" ? "flex-row" : side === "col" ? "flex-col" : "flex-col sm:flex-row",
         tone === "strong" ? "border-ink" : "border-line",
         className
@@ -102,7 +102,7 @@ export function jobStamp(job, expired) {
 export function Receipt({ title, lines, total, footer, className }) {
   return (
     <div className={cx("drop-shadow-[0_0_0.75px_var(--line-strong)]", className)}>
-      <div className="receipt-edge bg-surface px-5 pt-5">
+      <div className="receipt-edge rounded-t-2xl bg-surface px-5 pt-5">
         <div className="flex items-baseline justify-between">
           <p className="font-display text-xl">{title || t("Receipt")}</p>
           <span className="font-mono text-[11px] text-muted">swiftgig</span>
@@ -133,18 +133,18 @@ export function WorkerIdCard({ worker, className }) {
   const since = toDate(worker.createdAt);
   const trades = worker.skills.map((s) => serviceLabel(s));
   return (
-    <div className={cx("relative overflow-hidden rounded-xl border border-ink bg-surface", className)}>
-      <div className="flex h-7 items-center justify-between bg-ink px-4 text-on-ink">
+    <div className={cx("relative overflow-hidden rounded-3xl border border-ink bg-surface shadow-lift", className)}>
+      <div className="flex h-9 items-center justify-between bg-ink px-5 text-on-ink">
         <span className="font-display text-[15px] tracking-wide">{t("swiftgig worker")}</span>
         <span className="font-mono text-[11px] opacity-80">{t("ID")} SG-{docketNo(worker.uid)}</span>
       </div>
       <div className="hazard h-1.5" aria-hidden="true" />
-      <div className="flex gap-4 p-4 sm:gap-5 sm:p-5">
+      <div className="flex gap-4 p-5 sm:gap-5 sm:p-6">
         <div className="shrink-0">
           {worker.photo ? (
-            <img src={worker.photo} alt="" className="size-24 rounded-md border border-line object-cover sm:size-28" referrerPolicy="no-referrer" />
+            <img src={worker.photo} alt="" className="size-24 rounded-2xl border border-line object-cover sm:size-28" referrerPolicy="no-referrer" />
           ) : (
-            <Avatar name={worker.name} size={96} className="!rounded-md sm:!size-28" />
+            <Avatar name={worker.name} size={96} className="!rounded-2xl sm:!size-28" />
           )}
         </div>
         <div className="min-w-0 flex-1">
@@ -170,7 +170,7 @@ export function WorkerIdCard({ worker, className }) {
 
 function IdField({ label, value, className }) {
   return (
-    <div className={cx("px-4 py-3 sm:px-5", className)}>
+    <div className={cx("px-5 py-3.5 sm:px-6", className)}>
       <dt className="docket-label">{label}</dt>
       <dd className="mt-0.5 font-mono text-[14px] font-medium">{value}</dd>
     </div>

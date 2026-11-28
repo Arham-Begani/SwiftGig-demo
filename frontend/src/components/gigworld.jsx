@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Copy, Flag, ImageOff, MoreHorizontal, Share2, ThumbsUp, Trash2, WifiOff } from "lucide-react";
+import { Check, Copy, Flag, ImageOff, MoreHorizontal, Share2, Star, ThumbsUp, Trash2, WifiOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { deletePost, ensureConversation, reportPost, setRespect } from "../lib/api";
@@ -10,6 +10,7 @@ import { timeAgo } from "../lib/format";
 import { t, tn } from "../i18n";
 import { Avatar, Button, Sheet, cx } from "./ui";
 import { docketNo } from "./brand";
+import { WhatsAppMark } from "./contact";
 
 /* ---------------------------------------------------------------------------
  * Network awareness: data saver + offline.
@@ -70,7 +71,7 @@ export function OfflineBanner() {
   const online = useOnline();
   if (online) return null;
   return (
-    <div role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-warn-wash px-3 py-2.5 text-sm text-ink">
+    <div role="status" className="mb-4 flex items-center gap-2.5 rounded-2xl bg-warn-wash px-4 py-3 text-sm text-ink">
       <WifiOff className="size-4 shrink-0 text-warn" />
       {t("You're offline. Showing what was saved on this phone.")}
     </div>
@@ -110,7 +111,7 @@ export function PostPhoto({ post, onOpen, className }) {
           className="flex size-full flex-col items-center justify-center gap-2 text-sm text-muted"
         >
           {failed ? <ImageOff className="size-6" strokeWidth={1.5} /> : <TradeGlyph trade={post.trade} />}
-          <span className="rounded-md border border-line-strong bg-surface px-3 py-1.5 font-medium text-ink">
+          <span className="rounded-full border border-line-strong bg-surface px-3.5 py-1.5 font-medium text-ink shadow-card">
             {failed ? t("Photo didn't load. Tap to retry") : t("Tap to show photo")}
           </span>
         </button>
@@ -137,7 +138,7 @@ export function PostViewer({ post, onClose }) {
     <Sheet open={!!post} onClose={onClose} title={post ? serviceLabel(post.trade) : ""} wide>
       {post && (
         <>
-          <img src={post.full} alt={post.caption || ""} decoding="async" className="w-full rounded-lg bg-sunken" style={{ aspectRatio: post.ratio ? String(post.ratio) : undefined }} />
+          <img src={post.full} alt={post.caption || ""} decoding="async" className="w-full rounded-2xl bg-sunken" style={{ aspectRatio: post.ratio ? String(post.ratio) : undefined }} />
           {post.verified && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-good">
               <Check className="size-4" strokeWidth={3} />
@@ -189,12 +190,12 @@ export function RespectButton({ post, on, onChange, compact }) {
       aria-pressed={on}
       title={mine ? t("Respect from others shows here") : undefined}
       className={cx(
-        "inline-flex h-10 items-center gap-2 rounded-lg px-3 text-[14px] font-medium transition-colors disabled:cursor-default",
-        on ? "bg-accent-wash text-accent" : "text-ink-2 hover:bg-hover",
-        mine && "hover:bg-transparent"
+        "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium transition-[background-color,border-color,color,transform] active:scale-95 disabled:cursor-default disabled:active:scale-100",
+        on ? "border-accent/30 bg-accent-wash text-accent" : "border-line text-ink-2 hover:border-ink/30 hover:bg-hover",
+        mine && "hover:border-line hover:bg-transparent"
       )}
     >
-      <ThumbsUp className={cx("size-[18px]", on && "fill-current")} strokeWidth={1.8} />
+      <ThumbsUp className={cx("size-4", on && "fill-current")} strokeWidth={1.9} />
       <span className="num">{post.respectCount > 0 ? post.respectCount : ""}</span>
       {!compact && <span>{t("Respect")}</span>}
     </button>
@@ -227,13 +228,13 @@ export function PostCard({ post, respected, onRespected, onDeleted, onOpen }) {
   };
 
   return (
-    <article className="border-y border-line bg-surface sm:rounded-xl sm:border">
-      <header className="flex items-center gap-3 px-4 py-3">
+    <article className="overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
+      <header className="flex items-center gap-3 px-4 pb-3 pt-4">
         <Link to={`/workers/${post.workerId}`} className="shrink-0">
-          <Avatar src={post.workerPhoto} name={post.workerName} size={40} className="!rounded-md" />
+          <Avatar src={post.workerPhoto} name={post.workerName} size={42} className="!rounded-xl" />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link to={`/workers/${post.workerId}`} className="block truncate font-medium hover:underline hover:underline-offset-4">
+          <Link to={`/workers/${post.workerId}`} className="block truncate text-[15px] font-semibold hover:underline hover:underline-offset-4">
             {post.workerName || t("Worker")}
           </Link>
           <p className="truncate text-[13px] text-muted">
@@ -241,39 +242,50 @@ export function PostCard({ post, respected, onRespected, onDeleted, onOpen }) {
             {post.area || post.city ? ` · ${post.area || post.city}` : ""} · {timeAgo(post.timestamp)}
           </p>
         </div>
-        <span className="hidden font-mono text-[11px] text-muted sm:inline">SG-{docketNo(post.workerId)}</span>
+        <span className="hidden rounded-full bg-sunken px-2.5 py-1 font-mono text-[11px] text-muted sm:inline">SG-{docketNo(post.workerId)}</span>
+        {me && (
+          <button type="button" onClick={() => setMenu(true)} className="-mr-1.5 inline-flex size-9 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-ink" aria-label={t("More")}>
+            <MoreHorizontal className="size-5" />
+          </button>
+        )}
       </header>
 
-      <PostPhoto post={post} onOpen={() => onOpen(post)} />
+      <div className="px-3">
+        <PostPhoto post={post} onOpen={() => onOpen(post)} className="rounded-2xl" />
+      </div>
 
-      {post.caption && <p className="whitespace-pre-wrap px-4 pt-3 text-[15px] leading-relaxed">{post.caption}</p>}
-      {post.verified && post.jobRating ? (
-        <p className="px-4 pt-1.5 text-[13px] text-muted">{t("Customer rated this job {stars} out of 5", { stars: post.jobRating })}</p>
-      ) : null}
+      {(post.caption || (post.verified && post.jobRating)) && (
+        <div className="px-4 pt-3">
+          {post.caption && <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{post.caption}</p>}
+          {post.verified && post.jobRating ? (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-muted">
+              <span className="inline-flex items-center gap-0.5 text-accent-fill" aria-hidden="true">
+                {Array.from({ length: Number(post.jobRating) || 0 }, (_, i) => (
+                  <Star key={i} className="size-3 fill-current" strokeWidth={0} />
+                ))}
+              </span>
+              {t("Customer rated this job {stars} out of 5", { stars: post.jobRating })}
+            </p>
+          ) : null}
+        </div>
+      )}
 
-      <footer className="flex items-center gap-1 px-2 py-2">
+      <footer className="flex flex-wrap items-center gap-2 px-4 pb-4 pt-3">
         <RespectButton post={post} on={respected} onChange={(v) => onRespected(post.id, v)} />
         <ShareButton workerId={post.workerId} name={post.workerName} />
-        <div className="ml-auto flex items-center gap-1">
-          {canHire && (
-            <>
-              <Button variant="ghost" size="sm" loading={starting} onClick={message} className="h-10">
-                {t("Message")}
-              </Button>
-              <Link
-                to={`/post?worker=${post.workerId}&service=${encodeURIComponent(getService(post.trade).id)}`}
-                className="inline-flex h-10 items-center rounded-lg bg-ink px-3.5 text-[14px] font-medium text-on-ink hover:bg-ink/88"
-              >
-                {t("Hire")}
-              </Link>
-            </>
-          )}
-          {me && (
-            <button type="button" onClick={() => setMenu(true)} className="inline-flex size-10 items-center justify-center rounded-lg text-muted hover:bg-hover hover:text-ink" aria-label={t("More")}>
-              <MoreHorizontal className="size-5" />
-            </button>
-          )}
-        </div>
+        {canHire && (
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="secondary" size="sm" loading={starting} onClick={message} className="!h-9 !rounded-full !px-3.5">
+              {t("Message")}
+            </Button>
+            <Link
+              to={`/post?worker=${post.workerId}&service=${encodeURIComponent(getService(post.trade).id)}`}
+              className="inline-flex h-9 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-on-ink shadow-card transition-colors hover:bg-ink/88"
+            >
+              {t("Hire")}
+            </Link>
+          </div>
+        )}
       </footer>
 
       <PostMenu open={menu} onClose={() => setMenu(false)} post={post} mine={mine} onDeleted={onDeleted} />
@@ -322,14 +334,14 @@ function PostMenu({ open, onClose, post, mine, onDeleted }) {
       {reporting ? (
         <div className="space-y-2">
           {reasons.map((r) => (
-            <button key={r} disabled={busy} onClick={() => report(r)} className="block w-full rounded-lg border border-line-strong px-4 py-3 text-left hover:bg-hover disabled:opacity-50">
+            <button key={r} disabled={busy} onClick={() => report(r)} className="block w-full rounded-xl border border-line-strong px-4 py-3 text-left hover:bg-hover disabled:opacity-50">
               {r}
             </button>
           ))}
         </div>
       ) : (
         <div className="space-y-2">
-          <Link to={`/workers/${post.workerId}`} onClick={onClose} className="block rounded-lg border border-line-strong px-4 py-3 hover:bg-hover">
+          <Link to={`/workers/${post.workerId}`} onClick={onClose} className="block rounded-xl border border-line-strong px-4 py-3 hover:bg-hover">
             {t("View Gig ID")}
           </Link>
           {mine ? (
@@ -361,10 +373,10 @@ export function ShareButton({ workerId, name, label }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-hover"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-line px-3 text-[14px] font-medium text-ink-2 transition-colors hover:border-ink/30 hover:bg-hover"
         aria-label={label || t("Share")}
       >
-        <Share2 className="size-[18px]" strokeWidth={1.8} />
+        <Share2 className="size-4" strokeWidth={1.9} />
         {label && <span>{label}</span>}
       </button>
       <ShareSheet open={open} onClose={() => setOpen(false)} workerId={workerId} name={name} />
@@ -387,8 +399,9 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
           href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#1f7a4d] font-medium text-white hover:brightness-95"
+          className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1f7a4d] font-medium text-white shadow-card hover:brightness-95"
         >
+          <WhatsAppMark className="size-5" />
           {t("Send on WhatsApp")}
         </a>
         {native && (
@@ -402,7 +415,7 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
             {t("More ways to share")}
           </Button>
         )}
-        <div className="flex items-center gap-2 rounded-lg border border-line p-2 pl-3">
+        <div className="flex items-center gap-2 rounded-2xl border border-line p-2 pl-4">
           <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-2">{url.replace(/^https?:\/\//, "")}</span>
           <Button variant="secondary" size="sm" icon={Copy} onClick={() => navigator.clipboard?.writeText(url).then(() => toast(t("Link copied.")))}>
             {t("Copy")}
@@ -435,7 +448,7 @@ export function QrCode({ value, size = 196 }) {
   }, [value]);
   return (
     <div
-      className="mx-auto rounded-lg border border-line bg-white p-2 [&_svg]:size-full"
+      className="mx-auto rounded-2xl border border-line bg-white p-3 shadow-card [&_svg]:size-full"
       style={{ width: size, height: size }}
       role="img"
       aria-label={t("QR code for {url}", { url: value })}
@@ -452,7 +465,7 @@ export function WorkWall({ posts, onOpen, emptyText, action }) {
   const [saver] = useDataSaver();
   if (!posts.length) {
     return (
-      <div className="rounded-xl border border-dashed border-line-strong px-5 py-8 text-center">
+      <div className="rounded-3xl border border-dashed border-line-strong px-5 py-9 text-center">
         <p className="text-muted">{emptyText}</p>
         {action && <div className="mt-4 flex justify-center">{action}</div>}
       </div>
@@ -462,7 +475,7 @@ export function WorkWall({ posts, onOpen, emptyText, action }) {
     <ul className="grid grid-cols-3 gap-1.5 sm:gap-2">
       {posts.map((p) => (
         <li key={p.id}>
-          <button type="button" onClick={() => onOpen(p)} className="relative block aspect-square w-full overflow-hidden rounded-md bg-sunken">
+          <button type="button" onClick={() => onOpen(p)} className="relative block aspect-square w-full overflow-hidden rounded-xl bg-sunken transition-transform hover:scale-[0.985]">
             {saver ? (
               <span className="flex size-full items-center justify-center text-muted"><TradeGlyph trade={p.trade} /></span>
             ) : (

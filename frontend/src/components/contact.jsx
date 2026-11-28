@@ -4,7 +4,7 @@ import { whatsappNumber } from "../lib/format";
 import { cx } from "./ui";
 import { t } from "../i18n";
 
-const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-4 text-[15px] font-medium hover:bg-hover";
+const btn = "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 shadow-card text-[15px] font-medium hover:bg-hover";
 
 /** WhatsApp's speech-bubble mark, drawn small and in our green. */
 export function WhatsAppMark({ className }) {

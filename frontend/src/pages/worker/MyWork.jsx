@@ -31,13 +31,13 @@ export default function MyWork() {
       <PageTitle title={t("My work")} subtitle={t("Jobs you've taken and what you've earned.")} />
 
       <Section title={t("Earnings")}>
-        <dl className="grid grid-cols-2 border-y border-line sm:grid-cols-4">
-          <Figure label={t("This week")} value={money(sum.thisWeek)} className="pr-4" />
-          <Figure label={t("This month")} value={money(sum.thisMonth)} className="border-l pl-4" />
-          <Figure label={t("All time")} value={money(sum.total)} sub={tn(sum.count, "{n} job", "{n} jobs")} className="border-t pr-4 sm:border-l sm:border-t-0 sm:pl-4" />
-          <Figure label={t("In progress")} value={money(pending)} sub={t("Paid when confirmed")} className="border-l border-t pl-4 sm:border-t-0" />
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Figure label={t("This week")} value={money(sum.thisWeek)} />
+          <Figure label={t("This month")} value={money(sum.thisMonth)} />
+          <Figure label={t("All time")} value={money(sum.total)} sub={tn(sum.count, "{n} job", "{n} jobs")} />
+          <Figure label={t("In progress")} value={money(pending)} sub={t("Paid when confirmed")} />
         </dl>
-        <div className="mt-6">
+        <div className="mt-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
           <p className="mb-3 text-sm text-muted">{t("Last 8 weeks")}</p>
           <WeeklyBars weeks={weeks} />
         </div>
@@ -86,7 +86,7 @@ export default function MyWork() {
 
 function Figure({ label, value, sub, className }) {
   return (
-    <div className={cx("border-line py-4", className)}>
+    <div className={cx("rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card", className)}>
       <dt className="docket-label">{label}</dt>
       <dd className="mt-1.5 font-display text-[34px] leading-none">{value}</dd>
       {sub && <dd className="text-[13px] text-muted">{sub}</dd>}
@@ -144,7 +144,7 @@ function Passbook({ jobs }) {
   let running = 0;
   const rows = oldestFirst.map((j) => ({ j, balance: (running += earningsOf(j)) })).reverse();
   return (
-    <div className="-mx-4 border-y border-line bg-surface sm:mx-0 sm:rounded-xl sm:border">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
       <div className="grid grid-cols-[52px_1fr_auto] gap-x-3 border-b-2 border-double border-line-strong px-4 py-2.5 sm:grid-cols-[72px_1fr_110px_110px] sm:px-5">
         <span className="docket-label">{t("Date")}</span>
         <span className="docket-label">{t("Job")}</span>

@@ -116,7 +116,7 @@ export function WorkerRow({ worker }) {
 
 /** A divided list inside a bordered panel. On phones it runs edge to edge. */
 export function List({ children, className }) {
-  return <div className={cx("-mx-4 divide-y divide-line border-y border-line bg-surface sm:mx-0 sm:rounded-xl sm:border", className)}>{children}</div>;
+  return <div className={cx("divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card", className)}>{children}</div>;
 }
 
 /** Vertical history of a job: what happened and when, then what's next. */

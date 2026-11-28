@@ -67,7 +67,7 @@ export default function CustomerHome() {
               <JobBoard jobs={jobs.data} compact />
             </Section>
           ) : jobs.data.length ? (
-            <section className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-line-strong px-5 py-6">
+            <section className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-dashed border-line-strong px-6 py-6">
               <div>
                 <p className="font-display text-[24px]">{t("Your board is clear.")}</p>
                 <p className="text-sm text-muted">{t("Nothing waiting on you. Post a job whenever you need a hand.")}</p>
@@ -90,7 +90,7 @@ export default function CustomerHome() {
         </div>
 
         <aside className="mt-12 min-w-0 lg:mt-0">
-          <div className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-8">
             <div className="mb-3 flex items-baseline justify-between">
               <h2 className="font-display text-[24px]">{me.city ? t("Workers in {city}", { city: me.city }) : t("Workers near you")}</h2>
               <Link to="/world?tab=workers" className="text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">{t("See all")}</Link>
@@ -120,7 +120,7 @@ function HowItWorks() {
       <h2 className="mb-4 font-display text-[26px]">{t("How it works")}</h2>
       <ol className="grid gap-4 sm:grid-cols-3">
         {steps.map(([title, body], i) => (
-          <li key={title} className="relative rounded-xl border border-line bg-surface p-4 pt-5">
+          <li key={title} className="relative rounded-2xl border border-line bg-surface p-5 pt-6 shadow-card">
             <span className={i % 2 ? "tape tilt-r" : "tape"} aria-hidden="true" />
             <p className="font-mono text-[12px] text-muted">0{i + 1}</p>
             <p className="mt-1 font-display text-[22px]">{title}</p>

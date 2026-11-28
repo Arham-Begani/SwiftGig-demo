@@ -11,17 +11,17 @@ export const cx = (...c) => c.filter(Boolean).join(" ");
 /* --------------------------------- Button --------------------------------- */
 
 const VARIANTS = {
-  primary: "bg-ink text-on-ink hover:bg-ink/88",
-  accent: "bg-accent-fill text-white hover:brightness-95",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-hover",
+  primary: "bg-ink text-on-ink shadow-card hover:bg-ink/88 active:scale-[0.985]",
+  accent: "bg-accent-fill text-white shadow-card hover:brightness-95 active:scale-[0.985]",
+  secondary: "border border-line-strong bg-surface text-ink shadow-card hover:border-ink/30 hover:bg-hover",
   ghost: "text-ink hover:bg-hover",
   danger: "border border-line-strong bg-surface text-bad hover:bg-bad-wash hover:border-bad/40",
   link: "!h-auto !px-0 text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink",
 };
 const SIZES = {
-  sm: "h-8 px-3 text-[13px] gap-1.5",
-  md: "h-10 px-4 text-[15px] gap-2",
-  lg: "h-12 px-5 text-base gap-2",
+  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-[10px]",
+  md: "h-10 px-4 text-[15px] gap-2 rounded-xl",
+  lg: "h-12 px-5 text-base gap-2 rounded-[14px]",
 };
 
 export function Button({ variant = "primary", size = "md", loading, icon: Icon, className, children, disabled, ...props }) {
@@ -30,7 +30,7 @@ export function Button({ variant = "primary", size = "md", loading, icon: Icon, 
       {...props}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors duration-100 disabled:opacity-45",
+        "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-[color,background-color,border-color,transform] duration-100 disabled:opacity-45",
         VARIANTS[variant],
         SIZES[size],
         className
@@ -48,7 +48,7 @@ export function ButtonLink({ to, variant = "primary", size = "md", icon: Icon, c
       to={to}
       {...props}
       className={cx(
-        "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-lg font-medium transition-colors duration-100",
+        "inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap font-medium transition-[color,background-color,border-color,transform] duration-100",
         VARIANTS[variant],
         SIZES[size],
         className
@@ -66,7 +66,7 @@ export function IconButton({ icon: Icon, label, className, dot, ...props }) {
       {...props}
       aria-label={label}
       title={label}
-      className={cx("relative inline-flex size-10 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-hover hover:text-ink", className)}
+      className={cx("relative inline-flex size-10 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-hover hover:text-ink", className)}
     >
       <Icon className="size-5" strokeWidth={1.75} />
       {dot ? <span className="absolute right-2 top-2 size-2 rounded-full bg-accent-fill ring-2 ring-paper" /> : null}
@@ -76,9 +76,10 @@ export function IconButton({ icon: Icon, label, className, dot, ...props }) {
 
 /* ---------------------------------- Surfaces ------------------------------ */
 
+/** The basic card: white on paper, a hairline, a whisper of lift, generous curve. */
 export function Panel({ as: Tag = "div", className, children, ...props }) {
   return (
-    <Tag {...props} className={cx("rounded-xl border border-line bg-surface", className)}>
+    <Tag {...props} className={cx("rounded-2xl border border-line bg-surface shadow-card", className)}>
       {children}
     </Tag>
   );
@@ -117,7 +118,7 @@ export function PageTitle({ title, subtitle, action, back, className }) {
       {back && <BackLink {...back} className="mb-4" />}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <h1 className="font-display text-[40px] sm:text-[48px]">{title}</h1>
+          <h1 className="font-display text-[40px] sm:text-[52px]">{title}</h1>
           {subtitle && <p className="mt-1.5 max-w-xl text-muted">{subtitle}</p>}
         </div>
         {action}
@@ -136,7 +137,7 @@ export function useBack(fallback = "/") {
 export function BackLink({ fallback = "/", label, className }) {
   const back = useBack(fallback);
   return (
-    <button onClick={back} className={cx("-ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm text-muted hover:text-ink", className)}>
+    <button onClick={back} className={cx("-ml-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:bg-hover hover:text-ink", className)}>
       <ArrowLeft className="size-4" /> {label || t("Back")}
     </button>
   );
@@ -167,7 +168,7 @@ const TAG_TONE = {
   info: "bg-info-wash text-info",
 };
 export function Tag({ tone = "neutral", children, className }) {
-  return <span className={cx("inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium", TAG_TONE[tone], className)}>{children}</span>;
+  return <span className={cx("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium", TAG_TONE[tone], className)}>{children}</span>;
 }
 
 /* ---------------------------------- Avatar -------------------------------- */
@@ -201,14 +202,14 @@ export function Field({ label, hint, error, optional, children, className }) {
 }
 
 const control =
-  "w-full rounded-lg border bg-surface px-3 text-[15px] text-ink placeholder:text-muted/70 transition-colors focus:outline-none focus:ring-3 focus:ring-ink/8";
+  "w-full rounded-xl border bg-surface px-3.5 text-[15px] text-ink shadow-card placeholder:text-muted/70 transition-[border-color,box-shadow] focus:outline-none focus:ring-4 focus:ring-ink/6";
 
 export function Input({ className, invalid, prefix, ...props }) {
-  const cls = cx(control, "h-11", invalid ? "border-bad" : "border-line-strong focus:border-ink", prefix && "pl-8", className);
+  const cls = cx(control, "h-11", invalid ? "border-bad" : "border-line-strong focus:border-ink", prefix && "pl-8.5", className);
   if (prefix) {
     return (
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">{prefix}</span>
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">{prefix}</span>
         <input {...props} className={cls} />
       </div>
     );
@@ -262,8 +263,8 @@ export function Choice({ value, onChange, options, className, columns }) {
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className={cx(
-              "rounded-lg border px-3 py-2.5 text-left transition-colors",
-              on ? "border-ink bg-surface ring-1 ring-ink" : "border-line-strong bg-surface hover:border-ink/50"
+              "rounded-xl border px-3.5 py-3 text-left shadow-card transition-colors",
+              on ? "border-ink bg-surface ring-1 ring-ink" : "border-line-strong bg-surface hover:border-ink/40"
             )}
           >
             <span className="block text-[15px] font-medium">{o.label}</span>
@@ -284,8 +285,8 @@ export function Chip({ on, onClick, children, className, ...props }) {
       onClick={onClick}
       {...props}
       className={cx(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors",
-        on ? "border-ink bg-ink text-on-ink" : "border-line-strong bg-surface text-ink-2 hover:border-ink/50",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
+        on ? "border-ink bg-ink text-on-ink" : "border-line bg-surface text-ink-2 shadow-card hover:border-ink/40 hover:text-ink",
         className
       )}
     >
@@ -294,28 +295,30 @@ export function Chip({ on, onClick, children, className, ...props }) {
   );
 }
 
-/** Underlined text tabs. */
+/** Segmented control: a soft pill track with the chosen tab raised on it. */
 export function Tabs({ value, onChange, options, className }) {
   return (
-    <div role="tablist" className={cx("scrollbar-none flex gap-6 overflow-x-auto border-b border-line", className)}>
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <button
-            key={o.value}
-            role="tab"
-            aria-selected={on}
-            onClick={() => onChange(o.value)}
-            className={cx(
-              "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 pb-2.5 text-[15px] transition-colors",
-              on ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink"
-            )}
-          >
-            {o.label}
-            {o.count !== undefined && <span className="num text-[13px] text-muted">{o.count}</span>}
-          </button>
-        );
-      })}
+    <div role="tablist" className={cx("scrollbar-none flex max-w-full overflow-x-auto", className)}>
+      <div className="inline-flex shrink-0 gap-1 rounded-full bg-sunken p-1">
+        {options.map((o) => {
+          const on = o.value === value;
+          return (
+            <button
+              key={o.value}
+              role="tab"
+              aria-selected={on}
+              onClick={() => onChange(o.value)}
+              className={cx(
+                "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] transition-[background-color,color,box-shadow]",
+                on ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
+              )}
+            >
+              {o.label}
+              {o.count !== undefined && <span className={cx("num text-[12px]", on ? "text-muted" : "text-muted/80")}>{o.count}</span>}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -346,7 +349,7 @@ export function StarInput({ value, onChange }) {
             aria-checked={value === n}
             aria-label={tn(n, "{n} star", "{n} stars")}
             onClick={() => onChange(n)}
-            className="rounded p-1"
+            className="rounded-lg p-1"
           >
             <Star className={cx("size-8", n <= value ? "fill-accent-fill text-accent-fill" : "text-line-strong")} strokeWidth={1.5} />
           </button>
@@ -382,18 +385,19 @@ export function Sheet({ open, onClose, title, children, footer, wide }) {
         ref={panel}
         tabIndex={-1}
         className={cx(
-          "relative flex max-h-[92dvh] w-full animate-sheet flex-col rounded-t-xl bg-surface shadow-pop outline-none sm:rounded-xl",
+          "relative flex max-h-[92dvh] w-full animate-sheet flex-col rounded-t-3xl bg-surface shadow-pop outline-none sm:rounded-3xl",
           wide ? "sm:max-w-2xl" : "sm:max-w-md"
         )}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
-          <h2 className="text-[17px] font-semibold">{title}</h2>
-          <button onClick={onClose} className="-mr-2 rounded-md p-1.5 text-muted hover:bg-hover hover:text-ink" aria-label={t("Close")}>
+        <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-4 px-6 pb-2 pt-4 sm:pt-5">
+          <h2 className="text-[19px] font-semibold tracking-tight">{title}</h2>
+          <button onClick={onClose} className="-mr-2 rounded-full p-2 text-muted hover:bg-hover hover:text-ink" aria-label={t("Close")}>
             <X className="size-5" strokeWidth={1.75} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
-        {footer && <div className="border-t border-line px-5 pt-3.5 pb-safe-pad">{footer}</div>}
+        <div className="flex-1 overflow-y-auto px-6 pb-6 pt-3">{children}</div>
+        {footer && <div className="border-t border-line px-6 pt-4 pb-safe-pad">{footer}</div>}
       </div>
     </div>
   );
@@ -406,7 +410,7 @@ export function Spinner({ className }) {
 }
 
 export function Placeholder({ className }) {
-  return <div className={cx("animate-pulse rounded-lg bg-sunken", className)} />;
+  return <div className={cx("animate-pulse rounded-xl bg-sunken", className)} />;
 }
 
 export function PlaceholderRows({ rows = 3 }) {
@@ -434,8 +438,8 @@ export function FullScreenLoader() {
 
 export function Empty({ title, body, action, className }) {
   return (
-    <div className={cx("rounded-xl border border-dashed border-line-strong px-6 py-10 text-center", className)}>
-      <p className="font-medium">{title}</p>
+    <div className={cx("rounded-3xl border border-dashed border-line-strong bg-surface/50 px-6 py-12 text-center", className)}>
+      <p className="text-[17px] font-semibold">{title}</p>
       {body && <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{body}</p>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
     </div>

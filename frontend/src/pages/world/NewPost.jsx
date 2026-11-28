@@ -105,7 +105,7 @@ export default function NewPost() {
           />
           {preview ? (
             <div>
-              <div className="overflow-hidden rounded-xl border border-line bg-sunken">
+              <div className="overflow-hidden rounded-3xl border border-line bg-sunken">
                 <img src={preview} alt={t("Your photo")} className="max-h-[60vh] w-full object-contain" />
               </div>
               <div className="mt-2 flex items-center justify-between gap-3 text-[13px] text-muted">
@@ -121,7 +121,7 @@ export default function NewPost() {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-line-strong bg-surface text-center transition-colors hover:border-ink"
+              className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-line-strong bg-surface text-center transition-colors hover:border-ink"
             >
               <span className="flex size-14 items-center justify-center rounded-full bg-ink text-on-ink">
                 <Camera className="size-6" />
@@ -181,7 +181,7 @@ export default function NewPost() {
           )}
         </Field>
 
-        {error && <p role="alert" className="rounded-lg bg-bad-wash px-3 py-2.5 text-sm text-bad">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-bad-wash px-4 py-3 text-sm text-bad">{error}</p>}
 
         <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0 lg:static lg:border-0 lg:p-0">
           {uploading ? (
@@ -216,7 +216,7 @@ function JobOption({ selected, onSelect, title, meta, verified }) {
       aria-checked={selected}
       onClick={onSelect}
       className={cx(
-        "flex w-full items-center gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors",
+        "flex w-full items-center gap-3 rounded-2xl border bg-surface px-4 py-3.5 text-left shadow-card transition-colors",
         selected ? "border-ink ring-1 ring-ink" : "border-line-strong hover:border-ink/50"
       )}
     >

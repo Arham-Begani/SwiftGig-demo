@@ -64,7 +64,7 @@ export default function Login() {
             </div>
           )}
         </Field>
-        {error && <p role="alert" className="rounded-lg bg-bad-wash px-3 py-2.5 text-sm text-bad">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-bad-wash px-4 py-3 text-sm text-bad">{error}</p>}
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           {t("Sign in")}
         </Button>

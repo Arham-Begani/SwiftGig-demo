@@ -74,7 +74,7 @@ export default function WorkerJobs() {
           </header>
 
           {!me.available && (
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3.5">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 shadow-card">
               <p className="text-[15px]">
                 <span className="font-medium">{t("You're off duty.")}</span> <span className="text-ink-2">{t("Customers can't find you or ask you for jobs.")}</span>
               </p>
@@ -137,10 +137,10 @@ export default function WorkerJobs() {
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-8">
-            <div>
-              <h2 className="mb-2 docket-label">{t("This week")}</h2>
-              <dl className="divide-y divide-line border-y border-line text-[15px]">
+          <div className="sticky top-8 space-y-4">
+            <div className="rounded-3xl border border-line bg-surface p-5 shadow-card">
+              <h2 className="mb-1 docket-label">{t("This week")}</h2>
+              <dl className="divide-y divide-line text-[15px]">
                 <Stat label={t("Earned")} value={<span className="font-display text-[26px]">{money(week.thisWeek)}</span>} />
                 <Stat label={t("This month")} value={money(week.thisMonth)} />
                 <Stat label={t("Rating")} value={<Rating value={me.rating} count={me.totalRatings} />} />
@@ -175,7 +175,7 @@ function ProfileNudge({ me }) {
   ].filter(Boolean);
   if (!todo.length) return null;
   return (
-    <div className="rounded-xl border border-line p-4">
+    <div className="rounded-3xl border border-line bg-surface p-5 shadow-card">
       <p className="font-display text-xl">{t("Get picked more often")}</p>
       <p className="mt-1 text-sm text-muted">{t("Customers are more likely to hire you once you add:")} {todo.join(", ")}.</p>
       <ButtonLink to="/profile" variant="secondary" size="sm" className="mt-3">{t("Edit profile")}</ButtonLink>
