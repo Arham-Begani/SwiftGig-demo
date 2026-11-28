@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SwiftGig — Local jobs, done properly</title>
+    <meta name="description" content="SwiftGig connects you with trusted local workers — plumbers, electricians, cleaners, tutors and more. Workers get steady gigs near home." />
+    <meta name="theme-color" content="#F7F6F2" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&family=Noto+Sans+Devanagari:wdth,wght@62.5..100,400..800&family=Noto+Sans+Bengali:wdth,wght@62.5..100,400..800&family=Noto+Sans+Tamil:wdth,wght@62.5..100,400..800&family=Noto+Sans+Telugu:wdth,wght@62.5..100,400..800&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        var l = localStorage.getItem("sg-lang");
+        if (l) document.documentElement.lang = l;
+        var t = localStorage.getItem("sg-theme");
+        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,237 @@
+rules_version = '2';
+
+// SwiftGig Firestore rules
+// Job lifecycle: open → accepted → submitted → completed  (or → cancelled)
+// "employerId" is the customer who posted the job; "workerId" is the worker who took it.
+// Older documents used "acceptedBy" for the worker, so both are honoured.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function jobWorker(d) { return d.get('workerId', d.get('acceptedBy', null)); }
+    function reviewPath(id) { return /databases/$(database)/documents/reviews/$(id); }
+    function jobPath(id) { return /databases/$(database)/documents/jobs/$(id); }
+    function validRole(r) { return r in ['worker', 'customer', 'employer']; }
+    function protectedUserKeys() { return ['rating', 'totalRatings', 'completedGigs', 'lastReviewId']; }
+
+    // ---------------------------------------------------------------- users
+    match /users/{userId} {
+      // A worker's profile is their public Gig ID: anyone with the link can open it,
+      // provided it carries no contact details (those live in /private, below).
+      allow get: if signedIn()
+        || resource == null
+        || (resource.data.get('role', '') == 'worker'
+            && !resource.data.keys().hasAny(['email', 'phone', 'upiId']));
+      allow list: if signedIn();
+
+      allow create: if signedIn() && uid() == userId
+        && (!('role' in request.resource.data) || validRole(request.resource.data.role))
+        && !request.resource.data.keys().hasAny(protectedUserKeys());
+
+      // Owner edits their own profile, but can't touch their rating stats.
+      allow update: if signedIn() && uid() == userId
+        && !changed().hasAny(protectedUserKeys())
+        && !request.resource.data.keys().hasAny(['phone', 'upiId'])
+        && (!('role' in request.resource.data) || validRole(request.resource.data.role));
+
+      // A customer updates a worker's rating stats — only in the same batch that
+      // creates a brand-new review for a job they own, and only by exactly that review.
+      allow update: if signedIn() && uid() != userId
+        && changed().hasOnly(protectedUserKeys())
+        && request.resource.data.lastReviewId is string
+        && !exists(reviewPath(request.resource.data.lastReviewId))
+        && existsAfter(reviewPath(request.resource.data.lastReviewId))
+        && getAfter(reviewPath(request.resource.data.lastReviewId)).data.workerId == userId
+        && getAfter(reviewPath(request.resource.data.lastReviewId)).data.employerId == uid()
+        && request.resource.data.totalRatings == resource.data.get('totalRatings', 0) + 1
+        && request.resource.data.completedGigs == resource.data.get('completedGigs', 0) + 1
+        && math.abs(
+             request.resource.data.rating
+             - (resource.data.get('rating', 0) * resource.data.get('totalRatings', 0)
+                + getAfter(reviewPath(request.resource.data.lastReviewId)).data.rating)
+               / request.resource.data.totalRatings
+           ) < 0.001;
+    }
+
+    // Phone, UPI ID and email. The owner, and anyone they already have a conversation with.
+    // Contact details (phone, UPI, email): only the owner, and the other side of a job
+    // they share. The conversation for a pair carries the job that links them.
+    match /users/{userId}/private/{docId} {
+      function convPath(a, b) { return /databases/$(database)/documents/conversations/$(a + '_' + b); }
+      function linked(customer, worker) {
+        return exists(convPath(customer, worker))
+          && get(convPath(customer, worker)).data.get('jobId', null) is string
+          && get(jobPath(get(convPath(customer, worker)).data.jobId)).data.employerId == customer
+          && jobWorker(get(jobPath(get(convPath(customer, worker)).data.jobId)).data) == worker;
+      }
+      allow read: if signedIn() && (uid() == userId || linked(uid(), userId) || linked(userId, uid()));
+      allow write: if signedIn() && uid() == userId;
+    }
+
+    // ----------------------------------------------------------------- jobs
+    match /jobs/{jobId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.employerId == uid()
+        && request.resource.data.status == 'open'
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && request.resource.data.jobTitle is string && request.resource.data.jobTitle.size() <= 120
+        && request.resource.data.get('workerId', null) == null;
+
+      // Customer manages their own job: edit, cancel, or confirm completion.
+      allow update: if signedIn()
+        && resource.data.employerId == uid()
+        && request.resource.data.employerId == resource.data.employerId
+        && jobWorker(request.resource.data) == jobWorker(resource.data)
+        && (
+          request.resource.data.status == resource.data.status
+          || (request.resource.data.status == 'cancelled' && resource.data.status in ['open', 'accepted', 'submitted'])
+          || (request.resource.data.status == 'completed' && resource.data.status in ['accepted', 'submitted'])
+        );
+
+      // Worker takes an open job.
+      allow update: if signedIn()
+        && resource.data.status == 'open'
+        && jobWorker(resource.data) == null
+        && resource.data.employerId != uid()
+        && request.resource.data.status == 'accepted'
+        && request.resource.data.workerId == uid()
+        && changed().hasOnly(['status', 'workerId', 'acceptedBy', 'workerName', 'workerPhoto', 'acceptedAt']);
+
+      // Assigned worker marks it done, or gives it back.
+      allow update: if signedIn()
+        && jobWorker(resource.data) == uid()
+        && resource.data.status in ['accepted', 'submitted']
+        && changed().hasOnly(['status', 'workerId', 'acceptedBy', 'workerName', 'workerPhoto', 'acceptedAt', 'submittedAt', 'completionNote'])
+        && (
+          (request.resource.data.status == 'submitted' && jobWorker(request.resource.data) == uid())
+          || (request.resource.data.status == 'open'
+              && request.resource.data.get('workerId', null) == null
+              && request.resource.data.get('acceptedBy', null) == null)
+        );
+
+      allow delete: if signedIn() && resource.data.employerId == uid() && resource.data.status in ['open', 'cancelled'];
+    }
+
+    // -------------------------------------------------------------- reviews
+    // One review per job (document id = job id), written by the job's customer.
+    match /reviews/{jobId} {
+      allow read: if true; // part of a worker's public record
+      allow create: if signedIn()
+        && request.resource.data.employerId == uid()
+        && request.resource.data.jobId == jobId
+        && getAfter(jobPath(jobId)).data.employerId == uid()
+        && getAfter(jobPath(jobId)).data.status == 'completed'
+        && request.resource.data.workerId == jobWorker(getAfter(jobPath(jobId)).data)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
+    }
+
+    // -------------------------------------------------------- notifications
+    match /notifications/{id} {
+      allow create: if signedIn()
+        && request.resource.data.fromId == uid()
+        && request.resource.data.userId is string
+        && request.resource.data.read == false;
+      allow read, delete: if signedIn() && resource.data.userId == uid();
+      allow update: if signedIn() && resource.data.userId == uid() && changed().hasOnly(['read']);
+    }
+
+    // -------------------------------------------------------- conversations
+    match /conversations/{conversationId} {
+      function isParticipant(d) { return d.employerId == uid() || d.workerId == uid(); }
+
+      allow read: if signedIn() && isParticipant(resource.data);
+      allow create: if signedIn() && isParticipant(request.resource.data)
+        && request.resource.data.employerId != request.resource.data.workerId;
+      allow update: if signedIn() && isParticipant(resource.data)
+        && request.resource.data.employerId == resource.data.employerId
+        && request.resource.data.workerId == resource.data.workerId;
+
+      match /messages/{messageId} {
+        function conv() { return get(/databases/$(database)/documents/conversations/$(conversationId)).data; }
+        allow read: if signedIn() && (conv().employerId == uid() || conv().workerId == uid());
+        allow create: if signedIn()
+          && (conv().employerId == uid() || conv().workerId == uid())
+          && request.resource.data.senderId == uid();
+        allow delete: if signedIn() && resource.data.senderId == uid();
+      }
+    }
+
+    // ------------------------------------------- Gig World: proof-of-work posts
+    match /work_updates/{postId} {
+      function post() { return request.resource.data; }
+      function jobOf(id) { return get(jobPath(id)).data; }
+
+      allow read: if true;
+
+      // Only workers post. "verified" is true exactly when the post is tied to a job
+      // this worker completed on SwiftGig — and the rating shown must be the job's.
+      allow create: if signedIn()
+        && post().workerId == uid()
+        && get(/databases/$(database)/documents/users/$(uid())).data.get('role', '') == 'worker'
+        && post().get('respectCount', 0) == 0
+        && post().imageUrl is string
+        && post().get('description', '').size() <= 500
+        && (
+          (post().get('jobId', null) == null && post().get('verified', false) == false)
+          || (post().jobId is string
+              && post().verified == true
+              && jobWorker(jobOf(post().jobId)) == uid()
+              && jobOf(post().jobId).status == 'completed'
+              && post().get('jobRating', null) == jobOf(post().jobId).get('rating', null))
+        );
+
+      // Owner may edit the words, never the proof.
+      allow update: if signedIn() && resource.data.workerId == uid()
+        && changed().hasOnly(['description', 'trade', 'area']);
+
+      // Respect counter: moves by exactly one, together with the person's own marker.
+      allow update: if signedIn() && resource.data.workerId != uid()
+        && changed().hasOnly(['respectCount'])
+        && (
+          (post().respectCount == resource.data.get('respectCount', 0) + 1
+            && !exists(/databases/$(database)/documents/respects/$(uid() + '_' + postId))
+            && existsAfter(/databases/$(database)/documents/respects/$(uid() + '_' + postId)))
+          || (post().respectCount == resource.data.get('respectCount', 0) - 1
+            && exists(/databases/$(database)/documents/respects/$(uid() + '_' + postId))
+            && !existsAfter(/databases/$(database)/documents/respects/$(uid() + '_' + postId)))
+        );
+
+      allow delete: if signedIn() && resource.data.workerId == uid();
+    }
+
+    // One marker per person per post (id = uid_postId).
+    // Markers only come and go together with the post's counter, so the count can't be pumped.
+    match /respects/{respectId} {
+      function postPath(id) { return /databases/$(database)/documents/work_updates/$(id); }
+      allow read: if signedIn() && resource.data.uid == uid();
+      allow create: if signedIn()
+        && request.resource.data.uid == uid()
+        && respectId == uid() + '_' + request.resource.data.postId
+        && getAfter(postPath(request.resource.data.postId)).data.get('respectCount', 0)
+           == get(postPath(request.resource.data.postId)).data.get('respectCount', 0) + 1;
+      allow delete: if signedIn() && resource.data.uid == uid()
+        && (!existsAfter(postPath(resource.data.postId))
+            || getAfter(postPath(resource.data.postId)).data.get('respectCount', 0)
+               == get(postPath(resource.data.postId)).data.get('respectCount', 0) - 1);
+    }
+
+    // Reports go to moderators (admin SDK); people can file them but not read them.
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterId == uid()
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 200;
+    }
+
+    // GigBot chat history is written by the backend (admin SDK) only.
+    match /chats/{userId} {
+      allow read: if signedIn() && uid() == userId;
+    }
+  }
+}

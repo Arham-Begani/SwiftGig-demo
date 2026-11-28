@@ -1,0 +1,86 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { onAuthStateChanged, signOut as fbSignOut } from "firebase/auth";
+import { doc, onSnapshot } from "firebase/firestore";
+import { auth, db } from "../lib/firebase";
+import { PRIVATE_FIELDS, contactRef, migrateContactFields, normalizeUser } from "../lib/api";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [authUser, setAuthUser] = useState(undefined); // undefined = still checking
+  const [profile, setProfile] = useState(undefined);
+  const [contact, setContact] = useState({});
+  const signedOut = useRef(false); // true once the user deliberately signs out
+
+  useEffect(() => onAuthStateChanged(auth, (u) => setAuthUser(u || null)), []);
+
+  useEffect(() => {
+    if (!authUser) {
+      setProfile(authUser === null ? null : undefined);
+      return undefined;
+    }
+    return onSnapshot(
+      doc(db, "users", authUser.uid),
+      { includeMetadataChanges: true },
+      (snap) => {
+        // "Not in this phone's cache" isn't "no profile": wait for the server before
+        // sending anyone to onboarding (matters when the app is opened offline).
+        if (!snap.exists() && snap.metadata.fromCache) return;
+        setProfile(snap.exists() ? snap.data() : {});
+      },
+      (err) => {
+        console.error("Profile listener failed", err);
+        setProfile({});
+      }
+    );
+  }, [authUser]);
+
+  // Private contact details (phone, UPI, email) live in their own doc.
+  useEffect(() => {
+    if (!authUser) {
+      setContact({});
+      return undefined;
+    }
+    return onSnapshot(
+      contactRef(authUser.uid),
+      (snap) => setContact(snap.exists() ? snap.data() : {}),
+      () => setContact({})
+    );
+  }, [authUser]);
+
+  // One-time move of contact details off the public profile for older accounts.
+  const hasLegacyContact = !!profile && PRIVATE_FIELDS.some((k) => k in profile);
+  useEffect(() => {
+    if (authUser && hasLegacyContact) migrateContactFields(authUser.uid, profile).catch((e) => console.warn("contact migration", e));
+  }, [authUser, hasLegacyContact, profile]);
+
+  const value = useMemo(() => {
+    const loading = authUser === undefined || (authUser && profile === undefined);
+    let me = null;
+    if (authUser && profile) {
+      me = normalizeUser(authUser.uid, {
+        email: authUser.email,
+        displayName: authUser.displayName,
+        photoURL: authUser.photoURL,
+        ...profile,
+        ...contact,
+      });
+    }
+    return {
+      loading,
+      authUser,
+      me,
+      needsOnboarding: Boolean(authUser && profile && (!me?.role || !me?.city)),
+      signedOutOnPurpose: () => signedOut.current,
+      signOut: () => {
+        signedOut.current = true;
+        return fbSignOut(auth);
+      },
+    };
+  }, [authUser, profile, contact]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useAuth = () => useContext(AuthContext);

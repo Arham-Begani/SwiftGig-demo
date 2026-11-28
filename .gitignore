@@ -1,0 +1,24 @@
+node_modules
+dist
+.env
+*.env
+.env.*
+frontend/.env
+backend/.env
+serviceAccountKey.json
+frontend/lint_results.txt
+test_output.txt
+
+# Firebase
+.firebase/
+firebase-debug.log
+
+*-debug.log
+.claude/settings.local.json
+__pycache__/
+*.pyc
+!.env.example
+
+# demo build output
+demo/.dist/
+demo/.emulators.log

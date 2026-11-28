@@ -1,0 +1,17 @@
+services:
+  # GigBot — optional AI helper (Flask + Gemini)
+  - type: web
+    name: swiftgig-bot
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        value: swiftgig-84927
+      - key: ALLOWED_ORIGINS
+        value: https://swiftgig-84927.web.app,https://swiftgig-84927.firebaseapp.com
