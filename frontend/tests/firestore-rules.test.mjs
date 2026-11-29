@@ -68,6 +68,24 @@ await expect("stranger cannot complete & review someone else's job", false, () =
 await expect("customer completes + reviews atomically", true, () => complete(cust, 4));
 const after = (await getDoc(doc(w1.db, "users", w1.uid))).data();
 await expect(`worker rating is now 4 (got ${after.rating}, ${after.totalRatings} review)`, true, async () => { if (after.rating !== 4 || after.totalRatings !== 1) throw new Error("bad"); });
+// A second review whose new average isn't a whole number (4 then 5 → 4.5).
+let job2;
+await expect("customer posts a second job for the same worker", true, async () => {
+  job2 = await addDoc(collection(cust.db, "jobs"), { jobTitle: "Fix fan", service: "Electrician", price: 400, status: "open", employerId: cust.uid, workerId: null, createdAt: serverTimestamp() });
+});
+await expect("worker accepts and finishes the second job", true, async () => {
+  await updateDoc(doc(w1.db, "jobs", job2.id), { status: "accepted", workerId: w1.uid, acceptedBy: w1.uid, workerName: "W1", acceptedAt: serverTimestamp() });
+  await updateDoc(doc(w1.db, "jobs", job2.id), { status: "submitted", submittedAt: serverTimestamp(), completionNote: "done" });
+});
+await expect("second review with a non-whole average (4.5) is accepted", true, () => runTransaction(cust.db, async (tx) => {
+  const ws = await tx.get(doc(cust.db, "users", w1.uid));
+  const d = ws.data(); const n = d.totalRatings || 0;
+  tx.update(doc(cust.db, "jobs", job2.id), { status: "completed", rating: 5, completedAt: serverTimestamp() });
+  tx.set(doc(cust.db, "reviews", job2.id), { jobId: job2.id, workerId: w1.uid, employerId: cust.uid, rating: 5, comment: "" });
+  tx.update(doc(cust.db, "users", w1.uid), { rating: (d.rating * n + 5) / (n + 1), totalRatings: n + 1, completedGigs: (d.completedGigs || 0) + 1, lastReviewId: job2.id });
+}));
+const after2 = (await getDoc(doc(w1.db, "users", w1.uid))).data();
+await expect(`worker rating is now 4.5 over 2 reviews (got ${after2.rating}, ${after2.totalRatings})`, true, async () => { if (after2.rating !== 4.5 || after2.totalRatings !== 2) throw new Error("bad"); });
 await expect("customer cannot review the same job twice", false, () => setDoc(doc(cust.db, "reviews", jid), { jobId: jid, workerId: w1.uid, employerId: cust.uid, rating: 5 }));
 
 await expect("notify another user", true, () => addDoc(collection(cust.db, "notifications"), { userId: w1.uid, fromId: cust.uid, title: "x", read: false }));

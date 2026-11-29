@@ -48,11 +48,13 @@ service cloud.firestore {
         && getAfter(reviewPath(request.resource.data.lastReviewId)).data.employerId == uid()
         && request.resource.data.totalRatings == resource.data.get('totalRatings', 0) + 1
         && request.resource.data.completedGigs == resource.data.get('completedGigs', 0) + 1
+        // float() everywhere: with whole numbers the rules language divides as integers,
+        // so (4 + 5) / 2 would be 4, not 4.5, and the second review would be refused.
         && math.abs(
-             request.resource.data.rating
-             - (resource.data.get('rating', 0) * resource.data.get('totalRatings', 0)
-                + getAfter(reviewPath(request.resource.data.lastReviewId)).data.rating)
-               / request.resource.data.totalRatings
+             float(request.resource.data.rating)
+             - (float(resource.data.get('rating', 0)) * float(resource.data.get('totalRatings', 0))
+                + float(getAfter(reviewPath(request.resource.data.lastReviewId)).data.rating))
+               / float(request.resource.data.totalRatings)
            ) < 0.001;
     }
 

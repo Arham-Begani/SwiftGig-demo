@@ -1,6 +1,6 @@
 import { t } from "../../i18n";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import { saveProfile } from "../../lib/api";
@@ -11,7 +11,9 @@ import RolePicker from "./RolePicker";
 import { authMessage } from "./authErrors";
 
 export default function Signup() {
-  const [role, setRole] = useState("customer");
+  const [params] = useSearchParams();
+  // "Find work" / "Hire someone" on the landing page preselect the role.
+  const [role, setRole] = useState(params.get("role") === "worker" ? "worker" : "customer");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

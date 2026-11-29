@@ -239,7 +239,7 @@ function PublicFrame({ children }) {
     <div className="min-h-dvh">
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/login" aria-label="SwiftGig">
+          <Link to="/" aria-label="SwiftGig">
             <Wordmark />
           </Link>
           <div className="flex items-center gap-2">

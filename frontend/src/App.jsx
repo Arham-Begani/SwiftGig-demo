@@ -20,6 +20,7 @@ const JobDetail = lazy(() => import("./pages/shared/JobDetail"));
 const Messages = lazy(() => import("./pages/shared/Messages"));
 const Profile = lazy(() => import("./pages/shared/Profile"));
 const GigId = lazy(() => import("./pages/shared/GigId"));
+const Landing = lazy(() => import("./pages/Landing"));
 const Notifications = lazy(() => import("./pages/shared/Notifications"));
 const Help = lazy(() => import("./pages/shared/Help"));
 
@@ -61,7 +62,12 @@ function ByRole({ worker, customer }) {
 
 export default function App() {
   const { loading, authUser, needsOnboarding } = useAuth();
+  const location = useLocation();
   if (loading) return <FullScreenLoader />;
+
+  // The front door: signed-out visitors at "/" get the landing page. Every other
+  // signed-out deep link still goes to sign-in and comes back afterwards.
+  if (!authUser && location.pathname === "/") return page(<Landing />);
 
   // Signed-in visitors on auth pages go wherever they were originally heading.
   const afterAuth = <Navigate to={pendingDestination()} replace />;

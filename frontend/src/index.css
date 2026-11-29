@@ -284,3 +284,83 @@ html:not([lang="en"]) h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------------
+ * Landing page motion. Transform/opacity only; everything settles to a
+ * readable final state, and reduced motion skips straight to it.
+ * --------------------------------------------------------------------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.in { opacity: 1; transform: none; }
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 55s linear infinite; }
+.marquee-rev { animation: marquee 70s linear infinite reverse; }
+
+/* Hazard stripes period along x: 14px * sqrt(2) */
+@keyframes hazard-move { to { background-position: 19.8px 0; } }
+.hazard-move { animation: hazard-move 1.1s linear infinite; }
+
+@keyframes drop-in {
+  0% { opacity: 0; transform: translateY(-36px); }
+  70% { opacity: 1; transform: translateY(3px); }
+  100% { opacity: 1; transform: none; }
+}
+.drop-in { animation: drop-in 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) both; animation-delay: var(--d, 0ms); }
+
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.float-slow { animation: float-y 6.5s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+
+@keyframes print-out { from { transform: translateY(-101%); } to { transform: none; } }
+.print-out { animation: print-out 1.5s cubic-bezier(0.35, 0.6, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.pop { animation: pop 0.38s ease-out; }
+
+@keyframes star-in { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.star-in { animation: star-in 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: var(--d, 0ms); }
+
+@keyframes draw { from { stroke-dashoffset: var(--len, 400); } to { stroke-dashoffset: 0; } }
+.draw { stroke-dasharray: var(--len, 400); animation: draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+@keyframes caret { 50% { opacity: 0; } }
+.caret { animation: caret 1s steps(1) infinite; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateY(-18px) scale(0.98); } to { opacity: 1; transform: none; } }
+.slide-in { animation: slide-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.live-dot { animation: live-pulse 1.6s ease-in-out infinite; }
+
+@keyframes shrink-bar { 0% { transform: scaleX(1); } 18% { transform: scaleX(1); } 70%, 100% { transform: scaleX(0.035); } }
+.shrink-bar { transform-origin: left; animation: shrink-bar 4.5s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+
+.tear { transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) 0.7s; }
+.tear.in { transform: translate(10px, 12px) rotate(5deg); }
+
+.tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+/* Landing headlines in Indic scripts: long words, taller glyphs — scale down, and wrap a word only if it can't fit. */
+.lp-h { overflow-wrap: break-word; }
+html[lang="ta"] .lp-h, html[lang="te"] .lp-h, html[lang="bn"] .lp-h { zoom: 0.72; }
+html[lang="hi"] .lp-h, html[lang="mr"] .lp-h { zoom: 0.86; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .marquee, .marquee-rev, .hazard-move, .float-slow, .live-dot, .shrink-bar { animation: none; }
+  .tear.in { transform: none; }
+}

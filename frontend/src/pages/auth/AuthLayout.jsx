@@ -39,7 +39,7 @@ export default function AuthLayout({ children }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <aside className="m-3 hidden flex-col justify-between rounded-[32px] border border-line bg-rail px-12 py-10 lg:flex xl:px-16">
-        <Link to="/login" aria-label="SwiftGig">
+        <Link to="/" aria-label="SwiftGig">
           <Wordmark className="text-[22px]" />
         </Link>
         <div className="max-w-md">
@@ -67,7 +67,7 @@ export default function AuthLayout({ children }) {
 
       <div className="flex min-h-dvh flex-col px-5 py-6 sm:px-10 lg:py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/login" className="lg:hidden" aria-label="SwiftGig">
+          <Link to="/" className="lg:hidden" aria-label="SwiftGig">
             <Wordmark />
           </Link>
           <LanguageRow className="lg:ml-auto" />
