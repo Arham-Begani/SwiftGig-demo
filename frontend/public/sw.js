@@ -1,4 +1,4 @@
-// SwiftGig service worker — built for slow and patchy connections.
+// Saarthi service worker — built for slow and patchy connections.
 //
 // - Pages: network first, so a new deploy always shows; the saved app shell is
 //   used only when the phone is offline.
@@ -7,7 +7,7 @@
 // - Everything else (Firestore, Auth, uploads) is never touched.
 //
 // Bump VERSION to drop every cache on the next visit.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = `sg-shell-${VERSION}`;
 const ASSETS = `sg-assets-${VERSION}`;
 const PHOTOS = `sg-photos-${VERSION}`;

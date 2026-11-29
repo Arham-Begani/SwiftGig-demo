@@ -186,7 +186,7 @@ export default function JobDetail() {
 }
 
 function Person({ title, person, fallbackName, chat, showPhone, profileLink, jobTitle }) {
-  const name = person?.name || fallbackName || t("SwiftGig user");
+  const name = person?.name || fallbackName || t("Saarthi user");
   return (
     <Panel className="p-4">
       <p className="mb-3 text-[13px] text-muted">{title}</p>
@@ -405,7 +405,7 @@ function ConfirmSheet({ open, onClose, onSubmit, busy, job, worker }) {
   const first = name.split(" ")[0];
   const upiId = useContact(open ? worker?.uid : null).data?.upiId;
   const upi = upiId
-    ? `upi://pay?${new URLSearchParams({ pa: upiId, pn: name, am: String(Number(amount) || job.price || ""), cu: "INR", tn: `SwiftGig: ${job.jobTitle}`.slice(0, 50) })}`
+    ? `upi://pay?${new URLSearchParams({ pa: upiId, pn: name, am: String(Number(amount) || job.price || ""), cu: "INR", tn: `Saarthi: ${job.jobTitle}`.slice(0, 50) })}`
     : null;
 
   const submit = () => {

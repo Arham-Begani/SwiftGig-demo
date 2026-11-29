@@ -161,7 +161,7 @@ function LandingHeader() {
       <div className={cx(wrap, "flex h-16 items-center gap-6")}>
         <a
           href="#top"
-          aria-label="SwiftGig"
+          aria-label="Saarthi"
           className="logo-hover rounded-lg"
           onClick={(e) => {
             e.preventDefault();
@@ -201,7 +201,7 @@ function LandingHeader() {
             {t("Sign in")}
           </TransitionLink>
           <TransitionLink to="/signup" className="shine hidden whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink shadow-card transition-[background-color,transform] duration-300 hover:-translate-y-px hover:bg-ink/90 sm:inline-flex">
-            {t("Join SwiftGig")}
+            {t("Join Saarthi")}
           </TransitionLink>
           <button
             type="button"
@@ -239,7 +239,7 @@ function LandingHeader() {
             <div className="menu-item mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5" style={{ "--i": links.length }}>
               <LanguageSelect className="!h-11 !w-44 !rounded-full text-sm" />
               <TransitionLink to="/signup" className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-medium text-on-ink">
-                {t("Join SwiftGig")}
+                {t("Join Saarthi")}
               </TransitionLink>
             </div>
           </nav>
@@ -261,7 +261,7 @@ function Hero() {
       <div aria-hidden="true" className="hero-glow pointer-events-none absolute -z-10" />
       <div className={cx(wrap, "grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:pb-24 lg:pt-16")}>
         <div className="min-w-0">
-          <p className="docket-label fade-up">{t("SwiftGig · Made for India's skilled workers")}</p>
+          <p className="docket-label fade-up">{t("Saarthi · Made for India's skilled workers")}</p>
           <h1 ref={h1} className="fade-up mt-4 font-display leading-[0.92]" style={{ "--d": "90ms", fontSize: 64 }}>
             <span className="block w-max whitespace-nowrap">{t("Get hired.")}</span>
             <span className="relative inline-block whitespace-nowrap">
@@ -604,7 +604,7 @@ function HowItWorks() {
         <SectionHead
           eyebrow={t("How it works")}
           title={t("Three steps. The third one changes everything.")}
-          sub={t("Hiring on SwiftGig is quick. What it leaves behind is what matters.")}
+          sub={t("Hiring on Saarthi is quick. What it leaves behind is what matters.")}
         />
         <div ref={ref} className="mt-12 rounded-[36px] bg-sunken p-5 pt-10 sm:p-8 sm:pt-12 lg:p-10 lg:pt-14">
           <ol className="grid gap-12 lg:grid-cols-3 lg:gap-8">
@@ -678,7 +678,7 @@ function GigWorldShowcase() {
           <Reveal as="p" className="docket-label">{t("Gig World")}</Reveal>
           <Words as="h2" id="gw-h" delay={80} className="lp-h mt-3 font-display text-[56px] leading-[0.9] sm:text-[80px]" text={t("Proof of work.")} />
           <Reveal as="p" delay={160} className="mt-5 max-w-xl text-[18px] leading-relaxed text-ink-2">
-            {t("Real jobs by real workers. When a photo comes from a job that was done and paid on SwiftGig, it gets a green stamp — and that can't be faked.")}
+            {t("Real jobs by real workers. When a photo comes from a job that was done and paid on Saarthi, it gets a green stamp — and that can't be faked.")}
           </Reveal>
           <ul className="mt-10 space-y-6">
             {points.map((p, i) => (
@@ -775,7 +775,7 @@ function FeedPost({ post, fresh }) {
           </p>
         </div>
         {fresh && <span className="rounded-full bg-accent-fill px-2 py-0.5 text-[11px] font-semibold text-white">{t("New")}</span>}
-        <span className="hidden rounded-full bg-sunken px-2.5 py-1 font-mono text-[11px] text-muted sm:inline">SG-{docketNo(post.name)}</span>
+        <span className="hidden rounded-full bg-sunken px-2.5 py-1 font-mono text-[11px] text-muted sm:inline">SA-{docketNo(post.name)}</span>
       </header>
       <div className="px-3">
         <div
@@ -887,7 +887,7 @@ function GigIdShowcase() {
             </dl>
             <Reveal delay={420} className="mt-3 flex gap-2.5 rounded-2xl bg-good-wash px-4 py-3 text-[14px] text-ink-2">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" />
-              {t("Recorded by SwiftGig when a customer confirms the job. Suresh can't edit any of it.")}
+              {t("Recorded by Saarthi when a customer confirms the job. Suresh can't edit any of it.")}
             </Reveal>
             <Reveal delay={480} className="mt-5 rounded-3xl border border-line bg-surface p-5 shadow-card">
               <p className="docket-label mb-1">{t("Work history")}</p>
@@ -918,7 +918,7 @@ function GigIdShowcase() {
 function SharePanel({ inView }) {
   const [sent, setSent] = useState(0);
   const [copied, setCopied] = useState(false);
-  const url = "swiftgig.app/id/suresh";
+  const url = "saarthi.app/id/suresh";
   useEffect(() => {
     if (inView && !sent) {
       const id = setTimeout(() => setSent(1), reducedMotion() ? 0 : 900);
@@ -948,15 +948,15 @@ function SharePanel({ inView }) {
               <div key={sent} className="slide-in ml-auto w-[86%] rounded-2xl rounded-br-md bg-[#d9f2df] p-2.5 text-[#1a1a17] shadow-card dark:bg-[#1f3b29] dark:text-[#edebe4]">
                 <div className="overflow-hidden rounded-xl bg-white/80 dark:bg-black/25">
                   <div className="flex items-center justify-between bg-[#1a1a17] px-3 py-1.5 text-[#f7f6f2]">
-                    <span className="font-display text-[12px]">{t("swiftgig worker")}</span>
-                    <span className="font-mono text-[9px] opacity-80">SG-{docketNo(SURESH.uid)}</span>
+                    <span className="font-display text-[12px]">{t("saarthi worker")}</span>
+                    <span className="font-mono text-[9px] opacity-80">SA-{docketNo(SURESH.uid)}</span>
                   </div>
                   <div className="px-3 py-2">
                     <p className="text-[13px] font-semibold">Suresh Yadav</p>
                     <p className="text-[11px] opacity-70">{t("128 jobs · 4.9★ · 46 verified photos")}</p>
                   </div>
                 </div>
-                <p className="mt-1.5 text-[13px] leading-snug">{t("My work, ratings and reviews on SwiftGig:")} <span className="underline">{url}</span></p>
+                <p className="mt-1.5 text-[13px] leading-snug">{t("My work, ratings and reviews on Saarthi:")} <span className="underline">{url}</span></p>
                 <p className="mt-0.5 flex items-center justify-end gap-1 text-[10px] opacity-70">
                   9:42 <CheckCheck className="size-3.5 text-[#2b7de9]" />
                 </p>
@@ -1198,7 +1198,7 @@ function WhyUs() {
   return (
     <section className="bg-rail" aria-labelledby="why-h">
       <div className={cx(wrap, "py-20 lg:py-28")}>
-        <SectionHead eyebrow={t("Why SwiftGig")} title={t("Other platforms rent your reputation. We give it back.")} />
+        <SectionHead eyebrow={t("Why Saarthi")} title={t("Other platforms rent your reputation. We give it back.")} />
         <div className="mt-12 overflow-hidden rounded-[32px] border border-line bg-surface shadow-card">
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-4 border-b border-line px-5 py-3 sm:px-8">
             <span className="docket-label">{t("Platform")}</span>
@@ -1323,12 +1323,13 @@ function Footer() {
       <div className={cx(wrap, "flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between")}>
         <div>
           <Wordmark />
-          <p className="mt-2 text-[13px] text-muted">{t("Get hired. Get recognised.")} © 2026 SwiftGig</p>
+          <p className="mt-2 text-[13px] text-muted">{t("Get hired. Get recognised.")} © 2026 Saarthi</p>
+          <p className="mt-1 max-w-xs text-[13px] text-muted">{t("Saarthi (सारथी): the skilled hand that steers the chariot.")}</p>
         </div>
         <LanguageRow />
         <div className="flex gap-2">
           <TransitionLink to="/login" className="rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-hover"><span className="link-sweep">{t("Sign in")}</span></TransitionLink>
-          <TransitionLink to="/signup" className="shine rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-px">{t("Join SwiftGig")}</TransitionLink>
+          <TransitionLink to="/signup" className="shine rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-px">{t("Join Saarthi")}</TransitionLink>
         </div>
       </div>
     </footer>

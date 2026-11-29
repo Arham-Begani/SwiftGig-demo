@@ -1,4 +1,4 @@
-// Fills a SwiftGig Firebase project with demo data — through the same client SDK and
+// Fills a Saarthi Firebase project with demo data — through the same client SDK and
 // security rules real users go through (no admin key needed). Safe to run again.
 //
 //   node frontend/scripts/seed-firebase.mjs                 # real project, config from frontend/.env.production.local
@@ -84,7 +84,7 @@ const DONE = [
   { c: "priya", w: "kavya", service: "Beautician", title: "Haircut at home", place: "Andheri West", price: 300, stars: 5, review: "Lovely, and right on time.", d: 8 },
   { c: "sara", w: "ravi", service: "Plumber", title: "Fix the kitchen sink leak", place: "Andheri West", price: 350, stars: 5, review: "Quick and tidy. Would hire again.", d: 2, post: { img: "sink", w: 1200, h: 900, text: "New washer and tap cartridge. Dry now." } },
 ];
-/* Posts without a SwiftGig job — no verified stamp. */
+/* Posts without a Saarthi job — no verified stamp. */
 const OTHER_POSTS = [
   { w: "vikram", trade: "Plumber", area: "Bandra West", img: "tap", w_: 1200, h: 900, text: "New mixer tap and the old pipe under the sink replaced.", d: 1 },
   { w: "salim", trade: "Painter", area: "Juhu", img: "paint", w_: 1200, h: 800, text: "Charcoal grey on the bedroom wall, two coats.", d: 5 },

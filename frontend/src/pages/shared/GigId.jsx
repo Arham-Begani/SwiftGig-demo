@@ -48,7 +48,7 @@ export default function GigId({ publicView = false }) {
     return chrome(
       <Page size="narrow">
         {!publicView && <BackLink fallback="/world" className="mb-6" />}
-        <Empty title={t("This Gig ID isn't available")} body={t("The link may be old, or the worker has left SwiftGig.")} />
+        <Empty title={t("This Gig ID isn't available")} body={t("The link may be old, or the worker has left Saarthi.")} />
       </Page>
     );
   }
@@ -100,7 +100,7 @@ export default function GigId({ publicView = false }) {
           </>
         ) : !me ? (
           <>
-            <Button size="lg" onClick={hireAsVisitor}>{t("Hire {name} on SwiftGig", { name: first })}</Button>
+            <Button size="lg" onClick={hireAsVisitor}>{t("Hire {name} on Saarthi", { name: first })}</Button>
             <Button size="lg" variant="secondary" icon={Share2} onClick={() => setSharing(true)}>{t("Share")}</Button>
           </>
         ) : (
@@ -119,7 +119,7 @@ export default function GigId({ publicView = false }) {
         </dl>
         <p className="mt-3 flex gap-2 rounded-2xl bg-good-wash px-4 py-3 text-[13px] text-ink-2">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" />
-          {t("Jobs and ratings are recorded by SwiftGig when a customer confirms the work. Workers can't edit them.")}
+          {t("Jobs and ratings are recorded by Saarthi when a customer confirms the work. Workers can't edit them.")}
         </p>
       </section>
 
@@ -144,7 +144,7 @@ export default function GigId({ publicView = false }) {
       {/* Proof of work */}
       <Section
         title={t("Proof of work")}
-        hint={verifiedPosts ? tn(verifiedPosts, "{n} photo from a verified SwiftGig job", "{n} photos from verified SwiftGig jobs") : undefined}
+        hint={verifiedPosts ? tn(verifiedPosts, "{n} photo from a verified Saarthi job", "{n} photos from verified Saarthi jobs") : undefined}
         className="mt-10"
       >
         <WorkWall
@@ -179,7 +179,7 @@ export default function GigId({ publicView = false }) {
             ))}
           </ol>
         ) : (
-          <p className="text-muted">{t("No finished jobs on SwiftGig yet. Every job a customer confirms is added here.")}</p>
+          <p className="text-muted">{t("No finished jobs on Saarthi yet. Every job a customer confirms is added here.")}</p>
         )}
       </Section>
 
@@ -193,7 +193,7 @@ export default function GigId({ publicView = false }) {
       <footer className="mt-12 rounded-3xl border border-line bg-surface p-5 text-[13px] text-muted shadow-card">
         <p className="flex items-center gap-1.5 font-medium text-ink">
           <Check className="size-4 text-good" strokeWidth={3} />
-          {t("SwiftGig Gig ID")} <span className="font-mono">SG-{docketNo(w.uid)}</span>
+          {t("Saarthi Gig ID")} <span className="font-mono">SA-{docketNo(w.uid)}</span>
         </p>
         <p className="mt-1">{t("A work identity for skilled workers. Share the link or QR code — it works for anyone, no app needed.")}</p>
       </footer>
@@ -239,12 +239,12 @@ function PublicFrame({ children }) {
     <div className="min-h-dvh">
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" aria-label="SwiftGig">
+          <Link to="/" aria-label="Saarthi">
             <Wordmark />
           </Link>
           <div className="flex items-center gap-2">
             <Link to="/login" className="rounded-full px-3.5 py-2 text-sm hover:bg-hover">{t("Sign in")}</Link>
-            <Link to="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-on-ink">{t("Join SwiftGig")}</Link>
+            <Link to="/signup" className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-on-ink">{t("Join Saarthi")}</Link>
           </div>
         </div>
         <div className="mx-auto max-w-[720px] px-4 pb-2 sm:px-6">

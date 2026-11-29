@@ -56,7 +56,7 @@ export default function AppShell() {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-rail lg:flex" aria-label={t("Main")}>
         {isWorker && me.available && <div className="hazard h-[3px] shrink-0" title={t("You're on duty")} aria-hidden="true" />}
         <div className="flex h-16 shrink-0 items-center px-5">
-          <Link to="/" aria-label={t("SwiftGig home")} className="rounded-lg">
+          <Link to="/" aria-label={t("Saarthi home")} className="rounded-lg">
             <Wordmark />
           </Link>
         </div>
@@ -86,7 +86,7 @@ export default function AppShell() {
       <header className={cx("sticky top-0 z-30 border-b border-line bg-paper lg:hidden", immersive && "hidden")}>
         {isWorker && me.available && <div className="hazard h-[3px]" title={t("You're on duty")} aria-hidden="true" />}
         <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-4 sm:px-6">
-          <Link to="/" aria-label={t("SwiftGig home")}>
+          <Link to="/" aria-label={t("Saarthi home")}>
             <Wordmark />
           </Link>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
@@ -177,8 +177,8 @@ function SideIdCard({ me }) {
   return (
     <Link to={`/workers/${me.uid}`} className="block overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-shadow hover:shadow-lift">
       <div className="flex items-center justify-between bg-ink px-3 py-1.5 text-on-ink">
-        <span className="font-display text-[13px] tracking-wide">{t("swiftgig worker")}</span>
-        <span className="font-mono text-[10px] opacity-80">SG-{docketNo(me.uid)}</span>
+        <span className="font-display text-[13px] tracking-wide">{t("saarthi worker")}</span>
+        <span className="font-mono text-[10px] opacity-80">SA-{docketNo(me.uid)}</span>
       </div>
       <div className="flex items-center gap-3 p-3">
         <Avatar src={me.photo} name={me.name} size={40} className="!rounded-xl" />

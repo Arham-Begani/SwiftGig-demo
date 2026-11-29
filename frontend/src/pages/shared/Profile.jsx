@@ -183,7 +183,7 @@ export default function Profile() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div>
-              <p className="text-[15px]">{isWorker ? t("Hire someone instead") : t("Earn money with SwiftGig")}</p>
+              <p className="text-[15px]">{isWorker ? t("Hire someone instead") : t("Earn money with Saarthi")}</p>
               <p className="text-sm text-muted">{isWorker ? t("Switch to hiring mode to post jobs. Your reviews are kept.") : t("Switch to work mode to find jobs that match your skills.")}</p>
             </div>
             <Button variant="secondary" onClick={() => setSwitchOpen(true)}>{isWorker ? t("Switch to hiring") : t("Switch to work mode")}</Button>

@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * SwiftGig design tokens
+ * Saarthi design tokens
  * Paper & ink, one working colour (safety orange) used sparingly for
  * "needs attention" and "live" signals. Soft, rounded surfaces that sit on
  * warm paper with a hairline and the faintest lift — never heavy shadows.

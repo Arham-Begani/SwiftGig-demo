@@ -105,7 +105,7 @@ export function Receipt({ title, lines, total, footer, className }) {
       <div className="receipt-edge rounded-t-2xl bg-surface px-5 pt-5">
         <div className="flex items-baseline justify-between">
           <p className="font-display text-xl">{title || t("Receipt")}</p>
-          <span className="font-mono text-[11px] text-muted">swiftgig</span>
+          <span className="font-mono text-[11px] text-muted">saarthi</span>
         </div>
         <dl className="mt-4 space-y-1.5 font-mono text-[13px]">
           {lines.map(([k, v]) => (
@@ -128,15 +128,15 @@ export function Receipt({ title, lines, total, footer, className }) {
   );
 }
 
-/** Worker ID badge — the worker's identity on SwiftGig. */
+/** Worker ID badge — the worker's identity on Saarthi. */
 export function WorkerIdCard({ worker, className }) {
   const since = toDate(worker.createdAt);
   const trades = worker.skills.map((s) => serviceLabel(s));
   return (
     <div className={cx("relative overflow-hidden rounded-3xl border border-ink bg-surface shadow-lift", className)}>
       <div className="flex h-9 items-center justify-between bg-ink px-5 text-on-ink">
-        <span className="font-display text-[15px] tracking-wide">{t("swiftgig worker")}</span>
-        <span className="font-mono text-[11px] opacity-80">{t("ID")} SG-{docketNo(worker.uid)}</span>
+        <span className="font-display text-[15px] tracking-wide">{t("saarthi worker")}</span>
+        <span className="font-mono text-[11px] opacity-80">{t("ID")} SA-{docketNo(worker.uid)}</span>
       </div>
       <div className="hazard h-1.5" aria-hidden="true" />
       <div className="flex gap-4 p-5 sm:gap-5 sm:p-6">

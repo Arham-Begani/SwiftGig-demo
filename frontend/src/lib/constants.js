@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 
 // `id` is what gets stored on jobs (job.service) and on worker profiles (user.skills).
-// The ids match the professions used by earlier versions of SwiftGig so old data keeps matching.
+// The ids match the professions used by earlier versions of Saarthi so old data keeps matching.
 export const SERVICES = [
   { id: "Plumber", label: "Plumbing", icon: Wrench, hue: "#2f7bd6", tasks: [["Leak or drip fix", 300], ["Tap / fitting install", 400], ["Pipe repair", 500], ["Blocked drain", 450], ["Bathroom setup", 2000]] },
   { id: "Electrician", label: "Electrical", icon: Zap, hue: "#d9a21b", tasks: [["Fan install", 300], ["Light fitting", 200], ["Switch / socket repair", 250], ["Wiring fault", 600], ["Inverter setup", 800]] },

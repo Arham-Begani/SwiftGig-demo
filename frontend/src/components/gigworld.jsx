@@ -142,7 +142,7 @@ export function PostViewer({ post, onClose }) {
           {post.verified && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-good">
               <Check className="size-4" strokeWidth={3} />
-              {post.jobRating ? t("Verified job · rated {stars} out of 5 by the customer", { stars: post.jobRating }) : t("Verified job done on SwiftGig")}
+              {post.jobRating ? t("Verified job · rated {stars} out of 5 by the customer", { stars: post.jobRating }) : t("Verified job done on Saarthi")}
             </p>
           )}
           {post.caption && <p className="mt-2 whitespace-pre-wrap leading-relaxed">{post.caption}</p>}
@@ -242,7 +242,7 @@ export function PostCard({ post, respected, onRespected, onDeleted, onOpen }) {
             {post.area || post.city ? ` · ${post.area || post.city}` : ""} · {timeAgo(post.timestamp)}
           </p>
         </div>
-        <span className="hidden rounded-full bg-sunken px-2.5 py-1 font-mono text-[11px] text-muted sm:inline">SG-{docketNo(post.workerId)}</span>
+        <span className="hidden rounded-full bg-sunken px-2.5 py-1 font-mono text-[11px] text-muted sm:inline">SA-{docketNo(post.workerId)}</span>
         {me && (
           <button type="button" onClick={() => setMenu(true)} className="-mr-1.5 inline-flex size-9 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-ink" aria-label={t("More")}>
             <MoreHorizontal className="size-5" />
@@ -388,8 +388,8 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
   const toast = useToast();
   const url = gigIdUrl(workerId);
   const text = mine
-    ? t("My work, ratings and reviews on SwiftGig:")
-    : t("{name}'s work, ratings and reviews on SwiftGig:", { name: name || t("This worker") });
+    ? t("My work, ratings and reviews on Saarthi:")
+    : t("{name}'s work, ratings and reviews on Saarthi:", { name: name || t("This worker") });
   const native = typeof navigator !== "undefined" && !!navigator.share;
 
   return (
@@ -410,7 +410,7 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
             size="lg"
             className="w-full"
             icon={Share2}
-            onClick={() => navigator.share({ title: "SwiftGig", text, url }).catch(() => {})}
+            onClick={() => navigator.share({ title: "Saarthi", text, url }).catch(() => {})}
           >
             {t("More ways to share")}
           </Button>

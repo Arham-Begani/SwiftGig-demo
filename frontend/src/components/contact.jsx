@@ -26,8 +26,8 @@ export function ContactButtons({ uid, name, jobTitle, className, block }) {
   if (!phone) return null;
   const wa = whatsappNumber(phone);
   const text = jobTitle
-    ? t("Hi {name}, this is about the SwiftGig job “{job}”.", { name: (name || "").split(" ")[0], job: jobTitle })
-    : t("Hi {name}, I found you on SwiftGig.", { name: (name || "").split(" ")[0] });
+    ? t("Hi {name}, this is about the Saarthi job “{job}”.", { name: (name || "").split(" ")[0], job: jobTitle })
+    : t("Hi {name}, I found you on Saarthi.", { name: (name || "").split(" ")[0] });
   return (
     <>
       <a href={`tel:${phone}`} className={cx(btn, block && "w-full", className)}>

@@ -1,4 +1,4 @@
-# Put SwiftGig live on Firebase
+# Put Saarthi live on Firebase
 
 You get a permanent link like `https://swiftgig-demo.web.app`, filled with demo workers, jobs and Gig World posts.
 

@@ -44,7 +44,7 @@ export default function Notifications() {
               {g.items.map((n) => (
                 <li key={n.id}>
                   <Link to={n.link || "/"} className="flex gap-3 px-4 py-4 transition-colors hover:bg-hover">
-                    <Avatar src={n.fromPhoto} name={n.fromName || "SwiftGig"} size={36} />
+                    <Avatar src={n.fromPhoto} name={n.fromName || "Saarthi"} size={36} />
                     <div className="min-w-0 flex-1">
                       <p className={cx("leading-snug", !n.read && "font-medium")}>{notifTitle(n)}</p>
                       {notifBody(n) && <p className="mt-0.5 text-sm text-muted">{notifBody(n)}</p>}

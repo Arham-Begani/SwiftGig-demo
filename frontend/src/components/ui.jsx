@@ -431,7 +431,7 @@ export function FullScreenLoader() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-paper px-6 text-center">
       <Wordmark className="opacity-60" />
-      {offline && <p className="max-w-xs text-sm text-muted">{t("You're offline. SwiftGig will open as soon as you're connected.")}</p>}
+      {offline && <p className="max-w-xs text-sm text-muted">{t("You're offline. Saarthi will open as soon as you're connected.")}</p>}
     </div>
   );
 }
@@ -448,11 +448,35 @@ export function Empty({ title, body, action, className }) {
 
 /* ---------------------------------- Brand --------------------------------- */
 
-export function Wordmark({ className }) {
+/**
+ * Saarthi's mark: a chariot wheel — the saarthi is the skilled hand that steers it.
+ * Rim and spokes follow the text colour; the moving arc and the hub are safety orange.
+ */
+export function WheelMark({ className, title }) {
   return (
-    <span className={cx("font-display inline-flex items-baseline text-[25px] leading-none text-ink", className)}>
-      swiftgig
-      <span className="ml-[2px] inline-block size-[6px] bg-accent-fill" aria-hidden="true" />
+    <svg viewBox="0 0 24 24" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : "true"}>
+      <circle cx="12" cy="12" r="9.1" fill="none" stroke="currentColor" strokeWidth="2.7" />
+      <g stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+        <path d="M12 10.26V3.71M13.51 11.13l5.67-3.27M13.51 12.87l5.67 3.27M12 13.74v6.55M10.49 12.87l-5.67 3.27M10.49 11.13 4.82 7.86" />
+      </g>
+      <path d="M13.89 3.1A9.1 9.1 0 0 1 20.9 10.11" fill="none" stroke="var(--accent-fill)" strokeWidth="2.7" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="2.9" fill="var(--accent-fill)" />
+    </svg>
+  );
+}
+
+/** The Saarthi logo: wheel + "saarthi", with the last i's dot in orange. */
+export function Wordmark({ className, mark = true }) {
+  return (
+    <span role="img" aria-label="Saarthi" className={cx("font-display inline-flex items-center gap-[0.17em] text-[25px] leading-none text-ink", className)} style={{ lineHeight: 1 }}>
+      {mark && <WheelMark className="size-[0.84em] shrink-0 translate-y-[0.02em]" />}
+      <span aria-hidden="true" style={{ lineHeight: 1, letterSpacing: "-0.01em" }}>
+        saarth
+        <span className="relative inline-block">
+          ı
+          <span className="absolute left-1/2 top-[0.075em] size-[0.155em] -translate-x-1/2 bg-accent-fill" />
+        </span>
+      </span>
     </span>
   );
 }

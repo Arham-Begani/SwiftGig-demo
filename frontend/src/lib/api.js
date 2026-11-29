@@ -21,7 +21,7 @@ export function normalizeUser(id, data = {}) {
   return {
     ...data,
     uid: id,
-    name: data.username || data.displayName || (data.email ? data.email.split("@")[0] : "SwiftGig user"),
+    name: data.username || data.displayName || (data.email ? data.email.split("@")[0] : "Saarthi user"),
     photo: data.profilePicture || data.photoURL || null,
     role: normalizeRole(data.role),
     city: data.city || legacyLocation || "",

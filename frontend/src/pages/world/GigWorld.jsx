@@ -76,7 +76,7 @@ export default function GigWorld() {
         </p>
         <h1 className="mt-1.5 font-display text-[40px] sm:text-[60px]">{t("Proof of work.")}</h1>
         <p className="mt-1.5 hidden max-w-xl text-muted sm:block">
-          {t("Real jobs by real workers. A green tick means the job was done and paid for through SwiftGig — it can't be faked.")}
+          {t("Real jobs by real workers. A green tick means the job was done and paid for through Saarthi — it can't be faked.")}
         </p>
       </header>
 
@@ -195,7 +195,7 @@ export default function GigWorld() {
               </RailCard>
               <div className="rounded-3xl border border-line bg-surface p-5 text-[14px] shadow-card">
                 <Stamp tone="good" size="sm">✓ {t("Verified job")}</Stamp>
-                <p className="mt-3 text-ink-2">{t("Real jobs by real workers. A green tick means the job was done and paid for through SwiftGig — it can't be faked.")}</p>
+                <p className="mt-3 text-ink-2">{t("Real jobs by real workers. A green tick means the job was done and paid for through Saarthi — it can't be faked.")}</p>
                 {!isWorker && (
                   <Link to="/world?tab=workers" className="mt-3 inline-flex items-center gap-1 font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">
                     {t("Browse all workers")}
@@ -231,7 +231,7 @@ function ShareYourWork({ me }) {
       <Avatar src={me.photo} name={me.name} size={40} className="!rounded-xl" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[16px] text-muted group-hover:text-ink-2">{t("What did you finish today?")}</span>
-        <span className="block truncate text-[12px] text-muted/80">{t("SwiftGig jobs get a verified stamp.")}</span>
+        <span className="block truncate text-[12px] text-muted/80">{t("Saarthi jobs get a verified stamp.")}</span>
       </span>
       <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-transform group-active:scale-95">
         <Camera className="size-5" />

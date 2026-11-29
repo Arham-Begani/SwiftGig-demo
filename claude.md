@@ -1,4 +1,4 @@
-# SwiftGig — notes for AI assistants
+# Saarthi — notes for AI assistants
 
 See README.md for the product overview, data model and job lifecycle.
 

@@ -107,7 +107,7 @@ export default function App() {
         <Route path="profile" element={page(<Profile />)} />
         <Route path="help" element={page(<Help />)} />
 
-        {/* Addresses used by earlier versions of SwiftGig */}
+        {/* Addresses used by earlier versions of Saarthi */}
         <Route path="earnings" element={<Navigate to="/my-work" replace />} />
         <Route path="job-details" element={<LegacyJobRedirect />} />
         <Route path="job/:jobId" element={<LegacyJobIdRedirect />} />

@@ -135,7 +135,7 @@ export default function NewPost() {
         {/* Verified job */}
         {linkable.length > 0 && (
           <fieldset>
-            <legend className="mb-1 text-sm font-medium">{t("Is this from a SwiftGig job?")}</legend>
+            <legend className="mb-1 text-sm font-medium">{t("Is this from a Saarthi job?")}</legend>
             <p className="mb-3 text-[13px] text-muted">{t("Link it and your post gets a green verified tick with the customer's rating.")}</p>
             <div className="space-y-2">
               <JobOption selected={!jobId} onSelect={() => setJobId("")} title={t("No, it's other work")} />

@@ -252,8 +252,8 @@ export function WorkerBadge({ worker }) {
   return (
     <Link to={`/workers/${worker.uid}`} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition-[box-shadow,border-color] hover:border-line-strong hover:shadow-lift">
       <div className="flex h-7 items-center justify-between bg-ink px-3.5 text-on-ink">
-        <span className="font-display text-[13px]">{t("swiftgig worker")}</span>
-        <span className="font-mono text-[10px] opacity-75">SG-{docketNo(worker.uid)}</span>
+        <span className="font-display text-[13px]">{t("saarthi worker")}</span>
+        <span className="font-mono text-[10px] opacity-75">SA-{docketNo(worker.uid)}</span>
       </div>
       <div className="flex gap-3 p-3.5">
         {worker.photo ? (

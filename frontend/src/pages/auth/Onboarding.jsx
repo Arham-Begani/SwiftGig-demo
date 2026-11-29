@@ -23,7 +23,7 @@ export default function Onboarding() {
   const [error, setError] = useState("");
 
   const effectiveRole = me?.role || role;
-  // Only ask "how will you use SwiftGig?" when nobody has told us yet (e.g. a new Google sign-in).
+  // Only ask "how will you use Saarthi?" when nobody has told us yet (e.g. a new Google sign-in).
   const steps = [...(!me?.role && !picked ? ["role"] : []), "city", ...(effectiveRole === "worker" ? ["skills"] : [])];
   const current = steps[Math.min(step, steps.length - 1)];
   const isLast = step >= steps.length - 1;
@@ -38,7 +38,7 @@ export default function Onboarding() {
     setSaving(true);
     try {
       const patch = {
-        username: me?.name || authUser.displayName || authUser.email?.split("@")[0] || "SwiftGig user",
+        username: me?.name || authUser.displayName || authUser.email?.split("@")[0] || "Saarthi user",
         email: authUser.email || null,
         role: effectiveRole,
         city: city.trim(),
@@ -81,7 +81,7 @@ export default function Onboarding() {
 
         {current === "role" && (
           <>
-            <h1 className="mb-6 mt-2 font-display text-[44px]">{t("How will you use SwiftGig?")}</h1>
+            <h1 className="mb-6 mt-2 font-display text-[44px]">{t("How will you use Saarthi?")}</h1>
             <RolePicker value={role} onChange={setRole} />
             <p className="mt-3 text-[13px] text-muted">{t("You can switch between hiring and working later in your profile.")}</p>
           </>

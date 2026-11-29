@@ -53,12 +53,12 @@ export function checkOrigin(req) {
   } catch {
     throw new HttpError(403, "forbidden");
   }
-  const allowed = (process.env.ALLOWED_ORIGINS || "swiftgig-phi.vercel.app,localhost,127.0.0.1")
+  const allowed = (process.env.ALLOWED_ORIGINS || "swiftgig-phi.vercel.app,saarthi-app.vercel.app,localhost,127.0.0.1")
     .split(",")
     .map((h) => h.trim())
     .filter(Boolean);
   const own = req.headers.host ? req.headers.host.split(":")[0] : "";
-  const ok = host === own || allowed.includes(host) || (host.endsWith(".vercel.app") && host.startsWith("swiftgig-"));
+  const ok = host === own || allowed.includes(host) || (host.endsWith(".vercel.app") && (host.startsWith("swiftgig-") || host.startsWith("saarthi-")));
   if (!ok) throw new HttpError(403, "forbidden");
 }
 

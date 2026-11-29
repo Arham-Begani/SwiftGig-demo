@@ -12,7 +12,7 @@ const faq = () => ({
     [t("How do I get paid?"), t("The customer pays you directly, in cash or by UPI, once you've finished. Add your UPI ID on your profile so they can pay you in one tap when they confirm the job.")],
     [t("What if I can't do a job I accepted?"), t("Open the job and choose “I can't do this job”. It goes back on the list for other workers. Please message the customer too, so they aren't left waiting.")],
     [t("How do ratings work?"), t("After confirming a job, the customer rates you from 1 to 5. Your rating and reviews appear on your public profile. Photos of past work help as well.")],
-    [t("Does SwiftGig take a commission?"), t("No. You keep everything the customer pays you.")],
+    [t("Does Saarthi take a commission?"), t("No. You keep everything the customer pays you.")],
   ],
   customer: [
     [t("How do I hire someone?"), t("Choose Post a job, describe the work, your area and your budget. Workers nearby with the right skills see it and can accept it. You can also open Workers and ask someone specific.")],
