@@ -364,7 +364,9 @@ function PostMenu({ open, onClose, post, mine, onDeleted }) {
  * own share sheet, a copyable link, and a QR code to show in person.
  * ------------------------------------------------------------------------ */
 
-export const gigIdUrl = (uid) => `${window.location.origin}/id/${uid}`;
+// Shared links always use the real domain, even when the app was opened on a vercel.app address.
+const PUBLIC_ORIGIN = window.location.hostname.endsWith(".vercel.app") ? "https://saarthi.works" : window.location.origin;
+export const gigIdUrl = (uid) => `${PUBLIC_ORIGIN}/id/${uid}`;
 
 export function ShareButton({ workerId, name, label }) {
   const [open, setOpen] = useState(false);

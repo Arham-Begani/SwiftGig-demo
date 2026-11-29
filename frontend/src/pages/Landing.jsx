@@ -918,7 +918,7 @@ function GigIdShowcase() {
 function SharePanel({ inView }) {
   const [sent, setSent] = useState(0);
   const [copied, setCopied] = useState(false);
-  const url = "saarthi.app/id/suresh";
+  const url = "saarthi.works/id/suresh";
   useEffect(() => {
     if (inView && !sent) {
       const id = setTimeout(() => setSent(1), reducedMotion() ? 0 : 900);

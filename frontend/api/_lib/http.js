@@ -53,7 +53,7 @@ export function checkOrigin(req) {
   } catch {
     throw new HttpError(403, "forbidden");
   }
-  const allowed = (process.env.ALLOWED_ORIGINS || "swiftgig-phi.vercel.app,saarthi-app.vercel.app,localhost,127.0.0.1")
+  const allowed = (process.env.ALLOWED_ORIGINS || "saarthi.works,www.saarthi.works,saarthi-work.vercel.app,swiftgig-phi.vercel.app,localhost,127.0.0.1")
     .split(",")
     .map((h) => h.trim())
     .filter(Boolean);
