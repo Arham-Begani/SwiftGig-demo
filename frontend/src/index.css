@@ -124,6 +124,35 @@
   ::selection {
     background: var(--accent-wash);
   }
+  /* Scrollbars: a slim rounded ink thumb on paper that turns orange when grabbed. */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--paper);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--ink) 32%, transparent);
+    border: 3px solid var(--paper);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background: var(--accent-fill);
+  }
+  ::-webkit-scrollbar-corner {
+    background: var(--paper);
+  }
+  /* Firefox (and engines without the webkit pseudo-elements). */
+  @supports not selector(::-webkit-scrollbar) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--ink) 35%, transparent) var(--paper);
+    }
+  }
   :focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
@@ -293,7 +322,7 @@ html:not([lang="en"]) h3 {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: none; }
 }
-.fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: var(--d, 0ms); }
 
 .reveal {
   opacity: 0;
@@ -337,7 +366,7 @@ html:not([lang="en"]) h3 {
 .caret { animation: caret 1s steps(1) infinite; }
 
 @keyframes slide-in { from { opacity: 0; transform: translateY(-18px) scale(0.98); } to { opacity: 1; transform: none; } }
-.slide-in { animation: slide-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.slide-in { animation: slide-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; animation-delay: var(--d, 0ms); }
 
 @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 .live-dot { animation: live-pulse 1.6s ease-in-out infinite; }
@@ -359,8 +388,197 @@ html:not([lang="en"]) h3 {
 html[lang="ta"] .lp-h, html[lang="te"] .lp-h, html[lang="bn"] .lp-h { zoom: 0.72; }
 html[lang="hi"] .lp-h, html[lang="mr"] .lp-h { zoom: 0.86; }
 
+/* ------------------------------------------------------------------------
+ * Landing v2: pointer, hover and transition effects.
+ * --------------------------------------------------------------------- */
+
+/* Custom cursor (mouse/trackpad only; added by <Cursor />). */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor :is(input, textarea, select, [contenteditable]) { cursor: auto !important; }
+.cursor-dot, .cursor-ring, .cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+html.cursor-in .cursor-dot, html.cursor-in .cursor-ring { opacity: 1; }
+.cursor-dot, .cursor-ring { mix-blend-mode: difference; }
+.cursor-dot span, .cursor-ring span, .cursor-label span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+.cursor-dot span { width: 6px; height: 6px; background: #fff; transition: scale 0.2s ease; }
+.cursor-ring span {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid #fff;
+  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s, border-color 0.3s, scale 0.15s;
+}
+html[data-cursor-state="link"] .cursor-ring span { width: 62px; height: 62px; background: #fff; }
+html[data-cursor-state="link"] .cursor-dot span { scale: 0; }
+html[data-cursor-state="text"] .cursor-ring, html[data-cursor-state="text"] .cursor-dot { opacity: 0 !important; }
+html.cursor-down .cursor-ring span { scale: 0.82; }
+.cursor-label span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  background: var(--accent-fill);
+  color: #fff;
+  font: 600 12px/1.15 var(--font-sans);
+  text-align: center;
+  padding: 10px;
+  scale: 0.3;
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.cursor-in[data-cursor-state="label"] .cursor-label { opacity: 1; }
+html[data-cursor-state="label"] .cursor-label span { scale: 1; }
+html[data-cursor-state="label"] .cursor-ring, html[data-cursor-state="label"] .cursor-dot { opacity: 0 !important; }
+
+/* Clicks: a circle opens from where you clicked onto the next page or section. */
+.lp-header { view-transition-name: lp-header; }
+html[data-vt="page"] .lp-header { view-transition-name: none; }
+html[data-vt]::view-transition-old(root),
+html[data-vt]::view-transition-new(root) { mix-blend-mode: normal; }
+html[data-vt]::view-transition-old(root) { animation: vt-dim 0.75s ease both; }
+html[data-vt]::view-transition-new(root) { animation: vt-open 0.75s cubic-bezier(0.7, 0, 0.25, 1) both; }
+html[data-vt="section"]::view-transition-old(root),
+html[data-vt="section"]::view-transition-new(root) { animation-duration: 0.6s; }
+@keyframes vt-open {
+  from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 0)); }
+  to { clip-path: circle(var(--vr, 150%) at var(--vx, 50%) var(--vy, 0)); }
+}
+@keyframes vt-dim { to { opacity: 0.4; scale: 0.97; } }
+
+/* A section reached from the nav: its heading words bounce in again, its label flashes orange. */
+.lp-arrive .words .w { animation: word-arrive 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 40ms + 120ms); }
+.lp-arrive .docket-label:first-child, .lp-arrive h2 ~ .docket-label { animation: label-flash 1.4s ease both; }
+@keyframes word-arrive { from { opacity: 0; transform: translateY(0.5em) rotate(3deg); } to { opacity: 1; transform: none; } }
+@keyframes label-flash { 0%, 60% { color: var(--accent-fill); } 100% { color: var(--muted); } }
+
+/* Headlines that rise in word by word. */
+.words .w {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.45em) rotate(2deg);
+  filter: blur(6px);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.7s ease;
+  transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 45ms);
+}
+.words.in .w { opacity: 1; transform: none; filter: none; }
+
+/* Header nav: a pill that slides to the hovered link, a bar under the section you're in. */
+.nav-pill { transition: left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease; }
+.nav-mark { transition: left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease; }
+.menu-panel { animation: menu-down 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.menu-item { animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; animation-delay: calc(var(--i, 0) * 55ms + 60ms); }
+@keyframes menu-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.logo-hover { display: inline-block; transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.logo-hover:hover { transform: rotate(-4deg) scale(1.05); }
+
+/* Hover: a light sweep across dark buttons. */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.shine:hover::after { transform: translateX(110%); }
+.magnetic { transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s, box-shadow 0.3s, border-color 0.3s; }
+
+/* Hover: an underline that draws in from the left. */
+.link-sweep {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding-bottom: 1px;
+}
+.link-sweep:hover, *:hover > .link-sweep { background-size: 100% 1.5px; }
+
+/* Hover: cards lift. */
+.lift { transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, border-color 0.3s; }
+.lift:hover { transform: translateY(-5px); box-shadow: var(--pop); }
+
+/* Hover: a soft orange light that follows the pointer inside a card. */
+.spot { position: relative; }
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent-fill) 11%, transparent), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.spot-dark::after { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent-fill) 24%, transparent), transparent 65%); }
+.spot:hover::after { opacity: 1; }
+
+/* Hover: photos zoom slowly. */
+.zoom-img img { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.zoom-img:hover img { transform: scale(1.06); }
+@keyframes burst { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: scale(1.15); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+.burst > span { animation: burst 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Hover: dockets straighten up and lift off the board. */
+.docket-hover { transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.docket-hover.tilt-l:hover { transform: translateY(-6px) rotate(-1.5deg); }
+.docket-hover.tilt-r:hover { transform: translateY(-6px) rotate(1.5deg); }
+
+.why-row { transition: background-color 0.25s ease; }
+.why-row:hover { background: var(--hover); }
+
+/* Marquee: pauses under the pointer; trades light up. */
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
+.marquee-item { transition: color 0.25s ease, transform 0.3s ease; }
+.marquee-item:hover { color: var(--accent-fill); }
+
+/* Hero: a dot grid and a warm light that drift with the pointer; layers move at different depths. */
+.hero { --px: 0; --py: 0; }
+.hero-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 70% 40%, #000 20%, transparent 75%);
+  transform: translate(calc(var(--px) * -6px), calc(var(--py) * -6px));
+  transition: transform 0.6s ease-out;
+}
+.hero-glow {
+  right: 4%;
+  top: 6%;
+  width: 520px;
+  height: 520px;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-fill) 18%, transparent), transparent 65%);
+  filter: blur(10px);
+  transform: translate(calc(var(--px) * 40px), calc(var(--py) * 30px));
+  transition: transform 0.8s ease-out;
+}
+.par { transform: translate(calc(var(--px) * var(--k, 0px)), calc(var(--py) * var(--k, 0px))); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+.kenburns { animation: kenburns 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards; }
+
+/* Photos open up from a smaller rounded window as they scroll in, and colour in under the pointer. */
+.photo-open { clip-path: inset(10% 8% 10% 8% round 40px); transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1); transition-delay: var(--d, 0ms); }
+.photo-open.in { clip-path: inset(0 round 32px); }
+.duo img { filter: grayscale(1) contrast(1.05); transition: filter 0.9s ease, transform 0.2s linear; }
+.duo:hover img { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; }
   .marquee, .marquee-rev, .hazard-move, .float-slow, .live-dot, .shrink-bar { animation: none; }
   .tear.in { transform: none; }
+  .words .w { opacity: 1; transform: none; filter: none; }
+  .photo-open { clip-path: inset(0 round 32px); }
+  .lift:hover, .docket-hover:hover { transform: none; }
 }

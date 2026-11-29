@@ -87,7 +87,7 @@ const DONE = [
 /* Posts without a SwiftGig job — no verified stamp. */
 const OTHER_POSTS = [
   { w: "vikram", trade: "Plumber", area: "Bandra West", img: "tap", w_: 1200, h: 900, text: "New mixer tap and the old pipe under the sink replaced.", d: 1 },
-  { w: "salim", trade: "Painter", area: "Juhu", img: "paint", w_: 1200, h: 800, text: "Sky blue on the bedroom wall, two coats.", d: 5 },
+  { w: "salim", trade: "Painter", area: "Juhu", img: "paint", w_: 1200, h: 800, text: "Charcoal grey on the bedroom wall, two coats.", d: 5 },
 ];
 /* Open jobs waiting for a worker — try accepting one as ravi@demo.in. */
 const OPEN = [

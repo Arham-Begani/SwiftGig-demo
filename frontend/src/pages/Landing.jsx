@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUp, BadgeCheck, Check, CheckCheck, Copy, HandCoins, ImageDown, Languages, Lock,
-  MessageSquare, ShieldCheck, Signal, Sparkles, Star, ThumbsUp, WifiOff,
+  Menu, MessageSquare, ShieldCheck, Signal, Sparkles, Star, ThumbsUp, WifiOff, X,
 } from "lucide-react";
 import { Wordmark, cx } from "../components/ui";
 import { Receipt, Stamp, Ticket, PriceStub, WorkerIdCard, docketNo } from "../components/brand";
@@ -11,6 +10,8 @@ import { LanguageRow, LanguageSelect } from "../components/LanguagePicker";
 import { SERVICES, getService, serviceLabel } from "../lib/constants";
 import { money, timeAgo } from "../lib/format";
 import { useCountUp, useCycle, useFitScale, useFitText, useInView, useTilt, useTyping, reducedMotion } from "../components/landing/motion";
+import { Cursor, TransitionLink, Words } from "../components/landing/effects";
+import { goToSection, useLandingEffects, useMagnetic, usePointerVars, useScrollSpy, useScrollState } from "../components/landing/fx";
 import { t } from "../i18n";
 
 /*
@@ -21,9 +22,39 @@ import { t } from "../i18n";
 
 const wrap = "mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8";
 const ctaPrimary =
-  "inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[16px] font-medium text-on-ink shadow-lift transition-[background-color,transform] hover:bg-ink/88 active:scale-[0.97]";
+  "shine group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-[16px] font-medium text-on-ink shadow-lift transition-[background-color,transform,box-shadow] duration-300 ease-out hover:bg-ink/90 hover:shadow-pop active:scale-[0.97]";
 const ctaSecondary =
-  "inline-flex h-12 items-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[16px] font-medium text-ink shadow-card transition-[border-color,transform] hover:border-ink/40 active:scale-[0.97]";
+  "group inline-flex h-12 items-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[16px] font-medium text-ink shadow-card transition-[border-color,background-color,transform] duration-300 ease-out hover:border-ink hover:bg-hover active:scale-[0.97]";
+const arrow = "size-4 transition-transform duration-300 ease-out group-hover:translate-x-1";
+
+/** A call-to-action that leans toward the pointer and opens its page with a reveal. */
+function Cta({ to, primary, children }) {
+  const ref = useMagnetic(0.22);
+  return (
+    <span className="inline-flex">
+      <TransitionLink ref={ref} to={to} className={cx(primary ? ctaPrimary : ctaSecondary, "magnetic")}>
+        {children}
+        {primary && <ArrowRight className={arrow} />}
+      </TransitionLink>
+    </span>
+  );
+}
+
+/** In-page link that jumps to a section with a transition. */
+function SectionLink({ id, onClick, ...rest }) {
+  return (
+    <a
+      href={`#${id}`}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        onClick?.();
+        goToSection(id, e);
+      }}
+      {...rest}
+    />
+  );
+}
 const hoursAgo = (h) => new Date(Date.now() - h * 3600e3);
 
 const SURESH = {
@@ -42,9 +73,11 @@ const SURESH = {
 /* -------------------------------------------------------------------------- */
 
 export default function Landing() {
+  const root = useRef(null);
+  useLandingEffects(root);
   return (
-    <div className="min-h-dvh overflow-x-clip bg-paper text-ink">
-      <div className="hazard hazard-move h-1.5" aria-hidden="true" />
+    <div ref={root} id="top" data-vt-root className="min-h-dvh overflow-x-clip bg-paper text-ink">
+      <Cursor />
       <LandingHeader />
       <main>
         <Hero />
@@ -78,9 +111,7 @@ function SectionHead({ eyebrow, title, sub, className, light }) {
   return (
     <div className={cx("max-w-3xl", className)}>
       <Reveal as="p" className={cx("docket-label", light && "!text-on-ink/60")}>{eyebrow}</Reveal>
-      <Reveal as="h2" delay={80} className="lp-h mt-3 font-display text-[44px] leading-[0.95] sm:text-[60px] lg:text-[72px]">
-        {title}
-      </Reveal>
+      <Words as="h2" text={title} delay={80} className="lp-h mt-3 font-display text-[44px] leading-[0.95] sm:text-[60px] lg:text-[72px]" />
       {sub && (
         <Reveal as="p" delay={160} className={cx("mt-4 max-w-2xl text-[18px] leading-relaxed", light ? "text-on-ink/75" : "text-ink-2")}>
           {sub}
@@ -94,34 +125,126 @@ function SectionHead({ eyebrow, title, sub, className, light }) {
 
 function LandingHeader() {
   const links = [
-    ["#gig-world", t("Gig World")],
-    ["#gig-id", t("Gig ID")],
-    ["#hire", t("Hire")],
-    ["#every-phone", t("Every phone")],
+    ["gig-world", t("Gig World")],
+    ["gig-id", t("Gig ID")],
+    ["hire", t("Hire")],
+    ["every-phone", t("Every phone")],
   ];
+  const active = useScrollSpy(links.map(([id]) => id));
+  const [bar, scrolled] = useScrollState();
+  const [hover, setHover] = useState(null);
+  const [menu, setMenu] = useState(false);
+  const nav = useRef(null);
+  const [pill, setPill] = useState(null);
+  const [mark, setMark] = useState(null);
+  const measure = (id) => {
+    const el = id && nav.current?.querySelector(`[data-id="${id}"]`);
+    return el ? { left: el.offsetLeft, width: el.offsetWidth } : null;
+  };
+  useEffect(() => setPill(measure(hover)), [hover]);
+  useEffect(() => setMark(measure(active)), [active]);
+  useEffect(() => {
+    if (!menu) return undefined;
+    const close = (e) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [menu]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper">
+    <header
+      data-lp-header
+      className={cx(
+        "lp-header sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
+        scrolled || menu ? "border-line bg-paper/85 shadow-card backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-paper"
+      )}
+    >
       <div className={cx(wrap, "flex h-16 items-center gap-6")}>
-        <Link to="/" aria-label="SwiftGig" className="rounded-lg">
+        <a
+          href="#top"
+          aria-label="SwiftGig"
+          className="logo-hover rounded-lg"
+          onClick={(e) => {
+            e.preventDefault();
+            setMenu(false);
+            window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+          }}
+        >
           <Wordmark />
-        </Link>
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label={t("Sections")}>
-          {links.map(([href, label]) => (
-            <a key={href} href={href} className="rounded-full px-3.5 py-2 text-[14px] text-ink-2 transition-colors hover:bg-hover hover:text-ink">
+        </a>
+        <nav ref={nav} className="relative hidden items-center gap-0.5 lg:flex" aria-label={t("Sections")} onPointerLeave={() => setHover(null)}>
+          <span
+            aria-hidden="true"
+            className="nav-pill pointer-events-none absolute inset-y-0 rounded-full bg-hover"
+            style={pill ? { left: pill.left, width: pill.width, opacity: 1 } : { opacity: 0, left: mark?.left ?? 0, width: mark?.width ?? 0 }}
+          />
+          <span
+            aria-hidden="true"
+            className="nav-mark pointer-events-none absolute -bottom-[13px] h-[3px] rounded-full bg-accent-fill"
+            style={mark ? { left: mark.left + 14, width: mark.width - 28, opacity: 1 } : { opacity: 0 }}
+          />
+          {links.map(([id, label]) => (
+            <SectionLink
+              key={id}
+              id={id}
+              data-id={id}
+              onPointerEnter={() => setHover(id)}
+              aria-current={active === id ? "true" : undefined}
+              className={cx("relative rounded-full px-3.5 py-2 text-[14px] transition-colors duration-200", active === id ? "text-ink" : "text-ink-2 hover:text-ink")}
+            >
               {label}
-            </a>
+            </SectionLink>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <LanguageSelect className="!hidden !h-9 !w-36 !rounded-full text-sm md:!block" />
-          <Link to="/login" className="whitespace-nowrap rounded-full border border-line-strong px-4 py-2 text-[14px] font-medium transition-colors hover:bg-hover sm:border-transparent sm:px-3">
+          <TransitionLink to="/login" className="link-sweep whitespace-nowrap rounded-full border border-line-strong px-4 py-2 text-[14px] font-medium transition-colors hover:bg-hover sm:border-transparent sm:px-3">
             {t("Sign in")}
-          </Link>
-          <Link to="/signup" className="hidden whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink shadow-card transition-colors hover:bg-ink/88 sm:inline-flex">
+          </TransitionLink>
+          <TransitionLink to="/signup" className="shine hidden whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink shadow-card transition-[background-color,transform] duration-300 hover:-translate-y-px hover:bg-ink/90 sm:inline-flex">
             {t("Join SwiftGig")}
-          </Link>
+          </TransitionLink>
+          <button
+            type="button"
+            onClick={() => setMenu((m) => !m)}
+            aria-expanded={menu}
+            aria-controls="lp-menu"
+            aria-label={menu ? t("Close") : t("Menu")}
+            className="flex size-10 items-center justify-center rounded-full border border-line-strong transition-colors hover:bg-hover lg:hidden"
+          >
+            {menu ? <X className="size-[18px]" /> : <Menu className="size-[18px]" />}
+          </button>
         </div>
       </div>
+      {/* Reading progress */}
+      <div aria-hidden="true" className="absolute inset-x-0 -bottom-px h-[2px] overflow-hidden">
+        <div ref={bar} className="h-full origin-left bg-accent-fill" style={{ transform: "scaleX(0)" }} />
+      </div>
+      {menu && (
+        <div id="lp-menu" className="menu-panel border-t border-line lg:hidden">
+          <nav className={cx(wrap, "py-5")} aria-label={t("Sections")}>
+            <ul className="space-y-1">
+              {links.map(([id, label], i) => (
+                <li key={id} className="menu-item" style={{ "--i": i }}>
+                  <SectionLink
+                    id={id}
+                    onClick={() => setMenu(false)}
+                    className="group flex items-center justify-between rounded-2xl px-3 py-3 font-display text-[34px] leading-none transition-colors hover:bg-hover"
+                  >
+                    {label}
+                    <ArrowRight className="size-5 -translate-x-2 text-accent-fill opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                  </SectionLink>
+                </li>
+              ))}
+            </ul>
+            <div className="menu-item mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5" style={{ "--i": links.length }}>
+              <LanguageSelect className="!h-11 !w-44 !rounded-full text-sm" />
+              <TransitionLink to="/signup" className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-medium text-on-ink">
+                {t("Join SwiftGig")}
+              </TransitionLink>
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
@@ -131,8 +254,11 @@ function LandingHeader() {
 function Hero() {
   const h1 = useFitText(112, 34);
   const points = [t("Free for workers"), t("No commission"), t("6 Indian languages"), t("Works on 2G")];
+  const pointer = usePointerVars();
   return (
-    <section className="relative">
+    <section ref={pointer} className="hero relative isolate">
+      <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden="true" className="hero-glow pointer-events-none absolute -z-10" />
       <div className={cx(wrap, "grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:pb-24 lg:pt-16")}>
         <div className="min-w-0">
           <p className="docket-label fade-up">{t("SwiftGig · Made for India's skilled workers")}</p>
@@ -149,16 +275,13 @@ function Hero() {
             {t("Hire skilled people nearby — and every job they finish builds a Gig ID that's theirs to keep.")}
           </p>
           <div className="fade-up mt-8 flex flex-wrap gap-3" style={{ "--d": "260ms" }}>
-            <Link to="/signup?role=worker" className={ctaPrimary}>
-              {t("Find work")} <ArrowRight className="size-4" />
-            </Link>
-            <Link to="/signup?role=customer" className={ctaSecondary}>
-              {t("Hire someone")}
-            </Link>
+            <Cta to="/signup?role=worker" primary>{t("Find work")}</Cta>
+            <Cta to="/signup?role=customer">{t("Hire someone")}</Cta>
           </div>
-          <a href="#gig-id" className="fade-up mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink" style={{ "--d": "320ms" }}>
-            {t("See what a Gig ID looks like")} <ArrowDown className="size-4" />
-          </a>
+          <SectionLink id="gig-id" className="group fade-up mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium" style={{ "--d": "320ms" }}>
+            <span className="link-sweep">{t("See what a Gig ID looks like")}</span>
+            <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-1" />
+          </SectionLink>
           <ul className="fade-up mt-10 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted" style={{ "--d": "380ms" }}>
             {points.map((p) => (
               <li key={p} className="inline-flex items-center gap-1.5">
@@ -194,6 +317,7 @@ function HeroScene() {
     <div ref={box} className="relative mx-auto w-full max-w-[600px]" style={{ height: 640 * scale }} aria-hidden="true">
       <div className="absolute left-0 top-0 origin-top-left" style={{ width: 600, height: 640, transform: `scale(${scale})` }}>
         {/* ID card on the board */}
+        <div className="par absolute inset-0" style={{ "--k": "-16px" }}>
         <div className="drop-in absolute -left-2 top-10 w-[330px]" style={{ "--d": "380ms" }}>
           <div className="float-slow" style={{ "--d": "1.2s" }}>
             <div className="relative -rotate-[5deg]">
@@ -202,8 +326,10 @@ function HeroScene() {
             </div>
           </div>
         </div>
+        </div>
 
         {/* Receipt */}
+        <div className="par absolute inset-0" style={{ "--k": "-8px" }}>
         <div className="absolute left-10 top-[408px] w-[236px] rotate-[3deg]">
           <div className="h-2.5 rounded-full bg-ink shadow-card" />
           <div className="-mt-1 overflow-hidden px-2">
@@ -220,8 +346,10 @@ function HeroScene() {
             </div>
           </div>
         </div>
+        </div>
 
         {/* Phone */}
+        <div className="par absolute inset-0" style={{ "--k": "10px" }}>
         <div className="fade-up absolute right-0 top-0" style={{ "--d": "200ms" }}>
           <div className="w-[290px] rounded-[46px] bg-ink p-[10px] shadow-pop">
             <div className="relative h-[600px] overflow-hidden rounded-[36px] bg-paper">
@@ -230,7 +358,6 @@ function HeroScene() {
                 <span className="h-5 w-20 rounded-full bg-ink" />
                 <span>4G</span>
               </div>
-              <div className="hazard h-[3px]" />
               <div className="flex items-center justify-between px-4 py-2.5">
                 <Wordmark className="!text-[18px]" />
                 <span className="rounded-full bg-good-wash px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-good">{t("On duty")}</span>
@@ -245,7 +372,7 @@ function HeroScene() {
                   </div>
                 </div>
                 <div className="relative mx-2.5 aspect-[4/3.4] overflow-hidden rounded-2xl bg-sunken">
-                  <img src="/landing/shelf.jpg" alt="" className="size-full object-cover" />
+                  <img src="/landing/table.jpg" alt="" className="kenburns size-full object-cover" />
                   <span className="absolute bottom-2.5 left-2.5">
                     <span className="stamp animate-stamp bg-surface/95 text-[10px] text-good" style={{ animationDelay: "1.25s" }}>
                       <Check className="size-3" strokeWidth={3} /> {t("Verified job")}
@@ -277,6 +404,7 @@ function HeroScene() {
             </div>
           </div>
         </div>
+        </div>
 
         {/* Annotation */}
         <div className="fade-up absolute left-[92px] top-[350px] flex items-end gap-1" style={{ "--d": "2.2s" }}>
@@ -298,7 +426,7 @@ function TradeMarquee() {
   const row = (copy) => (
     <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy ? "true" : undefined}>
       {trades.map((s) => (
-        <span key={s.id} className="inline-flex items-center gap-3 px-6">
+        <span key={s.id} className="marquee-item inline-flex items-center gap-3 px-6">
           <s.icon className="size-5 text-accent-fill" strokeWidth={1.8} />
           {t(s.label)}
           <span className="ml-6 size-1.5 rounded-full bg-on-ink/25" />
@@ -307,7 +435,7 @@ function TradeMarquee() {
     </div>
   );
   return (
-    <div className="overflow-hidden bg-ink py-4 text-on-ink">
+    <div className="marquee-wrap overflow-hidden bg-ink py-4 text-on-ink">
       <div className="marquee flex w-max font-display text-[26px] sm:text-[30px]">
         {row(0)}
         {row(1)}
@@ -326,9 +454,7 @@ function Problem() {
       <div className={cx(wrap, "grid gap-14 py-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:py-28")}>
         <div className="min-w-0">
           <Reveal as="p" className="docket-label !text-on-ink/55">{t("The problem")}</Reveal>
-          <Reveal as="h2" id="problem-h" delay={80} className="lp-h mt-5 font-display text-[46px] leading-[0.95] sm:text-[66px] lg:text-[78px]">
-            {t("The hardest-working people in India don't even have a profile to show their work.")}
-          </Reveal>
+          <Words as="h2" id="problem-h" delay={80} className="lp-h mt-5 font-display text-[46px] leading-[0.95] sm:text-[66px] lg:text-[78px]" text={t("The hardest-working people in India don't even have a profile to show their work.")} />
           <Reveal as="p" delay={200} className="mt-10 max-w-xl text-[19px] leading-relaxed text-on-ink/75">
             {t("We built LinkedIn for people who sit at desks…")}
           </Reveal>
@@ -371,7 +497,33 @@ function Problem() {
           </div>
         </div>
       </div>
+      <ProblemPhotos />
     </section>
+  );
+}
+
+/** Real workshops: photos open up as they scroll in, and colour in under the pointer. */
+function ProblemPhotos() {
+  const [ref, inView] = useInView({ threshold: 0.2 });
+  return (
+    <div ref={ref} className={cx(wrap, "pb-20 lg:pb-28")}>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <figure className={cx("duo photo-open relative aspect-[4/3] overflow-hidden rounded-[32px] bg-on-ink/5", inView && "in")}>
+          <img data-parallax="-0.06" src="/landing/craft.jpg" alt={t("A carpenter at work in a timber workshop")} loading="lazy" decoding="async" className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" />
+          <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white sm:p-7">
+            <span className="font-display text-[26px] leading-tight sm:text-[34px]">{t("Every day of work…")}</span>
+            <span className="docket-label shrink-0 !text-white/70">{t("Workshop, India")}</span>
+          </figcaption>
+        </figure>
+        <figure className={cx("duo photo-open relative aspect-[4/3] overflow-hidden rounded-[32px] bg-on-ink/5 sm:aspect-auto", inView && "in")} style={{ "--d": "160ms" }}>
+          <img data-parallax="0.05" src="/landing/craft-hands.jpg" alt={t("A carpenter planing wood by hand")} loading="lazy" decoding="async" className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" />
+          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white sm:p-7">
+            <span className="font-display text-[26px] leading-tight text-accent-fill sm:text-[34px]">{t("…and no record of it.")}</span>
+          </figcaption>
+        </figure>
+      </div>
+      <p className="mt-3 text-right font-mono text-[11px] text-on-ink/40">Photos: GOWTHAM AGM · Pexels</p>
+    </div>
   );
 }
 
@@ -459,7 +611,7 @@ function HowItWorks() {
             {steps.map((s, i) => (
               <li key={s.head} className="relative min-w-0">
                 <div className={cx("reveal", inView && "in")} style={{ "--d": `${i * 220}ms` }}>
-                  <div className="relative">
+                  <div className={cx("docket-hover relative", i % 2 ? "tilt-r" : "tilt-l")}>
                     <span className={cx("tape", i % 2 && "tilt-r")} aria-hidden="true" />
                     {s.docket}
                   </div>
@@ -488,7 +640,7 @@ const feedPosts = () => [
   { id: "f2", name: "Arjun Patil", trade: "Electrician", area: "Powai", h: 3, img: "/landing/fan.jpg", ratio: "4/3", caption: t("Three ceiling fans in a new flat. Balanced, no wobble."), verified: true, stars: 5, respect: 34 },
   { id: "f3", name: "Vikram Singh", trade: "Plumber", area: "Bandra West", h: 9, img: "/landing/tap.jpg", ratio: "4/3", caption: t("New mixer tap and the old pipe under the sink replaced."), verified: false, stars: 0, respect: 9 },
   { id: "f4", name: "Meena Shetty", trade: "Cleaner", area: "Andheri East", h: 20, img: "/landing/bath.jpg", ratio: "1/1", caption: t("Deep clean of a bathroom before the family moved in."), verified: true, stars: 5, respect: 21 },
-  { id: "f5", name: "Salim Qureshi", trade: "Painter", area: "Juhu", h: 30, img: "/landing/paint.jpg", ratio: "3/2", caption: t("Sky blue on the bedroom wall, two coats."), verified: false, stars: 0, respect: 12 },
+  { id: "f5", name: "Salim Qureshi", trade: "Painter", area: "Juhu", h: 30, img: "/landing/paint.jpg", ratio: "3/2", caption: t("Charcoal grey on the bedroom wall, two coats."), verified: false, stars: 0, respect: 12 },
 ];
 const livePosts = () => [
   { id: "l1", name: "Ravi Kumar", trade: "Plumber", area: "Andheri West", h: 0, img: "/landing/sink.jpg", ratio: "4/3", caption: t("New washer and tap cartridge. Dry now."), verified: true, stars: 5, respect: 0 },
@@ -524,16 +676,14 @@ function GigWorldShowcase() {
       <div className={cx(wrap, "grid gap-12 py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 lg:py-28")}>
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <Reveal as="p" className="docket-label">{t("Gig World")}</Reveal>
-          <Reveal as="h2" id="gw-h" delay={80} className="lp-h mt-3 font-display text-[56px] leading-[0.9] sm:text-[80px]">
-            {t("Proof of work.")}
-          </Reveal>
+          <Words as="h2" id="gw-h" delay={80} className="lp-h mt-3 font-display text-[56px] leading-[0.9] sm:text-[80px]" text={t("Proof of work.")} />
           <Reveal as="p" delay={160} className="mt-5 max-w-xl text-[18px] leading-relaxed text-ink-2">
             {t("Real jobs by real workers. When a photo comes from a job that was done and paid on SwiftGig, it gets a green stamp — and that can't be faked.")}
           </Reveal>
           <ul className="mt-10 space-y-6">
             {points.map((p, i) => (
-              <Reveal as="li" key={p.head} delay={200 + i * 120} className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-on-ink">
+              <Reveal as="li" key={p.head} delay={200 + i * 120} className="group flex gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ink text-on-ink transition-[transform,background-color] duration-300 ease-out group-hover:-rotate-[8deg] group-hover:scale-110 group-hover:bg-accent-fill">
                   <p.icon className="size-5" strokeWidth={1.9} />
                 </span>
                 <div>
@@ -544,9 +694,7 @@ function GigWorldShowcase() {
             ))}
           </ul>
           <Reveal delay={560} className="mt-10">
-            <Link to="/signup?role=worker" className={ctaPrimary}>
-              {t("Post your first job photo")} <ArrowRight className="size-4" />
-            </Link>
+            <Cta to="/signup?role=worker" primary>{t("Post your first job photo")}</Cta>
           </Reveal>
         </div>
 
@@ -613,10 +761,11 @@ function FeedChip({ on, onClick, icon: Icon, children }) {
 function FeedPost({ post, fresh }) {
   const [on, setOn] = useState(false);
   const [bump, setBump] = useState(0);
+  const [burst, setBurst] = useState(0);
   const count = post.respect + (on ? 1 : 0);
   const initials = post.name.split(" ").map((w) => w[0]).join("");
   return (
-    <article className={cx("overflow-hidden rounded-3xl border border-line bg-surface shadow-card", fresh && "slide-in")}>
+    <article className={cx("lift overflow-hidden rounded-3xl border border-line bg-surface shadow-card", fresh && "slide-in")}>
       <header className="flex items-center gap-3 px-4 pb-3 pt-4">
         <span className="flex size-10 items-center justify-center rounded-xl bg-sunken text-[14px] font-semibold">{initials}</span>
         <div className="min-w-0 flex-1">
@@ -629,8 +778,26 @@ function FeedPost({ post, fresh }) {
         <span className="hidden rounded-full bg-sunken px-2.5 py-1 font-mono text-[11px] text-muted sm:inline">SG-{docketNo(post.name)}</span>
       </header>
       <div className="px-3">
-        <div className="relative overflow-hidden rounded-2xl bg-sunken" style={{ aspectRatio: post.ratio }}>
-          <img src={post.img} alt={post.caption} loading="lazy" decoding="async" className="size-full object-cover" />
+        <div
+          className="zoom-img relative overflow-hidden rounded-2xl bg-sunken"
+          style={{ aspectRatio: post.ratio }}
+          data-cursor={t("Double-click")}
+          onDoubleClick={() => {
+            if (!on) {
+              setOn(true);
+              setBump((b) => b + 1);
+            }
+            setBurst((b) => b + 1);
+          }}
+        >
+          <img src={post.img} alt={post.caption} loading="lazy" decoding="async" draggable="false" className="size-full select-none object-cover" />
+          {burst > 0 && (
+            <span key={burst} className="burst pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              <span className="flex size-20 items-center justify-center rounded-full bg-accent-fill text-white shadow-pop">
+                <ThumbsUp className="size-9 fill-current" />
+              </span>
+            </span>
+          )}
           {post.verified && (
             <span className="pointer-events-none absolute bottom-3 left-3">
               <span className={cx("stamp bg-surface/95 text-[11px] text-good", fresh && "animate-stamp")} style={fresh ? { animationDelay: "0.45s" } : undefined}>
@@ -668,9 +835,9 @@ function FeedPost({ post, fresh }) {
           <span key={bump} className={cx("num inline-block", bump && "pop")}>{count || ""}</span>
           {t("Respect")}
         </button>
-        <Link to="/signup?role=customer" className="ml-auto inline-flex h-9 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-on-ink shadow-card hover:bg-ink/88">
+        <TransitionLink to="/signup?role=customer" className="ml-auto inline-flex h-9 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-on-ink shadow-card hover:bg-ink/88">
           {t("Hire")}
-        </Link>
+        </TransitionLink>
       </footer>
     </article>
   );
@@ -935,7 +1102,7 @@ function EveryPhone() {
         />
         <div ref={ref} className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {/* Languages */}
-          <Reveal className="rounded-[32px] bg-ink p-6 text-on-ink sm:p-8 md:col-span-2">
+          <Reveal className="spot spot-dark rounded-[32px] bg-ink p-6 text-on-ink sm:p-8 md:col-span-2">
             <div className="flex items-center justify-between">
               <p className="docket-label !text-on-ink/55">{t("Six languages")}</p>
               <Languages className="size-5 text-accent-fill" />
@@ -955,7 +1122,7 @@ function EveryPhone() {
           </Reveal>
 
           {/* Photo shrink */}
-          <Reveal delay={100} className="rounded-[32px] border border-line bg-surface p-6 shadow-card sm:p-7">
+          <Reveal delay={100} className="spot rounded-[32px] border border-line bg-surface p-6 shadow-card transition-[border-color] hover:border-line-strong sm:p-7">
             <div className="flex items-center justify-between">
               <p className="docket-label">{t("Light on data")}</p>
               <ImageDown className="size-5 text-accent-fill" />
@@ -968,7 +1135,7 @@ function EveryPhone() {
           </Reveal>
 
           {/* Data saver */}
-          <Reveal delay={150} className="rounded-[32px] border border-line bg-surface p-6 shadow-card sm:p-7">
+          <Reveal delay={150} className="spot rounded-[32px] border border-line bg-surface p-6 shadow-card transition-[border-color] hover:border-line-strong sm:p-7">
             <div className="flex items-center justify-between">
               <p className="docket-label">{t("Data saver")}</p>
               <span className={cx("relative h-5 w-9 rounded-full transition-colors duration-500", saver ? "bg-good" : "bg-line-strong")} aria-hidden="true">
@@ -991,7 +1158,7 @@ function EveryPhone() {
           </Reveal>
 
           {/* Offline */}
-          <Reveal delay={200} className="rounded-[32px] border border-line bg-surface p-6 shadow-card sm:p-7">
+          <Reveal delay={200} className="spot rounded-[32px] border border-line bg-surface p-6 shadow-card transition-[border-color] hover:border-line-strong sm:p-7">
             <div className="flex items-center justify-between">
               <p className="docket-label">{t("No signal")}</p>
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted">
@@ -1039,9 +1206,9 @@ function WhyUs() {
           </div>
           <ul>
             {rows.map(([name, what], i) => (
-              <Reveal as="li" key={name} delay={i * 80} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-4 border-b border-line px-5 py-4 sm:px-8">
-                <span className="font-semibold">{name}</span>
-                <span className="text-ink-2">{what}</span>
+              <Reveal as="li" key={name} delay={i * 80} className="why-row group grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-4 border-b border-line px-5 py-4 sm:px-8">
+                <span className="font-semibold transition-transform duration-300 ease-out group-hover:translate-x-1.5">{name}</span>
+                <span className="text-ink-2 line-through decoration-transparent decoration-2 transition-[text-decoration-color] duration-300 group-hover:decoration-accent-fill/70">{what}</span>
               </Reveal>
             ))}
             <Reveal as="li" delay={rows.length * 80} className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-4 bg-ink px-5 py-6 text-on-ink sm:px-8">
@@ -1072,12 +1239,14 @@ function FairAndPrivate() {
         <SectionHead eyebrow={t("Fair by design")} title={t("Built to be trusted.")} />
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {cards.map(([Icon, head, body], i) => (
-            <Reveal key={head} delay={i * 110} className="rounded-[32px] border border-line bg-surface p-7 shadow-card">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-sunken">
-                <Icon className="size-5 text-ink" strokeWidth={1.9} />
-              </span>
-              <h3 className="mt-5 font-display text-[28px] leading-tight">{head}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</p>
+            <Reveal key={head} delay={i * 110} className="h-full">
+              <div className="spot lift group h-full rounded-[32px] border border-line bg-surface p-7 shadow-card hover:border-line-strong">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-sunken transition-[transform,background-color,color] duration-300 ease-out group-hover:-rotate-6 group-hover:bg-ink group-hover:text-on-ink">
+                  <Icon className="size-5" strokeWidth={1.9} />
+                </span>
+                <h3 className="mt-5 font-display text-[28px] leading-tight">{head}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{body}</p>
+              </div>
             </Reveal>
           ))}
         </div>
@@ -1119,8 +1288,10 @@ function FinalCta() {
   return (
     <section aria-labelledby="cta-h">
       <div className={cx(wrap, "py-20 lg:py-28")}>
-        <div className="relative overflow-hidden rounded-[40px] border border-line bg-rail px-6 py-16 sm:px-12 lg:px-16 lg:py-24">
-          <div className="pointer-events-none absolute -right-6 top-10 hidden w-[300px] rotate-[6deg] lg:block" aria-hidden="true">
+        <div className="spot relative overflow-hidden rounded-[40px] border border-line bg-rail px-6 py-16 sm:px-12 lg:px-16 lg:py-24">
+          <div className="pointer-events-none absolute -right-6 top-10 hidden w-[300px] lg:block" aria-hidden="true">
+            <div data-parallax="-0.12">
+            <div className="rotate-[6deg] float-slow">
             <span className="tape tilt-r" />
             <Ticket stubSide="bottom" stub={<PriceStub job={{ id: "lp-9", price: 6500, paymentType: "fixed" }} label={t("Paid")} />}>
               <div className="relative px-4 py-3.5">
@@ -1129,17 +1300,13 @@ function FinalCta() {
                 <span className="absolute right-3 top-3"><Stamp size="sm">{t("Done")}</Stamp></span>
               </div>
             </Ticket>
+            </div>
+            </div>
           </div>
-          <Reveal as="h2" id="cta-h" className="lp-h max-w-3xl font-display text-[52px] leading-[0.92] sm:text-[80px] lg:text-[96px]">
-            {t("They've done the work. It's time the world could see it.")}
-          </Reveal>
+          <Words as="h2" id="cta-h" className="lp-h max-w-3xl font-display text-[52px] leading-[0.92] sm:text-[80px] lg:text-[96px]" text={t("They've done the work. It's time the world could see it.")} />
           <Reveal delay={150} className="mt-10 flex flex-wrap gap-3">
-            <Link to="/signup?role=worker" className={ctaPrimary}>
-              {t("Find work")} <ArrowRight className="size-4" />
-            </Link>
-            <Link to="/signup?role=customer" className={ctaSecondary}>
-              {t("Hire someone")}
-            </Link>
+            <Cta to="/signup?role=worker" primary>{t("Find work")}</Cta>
+            <Cta to="/signup?role=customer">{t("Hire someone")}</Cta>
           </Reveal>
           <Reveal delay={250} as="p" className="mt-6 text-[14px] text-muted">
             {t("Free for workers. No commission. Six languages.")}
@@ -1160,8 +1327,8 @@ function Footer() {
         </div>
         <LanguageRow />
         <div className="flex gap-2">
-          <Link to="/login" className="rounded-full px-3.5 py-2 text-[14px] font-medium hover:bg-hover">{t("Sign in")}</Link>
-          <Link to="/signup" className="rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink">{t("Join SwiftGig")}</Link>
+          <TransitionLink to="/login" className="rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-hover"><span className="link-sweep">{t("Sign in")}</span></TransitionLink>
+          <TransitionLink to="/signup" className="shine rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-px">{t("Join SwiftGig")}</TransitionLink>
         </div>
       </div>
     </footer>

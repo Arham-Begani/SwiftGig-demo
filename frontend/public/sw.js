@@ -7,7 +7,7 @@
 // - Everything else (Firestore, Auth, uploads) is never touched.
 //
 // Bump VERSION to drop every cache on the next visit.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = `sg-shell-${VERSION}`;
 const ASSETS = `sg-assets-${VERSION}`;
 const PHOTOS = `sg-photos-${VERSION}`;
