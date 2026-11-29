@@ -1,6 +1,34 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { onSnapshot } from "firebase/firestore";
 
+// A read can be refused for a moment while the thing it needs is still being
+// created elsewhere (e.g. opening a chat right after accepting a job, before the
+// conversation exists). Retry those quietly before showing an error.
+const RETRY_DELAYS = [400, 800, 1500, 2500];
+
+function subscribe(target, onData, onError) {
+  let unsub = () => {};
+  let timer;
+  let attempt = 0;
+  let stopped = false;
+  const listen = () => {
+    unsub = onSnapshot(target, onData, (error) => {
+      if (stopped) return;
+      if (error?.code === "permission-denied" && attempt < RETRY_DELAYS.length) {
+        timer = setTimeout(listen, RETRY_DELAYS[attempt++]);
+        return;
+      }
+      onError(error);
+    });
+  };
+  listen();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    unsub();
+  };
+}
+
 /**
  * Live Firestore query. `makeQuery` returns a Query (or null to skip).
  * Re-subscribes when `deps` change.
@@ -16,7 +44,7 @@ export function useLiveQuery(makeQuery, deps) {
       return undefined;
     }
     setState((s) => ({ ...s, loading: true }));
-    return onSnapshot(
+    return subscribe(
       q,
       (snap) => setState({ data: snap.docs.map((d) => ({ id: d.id, ...d.data() })), loading: false, error: null }),
       (error) => {
@@ -41,7 +69,7 @@ export function useLiveDoc(makeRef, deps) {
       return undefined;
     }
     setState((s) => ({ ...s, loading: true }));
-    return onSnapshot(
+    return subscribe(
       r,
       (snap) => setState({ data: snap.exists() ? { id: snap.id, ...snap.data() } : null, loading: false, error: null, exists: snap.exists() }),
       (error) => {
