@@ -1,4 +1,3 @@
-/* global process */
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -16,8 +15,32 @@ const emulatorProxy = {
 };
 const proxy = process.env.VITE_EMULATOR_HOST === "same-origin" ? emulatorProxy : undefined;
 
+// In dev and preview, serve the Vercel functions in /api from this server too.
+const apiRoutes = {
+  "/api/otp/start": () => import("./api/otp/start.js"),
+  "/api/otp/verify": () => import("./api/otp/verify.js"),
+};
+const localApi = {
+  name: "local-api",
+  configureServer(server) {
+    server.middlewares.use(apiMiddleware);
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(apiMiddleware);
+  },
+};
+async function apiMiddleware(req, res, next) {
+  const load = apiRoutes[req.url.split("?")[0]];
+  if (!load) return next();
+  try {
+    (await load()).default(req, res);
+  } catch (e) {
+    next(e);
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), localApi],
   // Only the hosted demo needs to answer on other host names.
   server: proxy ? { proxy, allowedHosts: true } : {},
   preview: proxy ? { proxy, allowedHosts: true } : {},

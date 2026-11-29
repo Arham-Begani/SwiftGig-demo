@@ -58,3 +58,17 @@ npx firebase-tools deploy --only firestore:rules,firestore:indexes,storage --pro
 ```
 
 4. For Google sign-in, add the Vercel domain under Firebase → **Authentication → Settings → Authorized domains**.
+
+## Email sign-in codes (Vercel)
+
+Sign-up and sign-in send a 6-digit code by email (`frontend/api/otp`). Add these in Vercel → the project → **Settings → Environment Variables** (Production), then redeploy:
+
+| Name | Value |
+| --- | --- |
+| `GMAIL_USER` | the Gmail address the codes come from |
+| `GMAIL_APP_PASSWORD` | a Google **app password** for that account (Google Account → Security → 2-Step Verification → App passwords). Mark it **Sensitive**. |
+| `FIREBASE_SERVICE_ACCOUNT` | the whole JSON file from Firebase → Project settings → Service accounts → **Generate new private key**. Mark it **Sensitive**. Never commit it. |
+
+Until these are set, the site falls back to password sign-up and sign-in.
+
+Tests (with the emulators running): `node tests/otp-stress.test.mjs` (see the header for the dev-server command) and `node tests/race.test.mjs`.

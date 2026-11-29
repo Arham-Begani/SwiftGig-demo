@@ -27,4 +27,6 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  // Vercel functions and build config run on Node.
+  { files: ['api/**', 'scripts/**', 'vite.config.js'], languageOptions: { globals: { ...globals.node } } },
 ])

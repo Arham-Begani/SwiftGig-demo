@@ -1,0 +1,80 @@
+// Small request/response helpers that work the same on Vercel and in the local dev server.
+
+const MAX_BODY = 4 * 1024;
+
+export class HttpError extends Error {
+  constructor(status, code, extra = {}) {
+    super(code);
+    this.status = status;
+    this.code = code;
+    this.extra = extra;
+  }
+}
+
+export async function readJson(req) {
+  if (req.body !== undefined && req.body !== null && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return req.body;
+  let raw = typeof req.body === "string" ? req.body : Buffer.isBuffer(req.body) ? req.body.toString("utf8") : null;
+  if (raw === null) {
+    raw = "";
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > MAX_BODY) throw new HttpError(413, "too-large");
+    }
+  }
+  if (raw.length > MAX_BODY) throw new HttpError(413, "too-large");
+  try {
+    const parsed = JSON.parse(raw || "{}");
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
+    return parsed;
+  } catch {
+    throw new HttpError(400, "bad-request");
+  }
+}
+
+export function send(res, status, body) {
+  res.statusCode = status;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(JSON.stringify(body));
+}
+
+export function clientIp(req) {
+  const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  return fwd || String(req.headers["x-real-ip"] || "") || req.socket?.remoteAddress || "unknown";
+}
+
+/** Only our own pages may call these endpoints from a browser. */
+export function checkOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return; // same-origin fetches without Origin, curl, server-to-server: still rate-limited
+  let host;
+  try {
+    host = new URL(origin).hostname;
+  } catch {
+    throw new HttpError(403, "forbidden");
+  }
+  const allowed = (process.env.ALLOWED_ORIGINS || "swiftgig-phi.vercel.app,localhost,127.0.0.1")
+    .split(",")
+    .map((h) => h.trim())
+    .filter(Boolean);
+  const own = req.headers.host ? req.headers.host.split(":")[0] : "";
+  const ok = host === own || allowed.includes(host) || (host.endsWith(".vercel.app") && host.startsWith("swiftgig-"));
+  if (!ok) throw new HttpError(403, "forbidden");
+}
+
+/** Wraps a handler: POST only, origin check, uniform JSON errors, never leaks internals. */
+export function endpoint(fn) {
+  return async function handler(req, res) {
+    try {
+      if (req.method !== "POST") throw new HttpError(405, "method-not-allowed");
+      checkOrigin(req);
+      const body = await readJson(req);
+      const out = await fn(body, req);
+      send(res, 200, { ok: true, ...out });
+    } catch (e) {
+      if (e instanceof HttpError) return send(res, e.status, { ok: false, error: e.code, ...e.extra });
+      console.error("[otp] unexpected", e);
+      send(res, 500, { ok: false, error: "server" });
+    }
+  };
+}

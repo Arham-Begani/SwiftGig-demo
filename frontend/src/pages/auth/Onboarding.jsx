@@ -6,12 +6,14 @@ import { saveProfile } from "../../lib/api";
 import { CITIES, SERVICES } from "../../lib/constants";
 import { Button, Chip, Field, Input, Wordmark } from "../../components/ui";
 import RolePicker from "./RolePicker";
+import { clearSignupRole, signupRole } from "./signupRole";
 import { LanguageRow } from "../../components/LanguagePicker";
 
 export default function Onboarding() {
   const { authUser, me, signOut } = useAuth();
   const toast = useToast();
-  const [role, setRole] = useState(me?.role || "customer");
+  const picked = signupRole();
+  const [role, setRole] = useState(me?.role || picked || "customer");
   const [city, setCity] = useState(me?.city || "");
   const [phone, setPhone] = useState(me?.phone || "");
   const [skills, setSkills] = useState(me?.skills || []);
@@ -21,7 +23,8 @@ export default function Onboarding() {
   const [error, setError] = useState("");
 
   const effectiveRole = me?.role || role;
-  const steps = [...(!me?.role ? ["role"] : []), "city", ...(effectiveRole === "worker" ? ["skills"] : [])];
+  // Only ask "how will you use SwiftGig?" when nobody has told us yet (e.g. a new Google sign-in).
+  const steps = [...(!me?.role && !picked ? ["role"] : []), "city", ...(effectiveRole === "worker" ? ["skills"] : [])];
   const current = steps[Math.min(step, steps.length - 1)];
   const isLast = step >= steps.length - 1;
 
@@ -44,7 +47,8 @@ export default function Onboarding() {
       if (!me?.photo && authUser.photoURL) patch.profilePicture = authUser.photoURL;
       if (effectiveRole === "worker") Object.assign(patch, { skills, rate: Number(rate) || 0, available: true });
       await saveProfile(authUser.uid, patch, { create: !me?.role });
-      toast("You're all set.");
+      clearSignupRole();
+      toast(t("You're all set."));
     } catch (e) {
       console.error(e);
       setError(t("We couldn't save that. Check your connection and try again."));

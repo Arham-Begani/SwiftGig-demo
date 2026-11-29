@@ -16,7 +16,7 @@ function GoogleMark() {
   );
 }
 
-export default function GoogleButton({ onError, label }) {
+export default function GoogleButton({ onError, onStart, label }) {
   const [loading, setLoading] = useState(false);
   return (
     <Button
@@ -28,6 +28,7 @@ export default function GoogleButton({ onError, label }) {
       onClick={async () => {
         setLoading(true);
         onError?.("");
+        onStart?.();
         try {
           await signInWithPopup(auth, new GoogleAuthProvider());
           // Profile + role are handled by onboarding if this is a new account.
