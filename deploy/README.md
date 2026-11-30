@@ -72,3 +72,11 @@ Sign-up and sign-in send a 6-digit code by email (`frontend/api/otp`). Add these
 Until these are set, the site falls back to password sign-up and sign-in.
 
 Tests (with the emulators running): `node tests/otp-stress.test.mjs` (see the header for the dev-server command) and `node tests/race.test.mjs`.
+
+## Play Store listing links
+
+- Privacy policy: `https://saarthi.works/privacy`
+- Account deletion: `https://saarthi.works/delete-account` (in the app: Profile → Delete account)
+- Support email shown in the app: `support@saarthi.works` — set up forwarding to your inbox in name.com.
+
+Account deletion uses the same `FIREBASE_SERVICE_ACCOUNT` variable as the email codes; until it is set, the app tells people to email support instead.

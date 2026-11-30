@@ -10,6 +10,7 @@ import { Avatar, Button, Chip, Choice, Field, Input, Page, PageTitle, Section, S
 import { MyGigId } from "../../components/WorkerExtras";
 import { WorkerIdCard } from "../../components/brand";
 import { LanguageSelect } from "../../components/LanguagePicker";
+import DeleteAccount from "../../components/DeleteAccount";
 
 export default function Profile() {
   const { me, signOut } = useAuth();
@@ -191,7 +192,14 @@ export default function Profile() {
           <Link to="/help" className="flex items-center justify-between py-4 text-[15px] hover:text-ink">
             {t("Help and common questions")} <span className="text-muted">→</span>
           </Link>
+          <Link to="/privacy" className="flex items-center justify-between py-4 text-[15px] hover:text-ink">
+            {t("Privacy policy")} <span className="text-muted">→</span>
+          </Link>
           <button onClick={signOut} className="block w-full py-4 text-left text-[15px] text-bad">{t("Sign out")}</button>
+          <div className="py-4">
+            <DeleteAccount />
+          </div>
+          <p className="py-3 text-[13px] text-muted">Saarthi v{__APP_VERSION__}</p>
         </div>
       </Section>
 

@@ -25,6 +25,8 @@ const Landing = lazy(() => import("./pages/Landing"));
 const Welcome = lazy(() => import("./pages/auth/Welcome"));
 const Notifications = lazy(() => import("./pages/shared/Notifications"));
 const Help = lazy(() => import("./pages/shared/Help"));
+const Privacy = lazy(() => import("./pages/shared/Privacy"));
+const DeleteAccountPage = lazy(() => import("./pages/shared/DeleteAccountPage"));
 
 function RequireAuth({ children }) {
   const { me, authUser, needsOnboarding, signedOutOnPurpose } = useAuth();
@@ -36,7 +38,9 @@ function RequireAuth({ children }) {
   }, [signedIn]);
 
   if (!authUser) {
-    if (!signedOutOnPurpose()) rememberDestination(location.pathname + location.search);
+    // Signed out on purpose: back to the front door (welcome screen in the app, landing page on the web).
+    if (signedOutOnPurpose()) return <Navigate to="/" replace />;
+    rememberDestination(location.pathname + location.search);
     return <Navigate to="/login" replace />;
   }
   if (needsOnboarding) return <Navigate to="/onboarding" replace />;
@@ -67,9 +71,9 @@ const appMode =
   isNativeApp || (typeof window !== "undefined" && !!window.matchMedia?.("(display-mode: standalone)").matches);
 
 export default function App() {
-  const { loading, authUser, needsOnboarding } = useAuth();
+  const { loading, authUser, needsOnboarding, leaving, signedOutOnPurpose } = useAuth();
   const location = useLocation();
-  if (loading) return <FullScreenLoader />;
+  if (loading || leaving) return <FullScreenLoader />;
 
   // The front door: signed-out visitors at "/" get the landing page. Every other
   // signed-out deep link still goes to sign-in and comes back afterwards.
@@ -84,7 +88,9 @@ export default function App() {
       <Route path="/login" element={authUser ? afterAuth : <Login />} />
       <Route path="/signup" element={authUser ? afterAuth : <Signup />} />
       <Route path="/id/:uid" element={<PublicGigId />} />
-      <Route path="/onboarding" element={!authUser ? <Navigate to="/login" replace /> : needsOnboarding ? <Onboarding /> : afterAuth} />
+      <Route path="/privacy" element={page(<Privacy />)} />
+      <Route path="/delete-account" element={page(<DeleteAccountPage />)} />
+      <Route path="/onboarding" element={!authUser ? <Navigate to={signedOutOnPurpose() ? "/" : "/login"} replace /> : needsOnboarding ? <Onboarding /> : afterAuth} />
 
       <Route
         element={

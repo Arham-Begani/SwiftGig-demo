@@ -35,6 +35,9 @@ export function getService(id) {
   return BY_ID[key] || BY_LABEL[key] || SERVICES[SERVICES.length - 1];
 }
 
+/** Where people reach Saarthi for help, privacy and deletion requests. */
+export const SUPPORT_EMAIL = "support@saarthi.works";
+
 export const CITIES = ["Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Surat", "Lucknow", "Indore"];
 
 export const URGENCY = {

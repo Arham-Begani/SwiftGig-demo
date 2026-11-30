@@ -7,7 +7,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { I18nProvider } from "./i18n";
-import { initNative, isNativeApp } from "./lib/native";
+import { initNative } from "./lib/native";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -31,8 +31,9 @@ createRoot(document.getElementById("root")).render(
 // Inside the Android app: status bar, back button, splash screen.
 initNative();
 
-// The app bundles its own files, so it never needs the website's service worker.
-if ("serviceWorker" in navigator && !isNativeApp) {
+// The service worker keeps work photos and the app shell on the phone, so Gig World and
+// Gig IDs still show offline — on the website and inside the Android app alike.
+if ("serviceWorker" in navigator) {
   if (import.meta.env.PROD) {
     window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   } else {

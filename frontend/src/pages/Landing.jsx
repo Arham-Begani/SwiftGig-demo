@@ -1328,6 +1328,7 @@ function Footer() {
         </div>
         <LanguageRow />
         <div className="flex gap-2">
+          <TransitionLink to="/privacy" className="rounded-full px-3.5 py-2 text-[14px] text-muted transition-colors hover:bg-hover"><span className="link-sweep">{t("Privacy policy")}</span></TransitionLink>
           <TransitionLink to="/login" className="rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-hover"><span className="link-sweep">{t("Sign in")}</span></TransitionLink>
           <TransitionLink to="/signup" className="shine rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-px">{t("Join Saarthi")}</TransitionLink>
         </div>

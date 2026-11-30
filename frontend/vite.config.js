@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
+
+const APP_VERSION = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 
 // With VITE_EMULATOR_HOST=same-origin the app reaches the Firebase emulators through
 // this server, so a demo can run behind one public URL.
@@ -19,6 +22,7 @@ const proxy = process.env.VITE_EMULATOR_HOST === "same-origin" ? emulatorProxy :
 const apiRoutes = {
   "/api/otp/start": () => import("./api/otp/start.js"),
   "/api/otp/verify": () => import("./api/otp/verify.js"),
+  "/api/account/delete": () => import("./api/account/delete.js"),
 };
 const localApi = {
   name: "local-api",
@@ -40,6 +44,7 @@ async function apiMiddleware(req, res, next) {
 }
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   plugins: [react(), tailwindcss(), localApi],
   // Only the hosted demo needs to answer on other host names.
   server: proxy ? { proxy, allowedHosts: true } : {},

@@ -11,6 +11,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(undefined);
   const [contact, setContact] = useState({});
   const signedOut = useRef(false); // true once the user deliberately signs out
+  const [leaving, setLeaving] = useState(false); // true while the account is being deleted
 
   useEffect(() => onAuthStateChanged(auth, (u) => setAuthUser(u || null)), []);
 
@@ -72,12 +73,20 @@ export function AuthProvider({ children }) {
       me,
       needsOnboarding: Boolean(authUser && profile && (!me?.role || !me?.city)),
       signedOutOnPurpose: () => signedOut.current,
+      // While the account is being deleted, the app shows one steady screen instead of
+      // reacting to the profile disappearing a moment before the login does.
+      leaving,
+      setLeaving: (v) => {
+        if (v) signedOut.current = true;
+        else if (auth.currentUser) signedOut.current = false; // deletion failed: still signed in
+        setLeaving(v);
+      },
       signOut: () => {
         signedOut.current = true;
         return fbSignOut(auth);
       },
     };
-  }, [authUser, profile, contact]);
+  }, [authUser, profile, contact, leaving]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

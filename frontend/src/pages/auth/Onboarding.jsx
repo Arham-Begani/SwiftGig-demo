@@ -76,7 +76,7 @@ export default function Onboarding() {
       <form onSubmit={next} className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-5 py-10" noValidate>
         <div className="flex items-center gap-3">
           <p className="docket-label">{t("Step {n} of {total}", { n: step + 1, total: steps.length })}</p>
-          <div className="flex flex-1 gap-1">{steps.map((s, i) => <span key={s} className={i <= step ? "hazard h-1 flex-1" : "h-1 flex-1 bg-line"} />)}</div>
+          <div className="flex flex-1 gap-1">{steps.map((s, i) => <span key={s} className={i <= step ? "h-1 flex-1 rounded-full bg-accent-fill" : "h-1 flex-1 rounded-full bg-line"} />)}</div>
         </div>
 
         {current === "role" && (

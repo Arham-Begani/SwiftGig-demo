@@ -54,7 +54,6 @@ export default function AppShell() {
     <div className="min-h-dvh">
       {/* --------------------- Desktop: sidebar, like a workbench --------------------- */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-rail lg:flex" aria-label={t("Main")}>
-        {isWorker && me.available && <div className="hazard h-[3px] shrink-0" title={t("You're on duty")} aria-hidden="true" />}
         <div className="flex h-16 shrink-0 items-center px-5">
           <Link to="/" aria-label={t("Saarthi home")} className="rounded-lg">
             <Wordmark />
@@ -84,7 +83,6 @@ export default function AppShell() {
 
       {/* ---------------------------- Phone & tablet: top bar ---------------------------- */}
       <header className={cx("sticky top-0 z-30 border-b border-line bg-paper lg:hidden", immersive && "hidden")}>
-        {isWorker && me.available && <div className="hazard h-[3px]" title={t("You're on duty")} aria-hidden="true" />}
         <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-4 sm:px-6">
           <Link to="/" aria-label={t("Saarthi home")}>
             <Wordmark />
