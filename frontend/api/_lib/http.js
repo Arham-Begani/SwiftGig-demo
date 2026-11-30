@@ -43,28 +43,51 @@ export function clientIp(req) {
   return fwd || String(req.headers["x-real-ip"] || "") || req.socket?.remoteAddress || "unknown";
 }
 
-/** Only our own pages may call these endpoints from a browser. */
-export function checkOrigin(req) {
+// The Android app serves its pages from https://localhost (Capacitor) and calls
+// https://saarthi.works/api from there, so those origins get CORS headers.
+const APP_ORIGINS = new Set(["https://localhost", "capacitor://localhost", "http://localhost"]);
+
+function originAllowed(req) {
   const origin = req.headers.origin;
-  if (!origin) return; // same-origin fetches without Origin, curl, server-to-server: still rate-limited
+  if (!origin) return true; // same-origin fetches without Origin, curl, server-to-server: still rate-limited
+  if (APP_ORIGINS.has(origin)) return true;
   let host;
   try {
     host = new URL(origin).hostname;
   } catch {
-    throw new HttpError(403, "forbidden");
+    return false;
   }
   const allowed = (process.env.ALLOWED_ORIGINS || "saarthi.works,www.saarthi.works,saarthi-work.vercel.app,swiftgig-phi.vercel.app,localhost,127.0.0.1")
     .split(",")
     .map((h) => h.trim())
     .filter(Boolean);
   const own = req.headers.host ? req.headers.host.split(":")[0] : "";
-  const ok = host === own || allowed.includes(host) || (host.endsWith(".vercel.app") && (host.startsWith("swiftgig-") || host.startsWith("saarthi-")));
-  if (!ok) throw new HttpError(403, "forbidden");
+  return host === own || allowed.includes(host) || (host.endsWith(".vercel.app") && (host.startsWith("swiftgig-") || host.startsWith("saarthi-")));
+}
+
+/** Only our own pages (and our app) may call these endpoints from a browser. */
+export function checkOrigin(req) {
+  if (!originAllowed(req)) throw new HttpError(403, "forbidden");
+}
+
+function cors(req, res) {
+  const origin = req.headers.origin;
+  if (!origin || !originAllowed(req)) return;
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Max-Age", "86400");
 }
 
 /** Wraps a handler: POST only, origin check, uniform JSON errors, never leaks internals. */
 export function endpoint(fn) {
   return async function handler(req, res) {
+    cors(req, res);
+    if (req.method === "OPTIONS") {
+      res.statusCode = originAllowed(req) ? 204 : 403;
+      return res.end();
+    }
     try {
       if (req.method !== "POST") throw new HttpError(405, "method-not-allowed");
       checkOrigin(req);

@@ -7,6 +7,7 @@ import { otpMessage, startCode } from "../../lib/otp";
 import { Button, Field, Input } from "../../components/ui";
 import { useToast } from "../../context/ToastContext";
 import AuthLayout from "./AuthLayout";
+import { isNativeApp } from "../../lib/native";
 import EmailCode from "./EmailCode";
 import GoogleButton from "./GoogleButton";
 import { authMessage } from "./authErrors";
@@ -172,9 +173,11 @@ export default function Login() {
         </div>
       </form>
 
-      <div className="my-8 flex items-center gap-3 text-[13px] text-muted">
-        <span className="h-px flex-1 bg-line" /> {t("or")} <span className="h-px flex-1 bg-line" />
-      </div>
+      {!isNativeApp && (
+        <div className="my-8 flex items-center gap-3 text-[13px] text-muted">
+          <span className="h-px flex-1 bg-line" /> {t("or")} <span className="h-px flex-1 bg-line" />
+        </div>
+      )}
       <GoogleButton onError={(m) => fail(m)} />
     </AuthLayout>
   );

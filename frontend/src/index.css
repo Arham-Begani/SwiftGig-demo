@@ -582,3 +582,23 @@ html[data-vt="section"]::view-transition-new(root) { animation-duration: 0.6s; }
   .photo-open { clip-path: inset(0 round 32px); }
   .lift:hover, .docket-hover:hover { transform: none; }
 }
+
+/* ------------------------------------------------------------------------
+ * Android app (html.native): the app draws edge to edge, so keep content and
+ * sticky headers clear of the status bar, and give the bar the page colour.
+ * --------------------------------------------------------------------- */
+html.native body { padding-top: env(safe-area-inset-top); }
+html.native body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--paper);
+  z-index: 60;
+}
+html.native .sticky.top-0 { top: env(safe-area-inset-top); }
+html.native { -webkit-user-select: none; user-select: none; }
+html.native :is(input, textarea, [contenteditable], p, h1, h2, h3, li, td) { -webkit-user-select: text; user-select: text; }
+@keyframes wheel-roll { to { transform: rotate(360deg); } }
+.welcome-wheel { animation: wheel-roll 9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .welcome-wheel { animation: none; } }

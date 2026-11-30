@@ -13,6 +13,13 @@
     "i18n:check": "python3 scripts/i18n-keys.py --check"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/keyboard": "^8.0.6",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
     "firebase": "^12.3.0",
     "firebase-admin": "^13.10.0",
     "lucide-react": "^0.543.0",
@@ -23,6 +30,8 @@
     "react-router-dom": "^6.30.2"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
     "@eslint/js": "^9.33.0",
     "@tailwindcss/vite": "^4.1.13",
     "@types/react": "^19.1.10",

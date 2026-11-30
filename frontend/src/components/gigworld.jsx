@@ -8,6 +8,7 @@ import { deletePost, ensureConversation, reportPost, setRespect } from "../lib/a
 import { getService, serviceLabel } from "../lib/constants";
 import { timeAgo } from "../lib/format";
 import { t, tn } from "../i18n";
+import { PUBLIC_ORIGIN, canShare, shareLink } from "../lib/native";
 import { Avatar, Button, Sheet, cx } from "./ui";
 import { docketNo } from "./brand";
 import { WhatsAppMark } from "./contact";
@@ -364,8 +365,7 @@ function PostMenu({ open, onClose, post, mine, onDeleted }) {
  * own share sheet, a copyable link, and a QR code to show in person.
  * ------------------------------------------------------------------------ */
 
-// Shared links always use the real domain, even when the app was opened on a vercel.app address.
-const PUBLIC_ORIGIN = window.location.hostname.endsWith(".vercel.app") ? "https://saarthi.works" : window.location.origin;
+// Shared links always use the real domain (saarthi.works), from the app or any vercel.app address.
 export const gigIdUrl = (uid) => `${PUBLIC_ORIGIN}/id/${uid}`;
 
 export function ShareButton({ workerId, name, label }) {
@@ -392,7 +392,7 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
   const text = mine
     ? t("My work, ratings and reviews on Saarthi:")
     : t("{name}'s work, ratings and reviews on Saarthi:", { name: name || t("This worker") });
-  const native = typeof navigator !== "undefined" && !!navigator.share;
+  const native = canShare();
 
   return (
     <Sheet open={open} onClose={onClose} title={mine ? t("Share your Gig ID") : t("Share Gig ID")}>
@@ -412,7 +412,7 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
             size="lg"
             className="w-full"
             icon={Share2}
-            onClick={() => navigator.share({ title: "Saarthi", text, url }).catch(() => {})}
+            onClick={() => shareLink({ title: "Saarthi", text, url }).catch(() => {})}
           >
             {t("More ways to share")}
           </Button>

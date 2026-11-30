@@ -4,6 +4,7 @@ import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import { Button } from "../../components/ui";
 import { authMessage } from "./authErrors";
+import { isNativeApp } from "../../lib/native";
 
 function GoogleMark() {
   return (
@@ -18,6 +19,8 @@ function GoogleMark() {
 
 export default function GoogleButton({ onError, onStart, label }) {
   const [loading, setLoading] = useState(false);
+  // Google blocks its sign-in popup inside apps; the app uses email codes instead.
+  if (isNativeApp) return null;
   return (
     <Button
       type="button"

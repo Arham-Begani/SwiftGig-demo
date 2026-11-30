@@ -6,6 +6,7 @@ import AppShell from "./components/AppShell";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import Onboarding from "./pages/auth/Onboarding";
+import { isNativeApp } from "./lib/native";
 import NotFound from "./pages/shared/NotFound";
 import { clearDestination, pendingDestination, rememberDestination } from "./lib/redirect";
 
@@ -21,6 +22,7 @@ const Messages = lazy(() => import("./pages/shared/Messages"));
 const Profile = lazy(() => import("./pages/shared/Profile"));
 const GigId = lazy(() => import("./pages/shared/GigId"));
 const Landing = lazy(() => import("./pages/Landing"));
+const Welcome = lazy(() => import("./pages/auth/Welcome"));
 const Notifications = lazy(() => import("./pages/shared/Notifications"));
 const Help = lazy(() => import("./pages/shared/Help"));
 
@@ -60,6 +62,10 @@ function ByRole({ worker, customer }) {
   return me.role === "worker" ? worker : customer;
 }
 
+// Running as an app: the Android build, or the web app installed to the home screen.
+const appMode =
+  isNativeApp || (typeof window !== "undefined" && !!window.matchMedia?.("(display-mode: standalone)").matches);
+
 export default function App() {
   const { loading, authUser, needsOnboarding } = useAuth();
   const location = useLocation();
@@ -67,7 +73,8 @@ export default function App() {
 
   // The front door: signed-out visitors at "/" get the landing page. Every other
   // signed-out deep link still goes to sign-in and comes back afterwards.
-  if (!authUser && location.pathname === "/") return page(<Landing />);
+  // In the Android app (or the installed web app) it's a short welcome screen instead.
+  if (!authUser && location.pathname === "/") return page(appMode ? <Welcome /> : <Landing />);
 
   // Signed-in visitors on auth pages go wherever they were originally heading.
   const afterAuth = <Navigate to={pendingDestination()} replace />;

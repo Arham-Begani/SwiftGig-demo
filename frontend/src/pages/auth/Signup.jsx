@@ -7,6 +7,7 @@ import { saveProfile } from "../../lib/api";
 import { otpMessage, startCode } from "../../lib/otp";
 import { Button, Field, Input } from "../../components/ui";
 import AuthLayout from "./AuthLayout";
+import { isNativeApp } from "../../lib/native";
 import EmailCode from "./EmailCode";
 import GoogleButton from "./GoogleButton";
 import RolePicker from "./RolePicker";
@@ -165,9 +166,11 @@ export default function Signup() {
         )}
       </form>
 
-      <div className="my-8 flex items-center gap-3 text-[13px] text-muted">
-        <span className="h-px flex-1 bg-line" /> {t("or")} <span className="h-px flex-1 bg-line" />
-      </div>
+      {!isNativeApp && (
+        <div className="my-8 flex items-center gap-3 text-[13px] text-muted">
+          <span className="h-px flex-1 bg-line" /> {t("or")} <span className="h-px flex-1 bg-line" />
+        </div>
+      )}
       <GoogleButton onStart={() => rememberSignupRole(role)} onError={(m) => setErrors(m ? { form: m } : {})} label={t("Sign up with Google")} />
     </AuthLayout>
   );

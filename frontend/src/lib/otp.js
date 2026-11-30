@@ -2,6 +2,7 @@
 import { signInWithCustomToken } from "firebase/auth";
 import { auth } from "./firebase";
 import { getLang, t, tn } from "../i18n";
+import { API_BASE, API_FALLBACK } from "./native";
 
 export class OtpError extends Error {
   constructor(code, data = {}) {
@@ -13,15 +14,19 @@ export class OtpError extends Error {
 
 async function call(path, body) {
   let res;
-  try {
-    res = await fetch(`/api/otp/${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new OtpError("network");
+  for (const base of [API_BASE, API_FALLBACK].filter((b) => b !== null)) {
+    try {
+      res = await fetch(`${base}/api/otp/${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      break;
+    } catch {
+      /* unreachable: try the backup address */
+    }
   }
+  if (!res) throw new OtpError("network");
   let data = {};
   try {
     data = await res.json();
