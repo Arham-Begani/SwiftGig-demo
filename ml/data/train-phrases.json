@@ -1,0 +1,156 @@
+{
+  "_about": "Training phrases for Job Sense. Written for this project (29 Nov 2026) with AI assistance, not collected from users. Each phrase describes a job with no time words; build-dataset.mjs adds urgency phrases. Languages: en, hi-Latn (romanised Hindi/Hinglish), hi, mr, bn, ta, te.",
+  "Plumber": {
+    "en": ["kitchen tap is leaking", "water dripping from the bathroom pipe", "drain is blocked in the sink", "toilet flush not working", "need a new tap fitted", "geyser connection is leaking", "water tank overflow pipe broken", "low water pressure in the shower", "wash basin is clogged", "pipe burst under the sink"],
+    "hi-Latn": ["nal se paani tapak raha hai", "bathroom ka pipe leak ho raha hai", "sink ka drain jam ho gaya", "toilet ka flush kharab hai", "naya nal lagwana hai", "paani ki tanki ka pipe toot gaya", "washbasin band ho gaya hai"],
+    "hi": ["रसोई का नल टपक रहा है", "बाथरूम का पाइप लीक हो रहा है", "सिंक की नाली जाम है", "टॉयलेट का फ्लश खराब है", "नया नल लगवाना है", "पानी की टंकी का पाइप टूट गया"],
+    "mr": ["नळ गळतोय", "बाथरूमचा पाइप फुटला आहे", "सिंकचं पाणी तुंबलं आहे", "टॉयलेटचा फ्लश बिघडला"],
+    "bn": ["রান্নাঘরের কল দিয়ে জল পড়ছে", "বাথরুমের পাইপ ফেটে গেছে", "সিঙ্কের ড্রেন বন্ধ হয়ে গেছে", "টয়লেটের ফ্লাশ কাজ করছে না"],
+    "ta": ["சமையலறை குழாயில் தண்ணீர் சொட்டுகிறது", "குளியலறை பைப் உடைந்துவிட்டது", "சிங்க் அடைத்துவிட்டது", "டாய்லெட் ஃப்ளஷ் வேலை செய்யவில்லை"],
+    "te": ["వంటగది కుళాయి నుండి నీళ్లు కారుతున్నాయి", "బాత్రూమ్ పైపు పగిలింది", "సింక్ డ్రెయిన్ బ్లాక్ అయింది", "టాయిలెట్ ఫ్లష్ పనిచేయడం లేదు"]
+  },
+  "Electrician": {
+    "en": ["ceiling fan stopped working", "need a new light fitted in the hall", "switch board is sparking", "socket gives a shock", "half the house has no power", "mcb keeps tripping", "install an inverter", "tube light not switching on", "fit a new fan in the bedroom", "wiring fault in the kitchen"],
+    "hi-Latn": ["pankha chal nahi raha", "light nahi jal rahi", "switch board se chingari aa rahi hai", "socket mein current aa raha hai", "ghar mein aadhi bijli gayi hai", "inverter lagwana hai", "naya pankha lagana hai"],
+    "hi": ["पंखा नहीं चल रहा", "लाइट नहीं जल रही", "स्विच बोर्ड से चिंगारी निकल रही है", "घर की बिजली बार बार जा रही है", "इन्वर्टर लगवाना है", "नया पंखा लगाना है"],
+    "mr": ["पंखा बंद पडला आहे", "लाईट लागत नाही", "स्विच बोर्डमधून ठिणग्या येतात", "इन्व्हर्टर बसवायचा आहे"],
+    "bn": ["সিলিং ফ্যান চলছে না", "আলো জ্বলছে না", "সুইচ বোর্ড থেকে স্পার্ক হচ্ছে", "ইনভার্টার লাগাতে হবে"],
+    "ta": ["மின்விசிறி ஓடவில்லை", "லைட் எரியவில்லை", "சுவிட்ச் போர்டில் தீப்பொறி வருகிறது", "இன்வெர்ட்டர் பொருத்த வேண்டும்"],
+    "te": ["ఫ్యాన్ తిరగడం లేదు", "లైట్ వెలగడం లేదు", "స్విచ్ బోర్డ్ నుండి నిప్పురవ్వలు వస్తున్నాయి", "ఇన్వర్టర్ పెట్టించాలి"]
+  },
+  "Cleaner": {
+    "en": ["full house cleaning", "deep clean a 2bhk flat", "kitchen needs a deep clean", "bathroom cleaning", "clean the sofa and carpet", "post party cleanup", "move out cleaning for the flat", "dusting and mopping every day", "clean the windows and balcony"],
+    "hi-Latn": ["poore ghar ki safai karni hai", "kitchen ki deep cleaning", "bathroom saaf karwana hai", "sofa aur carpet ki safai", "jhadu pocha ke liye bai chahiye", "party ke baad safai"],
+    "hi": ["पूरे घर की सफाई करनी है", "रसोई की गहरी सफाई", "बाथरूम साफ़ करवाना है", "सोफ़े और कालीन की सफाई", "झाड़ू पोछा के लिए बाई चाहिए"],
+    "mr": ["घराची साफसफाई करायची आहे", "किचनची स्वच्छता", "बाथरूम साफ करायचं आहे", "झाडू पोछा साठी बाई हवी"],
+    "bn": ["পুরো বাড়ি পরিষ্কার করতে হবে", "রান্নাঘর ভালো করে পরিষ্কার", "বাথরুম পরিষ্কার করাতে হবে", "সোফা আর কার্পেট পরিষ্কার"],
+    "ta": ["வீடு முழுவதும் சுத்தம் செய்ய வேண்டும்", "சமையலறை சுத்தம்", "குளியலறை சுத்தம் செய்ய வேண்டும்", "சோபா கார்பெட் சுத்தம்"],
+    "te": ["ఇల్లు మొత్తం శుభ్రం చేయాలి", "వంటగది డీప్ క్లీనింగ్", "బాత్రూమ్ శుభ్రం చేయించాలి", "సోఫా కార్పెట్ క్లీనింగ్"]
+  },
+  "Carpenter": {
+    "en": ["wardrobe door hinge is broken", "fix a wobbly dining table", "assemble a new bed", "make a wooden shelf for books", "main door does not close properly", "repair the drawer of the cupboard", "window frame is loose", "fix the broken chair leg"],
+    "hi-Latn": ["almari ka darwaza toot gaya", "bed jodna hai", "lakdi ki shelf banwani hai", "darwaza theek se band nahi hota", "kursi ki taang toot gayi", "drawer kharab ho gaya"],
+    "hi": ["अलमारी का दरवाज़ा टूट गया", "नया बेड जोड़ना है", "लकड़ी की शेल्फ बनवानी है", "दरवाज़ा ठीक से बंद नहीं होता", "कुर्सी का पाया टूट गया"],
+    "mr": ["कपाटाचं दार तुटलं आहे", "लाकडी शेल्फ बनवायचा आहे", "दरवाजा नीट बंद होत नाही", "खुर्चीचा पाय तुटला"],
+    "bn": ["আলমারির দরজা ভেঙে গেছে", "নতুন খাট জোড়া লাগাতে হবে", "কাঠের তাক বানাতে হবে", "দরজা ঠিকমতো বন্ধ হচ্ছে না"],
+    "ta": ["அலமாரி கதவு உடைந்துவிட்டது", "புதிய கட்டில் பொருத்த வேண்டும்", "மர ஷெல்ஃப் செய்ய வேண்டும்", "கதவு சரியாக மூடவில்லை"],
+    "te": ["అల్మారా తలుపు విరిగింది", "కొత్త మంచం బిగించాలి", "చెక్క షెల్ఫ్ చేయించాలి", "తలుపు సరిగా మూసుకోవడం లేదు"]
+  },
+  "Painter": {
+    "en": ["paint the bedroom walls", "repaint a 1bhk flat", "damp patches on the wall need painting", "touch up the living room wall", "paint the outside of the house", "polish the wooden furniture", "paint the main gate"],
+    "hi-Latn": ["kamre ki deewar paint karni hai", "poore ghar mein rang karwana hai", "deewar pe seelan ke daag", "gate ko paint karna hai", "furniture polish karwana hai"],
+    "hi": ["कमरे की दीवारें पेंट करनी हैं", "पूरे घर में रंग करवाना है", "दीवार पर सीलन के दाग हैं", "फर्नीचर पॉलिश करवाना है"],
+    "mr": ["खोलीला रंग द्यायचा आहे", "पूर्ण घर रंगवायचं आहे", "भिंतीवर ओलसरपणाचे डाग"],
+    "bn": ["ঘরের দেওয়াল রং করতে হবে", "পুরো ফ্ল্যাট রং করাতে হবে", "দেওয়ালে ড্যাম্পের দাগ"],
+    "ta": ["அறை சுவருக்கு பெயிண்ட் அடிக்க வேண்டும்", "வீடு முழுவதும் பெயிண்ட்", "சுவரில் ஈரக்கறை"],
+    "te": ["గది గోడలకు పెయింట్ వేయాలి", "ఇల్లు మొత్తం రంగులు వేయించాలి", "గోడపై తేమ మరకలు"]
+  },
+  "Mechanic": {
+    "en": ["bike will not start", "car needs a service", "scooter tyre is punctured", "car battery is dead need a jump start", "brakes are making noise", "bike chain is loose", "car ac not cooling"],
+    "hi-Latn": ["bike start nahi ho rahi", "gaadi ki servicing karni hai", "scooty ka tyre puncture hai", "car ki battery khatam", "bike ke brake kharab"],
+    "hi": ["बाइक स्टार्ट नहीं हो रही", "गाड़ी की सर्विसिंग करनी है", "स्कूटी का टायर पंचर है", "कार की बैटरी खत्म हो गई"],
+    "mr": ["बाईक सुरू होत नाही", "गाडीची सर्व्हिसिंग करायची आहे", "टायर पंक्चर झालं"],
+    "bn": ["বাইক স্টার্ট হচ্ছে না", "গাড়ির সার্ভিসিং করাতে হবে", "স্কুটারের টায়ার পাংচার"],
+    "ta": ["பைக் ஸ்டார்ட் ஆகவில்லை", "காருக்கு சர்வீஸ் செய்ய வேண்டும்", "ஸ்கூட்டர் டயர் பஞ்சர்"],
+    "te": ["బైక్ స్టార్ట్ అవ్వడం లేదు", "కారు సర్వీసింగ్ చేయించాలి", "స్కూటర్ టైర్ పంక్చర్ అయింది"]
+  },
+  "Chef": {
+    "en": ["cook for a family of four", "need a cook for daily meals", "cook for a house party of 20", "make a special birthday dinner", "tiffin for one person every day", "north indian cook needed"],
+    "hi-Latn": ["roz khana banane ke liye cook chahiye", "party ke liye khana banana hai", "ghar ka khana banane wali chahiye", "birthday dinner banana hai"],
+    "hi": ["रोज़ खाना बनाने के लिए रसोइया चाहिए", "पार्टी के लिए खाना बनाना है", "घर का खाना बनाने वाली चाहिए"],
+    "mr": ["रोज स्वयंपाक करायला बाई हवी", "पार्टीसाठी जेवण बनवायचं आहे"],
+    "bn": ["রোজ রান্নার জন্য রাঁধুনি চাই", "পার্টির জন্য রান্না করতে হবে"],
+    "ta": ["தினமும் சமைக்க சமையல்காரர் வேண்டும்", "பார்ட்டிக்கு சமையல் செய்ய வேண்டும்"],
+    "te": ["రోజూ వంట చేయడానికి వంటమనిషి కావాలి", "పార్టీకి వంట చేయాలి"]
+  },
+  "Tutor": {
+    "en": ["maths tuition for class 8", "english speaking lessons", "help my son with homework", "science tutor for board exams", "teach guitar to a beginner", "home tutor for class 5 all subjects"],
+    "hi-Latn": ["class 8 ke liye maths tuition", "bacche ko homework karwana hai", "board exam ki taiyari ke liye teacher", "angrezi bolna sikhana hai"],
+    "hi": ["कक्षा 8 के लिए गणित की ट्यूशन", "बच्चे को होमवर्क करवाना है", "बोर्ड परीक्षा की तैयारी के लिए शिक्षक", "अंग्रेज़ी बोलना सिखाना है"],
+    "mr": ["आठवीच्या गणिताची शिकवणी", "मुलाचा अभ्यास घ्यायला शिक्षक हवा"],
+    "bn": ["ক্লাস এইটের অঙ্কের টিউশন", "ছেলের পড়া দেখানোর জন্য শিক্ষক"],
+    "ta": ["எட்டாம் வகுப்பு கணித டியூஷன்", "மகனுக்கு வீட்டுப்பாடம் சொல்லித்தர ஆசிரியர்"],
+    "te": ["ఎనిమిదో తరగతి లెక్కల ట్యూషన్", "పిల్లాడికి హోంవర్క్ చెప్పడానికి టీచర్"]
+  },
+  "Gardener": {
+    "en": ["mow the lawn", "trim the hedges", "plant flowers in the balcony pots", "garden upkeep once a week", "remove weeds from the garden"],
+    "hi-Latn": ["bagiche ki dekhbhal", "ghaas katni hai", "gamle mein paudhe lagane hain"],
+    "hi": ["बगीचे की देखभाल", "घास काटनी है", "गमलों में पौधे लगाने हैं"],
+    "mr": ["बागेची निगा", "कुंड्यांमध्ये रोपं लावायची आहेत"],
+    "bn": ["বাগানের যত্ন", "টবে গাছ লাগাতে হবে"],
+    "ta": ["தோட்ட பராமரிப்பு", "தொட்டியில் செடிகள் நட வேண்டும்"],
+    "te": ["తోట పని", "కుండీలలో మొక్కలు నాటాలి"]
+  },
+  "Driver": {
+    "en": ["driver for the day", "airport drop early morning", "need a driver for an outstation trip", "drive my car to the wedding venue", "driver to pick kids from school"],
+    "hi-Latn": ["ek din ke liye driver chahiye", "airport chhodna hai", "bahar gaon ki trip ke liye driver"],
+    "hi": ["एक दिन के लिए ड्राइवर चाहिए", "एयरपोर्ट छोड़ना है", "बाहर की यात्रा के लिए ड्राइवर"],
+    "mr": ["दिवसभरासाठी ड्रायव्हर हवा", "विमानतळावर सोडायचं आहे"],
+    "bn": ["এক দিনের জন্য ড্রাইভার চাই", "এয়ারপোর্টে ছাড়তে হবে"],
+    "ta": ["ஒரு நாளுக்கு டிரைவர் வேண்டும்", "விமான நிலையம் விட வேண்டும்"],
+    "te": ["ఒక రోజుకి డ్రైవర్ కావాలి", "ఎయిర్‌పోర్ట్ దగ్గర దింపాలి"]
+  },
+  "Mover": {
+    "en": ["help shifting furniture to the new flat", "loading and unloading a tempo", "need two helpers for a house move", "move a heavy fridge upstairs", "pack and shift a 1bhk"],
+    "hi-Latn": ["naye ghar mein saaman shift karna hai", "tempo load karne ke liye majdoor", "fridge upar le jaana hai"],
+    "hi": ["नए घर में सामान शिफ्ट करना है", "टेम्पो लोड करने के लिए मज़दूर", "भारी फ्रिज ऊपर ले जाना है"],
+    "mr": ["नवीन घरात सामान हलवायचं आहे", "टेम्पो भरायला माणसं हवीत"],
+    "bn": ["নতুন বাড়িতে মাল সরাতে হবে", "টেম্পো লোড করার লোক চাই"],
+    "ta": ["புதிய வீட்டுக்கு பொருட்கள் மாற்ற வேண்டும்", "டெம்போ ஏற்ற ஆட்கள் வேண்டும்"],
+    "te": ["కొత్త ఇంటికి సామాను మార్చాలి", "టెంపో లోడ్ చేయడానికి కూలీలు కావాలి"]
+  },
+  "Babysitter": {
+    "en": ["look after my baby for a few hours", "nanny for a 2 year old", "babysitter for the evening", "someone to watch the kids after school"],
+    "hi-Latn": ["bacche ko kuch ghante sambhalna hai", "do saal ke bacche ke liye aaya", "shaam ko baccha sambhalne wali"],
+    "hi": ["बच्चे को कुछ घंटे संभालना है", "दो साल के बच्चे के लिए आया चाहिए", "शाम को बच्चा संभालने वाली"],
+    "mr": ["बाळाला काही तास सांभाळायचं आहे", "लहान मुलासाठी आया हवी"],
+    "bn": ["বাচ্চাকে কয়েক ঘণ্টা দেখাশোনা করতে হবে", "ছোট বাচ্চার জন্য আয়া চাই"],
+    "ta": ["குழந்தையை சில மணி நேரம் பார்த்துக்கொள்ள வேண்டும்", "சிறு குழந்தைக்கு ஆயா வேண்டும்"],
+    "te": ["పాపను కొన్ని గంటలు చూసుకోవాలి", "చిన్న పిల్లాడికి ఆయా కావాలి"]
+  },
+  "Beautician": {
+    "en": ["haircut at home", "facial and cleanup at home", "bridal makeup for a wedding", "mehendi for a function", "waxing at home"],
+    "hi-Latn": ["ghar pe haircut", "ghar par facial karwana hai", "shaadi ke liye makeup", "mehendi lagwani hai"],
+    "hi": ["घर पर बाल कटवाने हैं", "घर पर फेशियल करवाना है", "शादी के लिए मेकअप", "मेहंदी लगवानी है"],
+    "mr": ["घरी केस कापायचे आहेत", "लग्नासाठी मेकअप"],
+    "bn": ["বাড়িতে চুল কাটাতে হবে", "বিয়ের জন্য মেকআপ"],
+    "ta": ["வீட்டில் முடி வெட்ட வேண்டும்", "திருமணத்துக்கு மேக்கப்"],
+    "te": ["ఇంట్లో జుట్టు కత్తిరించాలి", "పెళ్లికి మేకప్"]
+  },
+  "Tech": {
+    "en": ["laptop is very slow", "wifi keeps disconnecting", "set up a new router", "printer not connecting to the laptop", "phone screen frozen", "install windows on the pc"],
+    "hi-Latn": ["laptop bahut slow hai", "wifi baar baar kat raha hai", "naya router lagana hai", "printer connect nahi ho raha"],
+    "hi": ["लैपटॉप बहुत धीमा है", "वाईफाई बार बार कट रहा है", "नया राउटर लगाना है", "प्रिंटर कनेक्ट नहीं हो रहा"],
+    "mr": ["लॅपटॉप खूप हळू चालतो", "वायफाय सारखं बंद होतं"],
+    "bn": ["ল্যাপটপ খুব স্লো", "ওয়াইফাই বারবার কেটে যাচ্ছে"],
+    "ta": ["லேப்டாப் ரொம்ப மெதுவாக இருக்கிறது", "வைஃபை அடிக்கடி துண்டிக்கிறது"],
+    "te": ["ల్యాప్‌టాప్ చాలా స్లోగా ఉంది", "వైఫై మాటిమాటికీ కట్ అవుతోంది"]
+  },
+  "Security Guard": {
+    "en": ["security guard for a wedding", "night watchman for the building", "guard for an event at the hall"],
+    "hi-Latn": ["shaadi ke liye guard chahiye", "raat ko chaukidar chahiye"],
+    "hi": ["शादी के लिए गार्ड चाहिए", "रात को चौकीदार चाहिए"],
+    "mr": ["लग्नासाठी सुरक्षा रक्षक हवा", "रात्री पहारेकरी हवा"],
+    "bn": ["বিয়ের জন্য সিকিউরিটি গার্ড চাই", "রাতের পাহারাদার চাই"],
+    "ta": ["திருமணத்துக்கு செக்யூரிட்டி கார்டு வேண்டும்", "இரவு காவலாளி வேண்டும்"],
+    "te": ["పెళ్లికి సెక్యూరిటీ గార్డ్ కావాలి", "రాత్రి వాచ్‌మన్ కావాలి"]
+  },
+  "DJ": {
+    "en": ["dj for a house party", "dj and sound system for a wedding sangeet", "music setup for a birthday party"],
+    "hi-Latn": ["party ke liye dj chahiye", "shaadi mein dj aur sound"],
+    "hi": ["पार्टी के लिए डीजे चाहिए", "शादी में डीजे और साउंड"],
+    "mr": ["पार्टीसाठी डीजे हवा"],
+    "bn": ["পার্টির জন্য ডিজে চাই"],
+    "ta": ["பார்ட்டிக்கு டிஜே வேண்டும்"],
+    "te": ["పార్టీకి డీజే కావాలి"]
+  },
+  "Other": {
+    "en": ["stand in the queue at the passport office for me", "help writing a letter to the bank", "deliver a parcel across town", "someone to feed my cat while i am away"],
+    "hi-Latn": ["bank ke liye chitthi likhwani hai", "parcel pahunchana hai"],
+    "hi": ["बैंक के लिए चिट्ठी लिखवानी है", "पार्सल पहुंचाना है"],
+    "mr": ["पार्सल पोचवायचं आहे"],
+    "bn": ["একটা পার্সেল পৌঁছে দিতে হবে"],
+    "ta": ["ஒரு பார்சல் கொண்டு சேர்க்க வேண்டும்"],
+    "te": ["ఒక పార్సెల్ అందించాలి"]
+  }
+}

@@ -1,5 +1,9 @@
 // Tamil — தமிழ்
 export default {
+  "Job Sense": "Job Sense",
+  "Sounds like {trade}": "{trade} வேலை போல் தெரிகிறது",
+  "from": "இந்தச் சொற்களிலிருந்து",
+  "Which is it?": "எந்த வேலை?",
   "from {amount}": "{amount} முதல்",
   "Jobs that need your skills in {city}.": "{city}-இல் உங்கள் திறமைக்கான வேலைகள்.",
   "Jobs that need your skills.": "உங்கள் திறமைக்கான வேலைகள்.",

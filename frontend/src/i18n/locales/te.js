@@ -1,5 +1,9 @@
 // Telugu — తెలుగు
 export default {
+  "Job Sense": "Job Sense",
+  "Sounds like {trade}": "{trade} పనిలా ఉంది",
+  "from": "ఈ పదాల నుండి",
+  "Which is it?": "ఏ పని?",
   "from {amount}": "{amount} నుండి",
   "Jobs that need your skills in {city}.": "{city}‌లో మీ నైపుణ్యానికి తగిన పనులు.",
   "Jobs that need your skills.": "మీ నైపుణ్యానికి తగిన పనులు.",

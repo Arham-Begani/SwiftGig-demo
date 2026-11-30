@@ -1,0 +1,30 @@
+{
+  "_about": "Time phrases added to training phrases by build-dataset.mjs. 'soon' is also the label when no time is given (the app's default).",
+  "urgent": {
+    "en": ["urgent", "asap", "right now", "today itself", "emergency", "please come now", "need it fixed today"],
+    "hi-Latn": ["abhi", "jaldi aao", "aaj hi", "turant", "urgent hai"],
+    "hi": ["तुरंत", "आज ही", "जल्दी आइए", "अभी चाहिए"],
+    "mr": ["लगेच", "आजच", "तातडीने"],
+    "bn": ["এখনই", "আজকেই", "জরুরি"],
+    "ta": ["உடனே", "இன்றே", "அவசரம்"],
+    "te": ["వెంటనే", "ఈరోజే", "అర్జెంట్"]
+  },
+  "soon": {
+    "en": ["this week", "in two or three days", "by the weekend", "sometime this week"],
+    "hi-Latn": ["is hafte", "2-3 din mein", "weekend tak"],
+    "hi": ["इस हफ्ते", "दो-तीन दिन में", "हफ्ते के आखिर तक"],
+    "mr": ["या आठवड्यात", "दोन तीन दिवसांत"],
+    "bn": ["এই সপ্তাহে", "দু-তিন দিনের মধ্যে"],
+    "ta": ["இந்த வாரம்", "இரண்டு மூன்று நாட்களில்"],
+    "te": ["ఈ వారం", "రెండు మూడు రోజుల్లో"]
+  },
+  "flexible": {
+    "en": ["no rush", "whenever you are free", "any day next month", "not urgent"],
+    "hi-Latn": ["koi jaldi nahi", "kabhi bhi", "agle mahine kabhi"],
+    "hi": ["कोई जल्दी नहीं", "कभी भी", "अगले महीने कभी"],
+    "mr": ["घाई नाही", "कधीही"],
+    "bn": ["তাড়া নেই", "যেকোনো দিন"],
+    "ta": ["அவசரமில்லை", "எப்போது வேண்டுமானாலும்"],
+    "te": ["తొందర లేదు", "ఎప్పుడైనా"]
+  }
+}

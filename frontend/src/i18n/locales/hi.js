@@ -1,5 +1,9 @@
 // Hindi — हिन्दी
 export default {
+  "Job Sense": "Job Sense",
+  "Sounds like {trade}": "लगता है {trade} का काम है",
+  "from": "इन शब्दों से",
+  "Which is it?": "कौन सा काम है?",
   "from {amount}": "{amount} से शुरू",
   "Jobs that need your skills in {city}.": "{city} में आपके हुनर वाले काम।",
   "Jobs that need your skills.": "आपके हुनर वाले काम।",

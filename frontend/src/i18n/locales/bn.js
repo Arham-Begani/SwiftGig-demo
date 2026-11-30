@@ -1,5 +1,9 @@
 // Bengali — বাংলা
 export default {
+  "Job Sense": "Job Sense",
+  "Sounds like {trade}": "মনে হচ্ছে {trade}-এর কাজ",
+  "from": "এই শব্দগুলো থেকে",
+  "Which is it?": "কোন কাজটা?",
   "from {amount}": "{amount} থেকে শুরু",
   "Jobs that need your skills in {city}.": "{city}-তে আপনার দক্ষতার কাজ।",
   "Jobs that need your skills.": "আপনার দক্ষতার কাজ।",

@@ -2,12 +2,12 @@
 //
 // - Pages: network first, so a new deploy always shows; the saved app shell is
 //   used only when the phone is offline.
-// - /assets/*: file names carry a content hash, so they never change — cache first.
+// - /assets/* and /models/*: file names carry a hash or version, so they never change — cache first.
 // - Fonts and work photos: cache first, photos capped so the phone doesn't fill up.
 // - Everything else (Firestore, Auth, uploads) is never touched.
 //
 // Bump VERSION to drop every cache on the next visit.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = `sg-shell-${VERSION}`;
 const ASSETS = `sg-assets-${VERSION}`;
 const PHOTOS = `sg-photos-${VERSION}`;
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   const sameOrigin = url.origin === self.location.origin;
-  if ((sameOrigin && url.pathname.startsWith("/assets/")) || url.hostname === "fonts.gstatic.com") {
+  if ((sameOrigin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/models/"))) || url.hostname === "fonts.gstatic.com") {
     event.respondWith(cacheFirst(ASSETS, req));
     return;
   }

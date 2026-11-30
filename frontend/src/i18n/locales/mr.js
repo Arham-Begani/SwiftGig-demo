@@ -1,5 +1,9 @@
 // Marathi — मराठी
 export default {
+  "Job Sense": "Job Sense",
+  "Sounds like {trade}": "{trade} चं काम वाटतंय",
+  "from": "या शब्दांवरून",
+  "Which is it?": "कोणतं काम आहे?",
   "from {amount}": "{amount} पासून",
   "Jobs that need your skills in {city}.": "{city} मधील तुमच्या कौशल्याची कामे.",
   "Jobs that need your skills.": "तुमच्या कौशल्याची कामे.",

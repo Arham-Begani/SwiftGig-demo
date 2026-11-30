@@ -1,11 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
 import { Avatar, Rating, cx } from "./ui";
 import { JobDocket } from "./rows";
 import { docketNo } from "./brand";
-import { SERVICES, getService, guessService, serviceLabel } from "../lib/constants";
+import { SERVICES, getService, serviceLabel, urgencyLabel } from "../lib/constants";
+import { useJobSense } from "../lib/useJobSense";
+import { SURE } from "../lib/jobsense";
 import { formatDate, money, toDate } from "../lib/format";
 import { earningsOf } from "../lib/match";
 import { isExpired, jobWorkerId } from "../lib/api";
@@ -54,14 +56,17 @@ export function WorkOrderComposer({ city }) {
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const [service, setService] = useState("");
-  const guessed = useMemo(() => guessService(text), [text]);
+  const sense = useJobSense(text);
+  const guessed = sense.service && sense.serviceP >= SURE ? sense.service : null;
   const chosen = service || guessed || "";
+  const urgency = sense.urgency && sense.urgencyP >= 0.5 ? sense.urgency : null;
 
   const submit = (e) => {
     e.preventDefault();
     const qs = new URLSearchParams();
     if (text.trim()) qs.set("title", text.trim());
     if (chosen) qs.set("service", chosen);
+    if (urgency) qs.set("urgency", urgency);
     navigate(`/post${qs.size ? `?${qs}` : ""}`);
   };
 
@@ -91,6 +96,7 @@ export function WorkOrderComposer({ city }) {
         autoComplete="off"
         className="block w-full resize-none bg-transparent px-4 pb-2 pt-2 text-[20px] leading-snug text-ink placeholder:text-muted/60 focus:outline-none sm:text-[22px]"
       />
+      <JobSenseLine sense={sense} text={text} picked={service} onPick={setService} urgency={urgency} />
       <div className="flex items-end gap-2 px-2 pb-1">
         <div className="scrollbar-none flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
           {QUICK.map((id) => {
@@ -125,6 +131,46 @@ export function WorkOrderComposer({ city }) {
         </button>
       </div>
     </form>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Job Sense: what the on-phone model read from the work order, and why.
+ * ------------------------------------------------------------------------ */
+function JobSenseLine({ sense, text, picked, onPick, urgency }) {
+  if (!sense.ready || text.trim().length < 3 || !sense.service) return null;
+  const sure = sense.serviceP >= SURE;
+  if (picked && picked !== sense.service) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-4 pb-2 text-[13px]" aria-live="polite" data-testid="jobsense">
+      <span className="docket-label">{t("Job Sense")}</span>
+      {sure ? (
+        <>
+          <span className="text-ink">
+            {t("Sounds like {trade}", { trade: serviceLabel(sense.service) })}
+            {urgency ? ` · ${urgencyLabel(urgency)}` : ""}
+          </span>
+          <span className="num text-muted">{Math.round(sense.serviceP * 100)}%</span>
+          {sense.why.length > 0 && (
+            <span className="text-muted">
+              {t("from")}{" "}
+              {sense.why.map((w) => (
+                <mark key={w} className="mx-0.5 rounded bg-hover px-1 font-mono text-[12px] text-ink">{w}</mark>
+              ))}
+            </span>
+          )}
+        </>
+      ) : (
+        <>
+          <span className="text-ink-2">{t("Which is it?")}</span>
+          {sense.top.slice(0, 2).map((x) => (
+            <button key={x.id} type="button" onClick={() => onPick(x.id)} className="inline-flex h-7 items-center rounded-full border border-line px-2.5 text-ink hover:border-ink/40 hover:bg-hover">
+              {serviceLabel(x.id)}
+            </button>
+          ))}
+        </>
+      )}
+    </div>
   );
 }
 

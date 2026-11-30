@@ -29,7 +29,7 @@ export default function PostJob() {
     photos: [],
     city: me.city || "",
     address: "",
-    urgency: "soon",
+    urgency: URGENCY[params.get("urgency")] ? params.get("urgency") : "soon",
     when: "",
     paymentType: "fixed",
     price: "",
