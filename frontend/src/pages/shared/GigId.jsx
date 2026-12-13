@@ -8,6 +8,7 @@ import { ensureConversation } from "../../lib/api";
 import { getService, serviceLabel } from "../../lib/constants";
 import { firstName, formatDate, money, toDate } from "../../lib/format";
 import { rememberDestination } from "../../lib/redirect";
+import { SURESH_LINK_ID, demoGigId, isDemoWorker } from "../../lib/demo";
 import { BackLink, Button, ButtonLink, Empty, Page, Placeholder, Rating, Section, Wordmark } from "../../components/ui";
 import { WorkerIdCard, docketNo } from "../../components/brand";
 import { PostViewer, ShareSheet, WorkWall } from "../../components/gigworld";
@@ -23,16 +24,25 @@ export default function GigId({ publicView = false }) {
   const { me } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  const { data: w, loading } = useUserProfile(uid);
-  const reviews = useReviews(uid);
-  const posts = useWorkerPosts(uid);
+  // The landing page's sample worker isn't in Firestore, so his link shows built-in data.
+  const demo = useMemo(() => (isDemoWorker(uid) ? demoGigId() : null), [uid]);
+  const liveUid = demo ? null : uid;
+  const profile = useUserProfile(liveUid);
+  const liveReviews = useReviews(liveUid);
+  const livePosts = useWorkerPosts(liveUid);
+  const w = demo ? demo.worker : profile.data;
+  const loading = demo ? false : profile.loading;
+  const reviews = demo ? { data: demo.reviews, loading: false } : liveReviews;
+  const posts = demo ? { data: demo.posts, loading: false } : livePosts;
   const [viewing, setViewing] = useState(null);
   const [sharing, setSharing] = useState(false);
   const [starting, setStarting] = useState(false);
 
   const trades = useMemo(() => tradeRecord(w, reviews.data), [w, reviews.data]);
-  const respect = posts.data.reduce((s, p) => s + p.respectCount, 0);
-  const verifiedPosts = posts.data.filter((p) => p.verified).length;
+  const wallVerified = posts.data.filter((p) => p.verified).length;
+  const respect = demo ? demo.stats.respect : posts.data.reduce((s, p) => s + p.respectCount, 0);
+  const postCount = demo ? demo.stats.postCount : posts.data.length;
+  const verifiedPosts = demo ? demo.stats.verifiedPhotos : wallVerified;
 
   const chrome = (body) => (publicView ? <PublicFrame>{body}</PublicFrame> : body);
 
@@ -55,7 +65,7 @@ export default function GigId({ publicView = false }) {
 
   const isMe = me?.uid === w.uid;
   const first = firstName(w.name);
-  const canHire = me && !isMe && me.role !== "worker";
+  const canHire = me && !isMe && me.role !== "worker" && !demo;
   const since = toDate(w.createdAt);
 
   const message = async () => {
@@ -71,6 +81,11 @@ export default function GigId({ publicView = false }) {
   };
 
   const hireAsVisitor = () => {
+    if (demo) {
+      // Nobody can hire the sample worker; send visitors to sign up as a customer instead.
+      navigate("/signup?role=customer");
+      return;
+    }
     rememberDestination(`/workers/${w.uid}`);
     navigate("/signup");
   };
@@ -114,7 +129,7 @@ export default function GigId({ publicView = false }) {
         <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Figure label={t("Jobs done")} value={w.completedGigs} />
           <Figure label={t("Rating")} value={w.totalRatings ? w.rating.toFixed(1) : "—"} sub={w.totalRatings ? tn(w.totalRatings, "{n} review", "{n} reviews") : t("No reviews yet")} />
-          <Figure label={t("Respect")} value={respect} sub={tn(posts.data.length, "{n} post", "{n} posts")} />
+          <Figure label={t("Respect")} value={respect} sub={tn(postCount, "{n} post", "{n} posts")} />
           <Figure label={t("Verified photos")} value={verifiedPosts} sub={since ? t("Since {date}", { date: formatDate(since, { month: "short", year: "numeric" }) }) : undefined}  />
         </dl>
         <p className="mt-3 flex gap-2 rounded-2xl bg-good-wash px-4 py-3 text-[13px] text-ink-2">
@@ -144,7 +159,7 @@ export default function GigId({ publicView = false }) {
       {/* Proof of work */}
       <Section
         title={t("Proof of work")}
-        hint={verifiedPosts ? tn(verifiedPosts, "{n} photo from a verified Saarthi job", "{n} photos from verified Saarthi jobs") : undefined}
+        hint={wallVerified ? tn(wallVerified, "{n} photo from a verified Saarthi job", "{n} photos from verified Saarthi jobs") : undefined}
         className="mt-10"
       >
         <WorkWall
@@ -199,7 +214,7 @@ export default function GigId({ publicView = false }) {
       </footer>
 
       <PostViewer post={viewing} onClose={() => setViewing(null)} />
-      <ShareSheet open={sharing} onClose={() => setSharing(false)} workerId={w.uid} name={w.name} mine={isMe} />
+      <ShareSheet open={sharing} onClose={() => setSharing(false)} workerId={demo ? SURESH_LINK_ID : w.uid} name={w.name} mine={isMe} />
     </Page>
   );
 }

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
-import { useAuth } from "./context/AuthContext";
+import { maybeSignedIn, useAuth } from "./context/AuthContext";
 import { FullScreenLoader, Spinner } from "./components/ui";
 import AppShell from "./components/AppShell";
 import Login from "./pages/auth/Login";
@@ -70,9 +70,15 @@ function ByRole({ worker, customer }) {
 const appMode =
   isNativeApp || (typeof window !== "undefined" && !!window.matchMedia?.("(display-mode: standalone)").matches);
 
+// Start downloading the landing page right away for web visitors at "/", instead of after sign-in is checked.
+if (!appMode && typeof window !== "undefined" && window.location.pathname === "/") import("./pages/Landing");
+
 export default function App() {
   const { loading, authUser, needsOnboarding, leaving, signedOutOnPurpose } = useAuth();
   const location = useLocation();
+  // On the web, a visitor who wasn't signed in last time sees the landing page while
+  // Firebase checks the session. If they turn out to be signed in, the app takes over.
+  if (loading && !leaving && !appMode && location.pathname === "/" && !maybeSignedIn()) return page(<Landing />);
   if (loading || leaving) return <FullScreenLoader />;
 
   // The front door: signed-out visitors at "/" get the landing page. Every other

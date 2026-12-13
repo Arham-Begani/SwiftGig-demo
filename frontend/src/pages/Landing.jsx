@@ -13,6 +13,7 @@ import { useCountUp, useCycle, useFitScale, useFitText, useInView, useTilt, useT
 import { Cursor, TransitionLink, Words } from "../components/landing/effects";
 import { goToSection, useLandingEffects, useMagnetic, usePointerVars, useScrollSpy, useScrollState } from "../components/landing/fx";
 import { t } from "../i18n";
+import { SURESH, SURESH_LINK_ID } from "../lib/demo";
 
 /*
  * The public front door. Signed-out visitors at "/" land here.
@@ -57,18 +58,6 @@ function SectionLink({ id, onClick, ...rest }) {
 }
 const hoursAgo = (h) => new Date(Date.now() - h * 3600e3);
 
-const SURESH = {
-  uid: "suresh-demo",
-  name: "Suresh Yadav",
-  photo: null,
-  skills: ["Carpenter", "Painter"],
-  rating: 4.9,
-  totalRatings: 112,
-  completedGigs: 128,
-  rate: 450,
-  available: true,
-  createdAt: new Date(Date.now() - 2.2 * 365 * 864e5),
-};
 
 /* -------------------------------------------------------------------------- */
 
@@ -918,7 +907,7 @@ function GigIdShowcase() {
 function SharePanel({ inView }) {
   const [sent, setSent] = useState(0);
   const [copied, setCopied] = useState(false);
-  const url = "saarthi.works/id/suresh";
+  const url = `saarthi.works/id/${SURESH_LINK_ID}`;
   useEffect(() => {
     if (inView && !sent) {
       const id = setTimeout(() => setSent(1), reducedMotion() ? 0 : 900);

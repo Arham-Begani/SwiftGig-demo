@@ -13,7 +13,14 @@ export function AuthProvider({ children }) {
   const signedOut = useRef(false); // true once the user deliberately signs out
   const [leaving, setLeaving] = useState(false); // true while the account is being deleted
 
-  useEffect(() => onAuthStateChanged(auth, (u) => setAuthUser(u || null)), []);
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (u) => {
+        rememberSignedIn(Boolean(u));
+        setAuthUser(u || null);
+      }),
+    []
+  );
 
   useEffect(() => {
     if (!authUser) {
@@ -89,6 +96,29 @@ export function AuthProvider({ children }) {
   }, [authUser, profile, contact, leaving]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+/*
+ * A hint, kept in localStorage, of whether this browser was signed in last time.
+ * Firebase takes a moment to restore a session, so signed-out visitors at "/"
+ * can see the landing page straight away instead of a blank loader.
+ */
+const HINT = "sg-signed-in";
+function rememberSignedIn(on) {
+  try {
+    if (on) localStorage.setItem(HINT, "1");
+    else localStorage.removeItem(HINT);
+  } catch {
+    // Storage can be blocked; the hint is only an optimisation.
+  }
+}
+// eslint-disable-next-line react-refresh/only-export-components
+export function maybeSignedIn() {
+  try {
+    return localStorage.getItem(HINT) === "1";
+  } catch {
+    return true;
+  }
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
