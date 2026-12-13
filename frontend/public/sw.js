@@ -42,7 +42,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(SHELL).then((c) => c.put("/", res.clone()));
+          // Keep route-specific preview metadata out of the shared offline shell.
+          if (res.ok && sameOrigin && url.pathname === "/") {
+            caches.open(SHELL).then((c) => c.put("/", res.clone()));
+          }
           return res;
         })
         .catch(async () => (await caches.match("/")) || Response.error())

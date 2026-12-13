@@ -1,5 +1,9 @@
 // Bengali — বাংলা
 export default {
+  "Your work.": "আপনার কাজ।",
+  "Your proof.": "আপনার প্রমাণ।",
+  "Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.": "গ্রাহকের নিশ্চিত করা কাজ দিয়ে বিনামূল্যে Gig ID তৈরি করুন। আপনার কাজের রেকর্ড WhatsApp বা QR কোড দিয়ে শেয়ার করুন।",
+  "Your work. Your proof.": "আপনার কাজ। আপনার প্রমাণ।",
   "from {amount}": "{amount} থেকে শুরু",
   "Jobs that need your skills in {city}.": "{city}-তে আপনার দক্ষতার কাজ।",
   "Jobs that need your skills.": "আপনার দক্ষতার কাজ।",

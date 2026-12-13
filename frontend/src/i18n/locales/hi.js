@@ -1,5 +1,9 @@
 // Hindi — हिन्दी
 export default {
+  "Your work.": "आपका काम।",
+  "Your proof.": "आपका सबूत।",
+  "Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.": "ग्राहक जिन कामों की पुष्टि करते हैं, उनसे अपनी मुफ़्त Gig ID बनाएँ। अपना काम का रिकॉर्ड WhatsApp या QR कोड से साझा करें।",
+  "Your work. Your proof.": "आपका काम। आपका सबूत।",
   "from {amount}": "{amount} से शुरू",
   "Jobs that need your skills in {city}.": "{city} में आपके हुनर वाले काम।",
   "Jobs that need your skills.": "आपके हुनर वाले काम।",

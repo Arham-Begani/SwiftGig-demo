@@ -1,5 +1,9 @@
 // Marathi — मराठी
 export default {
+  "Your work.": "तुमचं काम.",
+  "Your proof.": "तुमचा पुरावा.",
+  "Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.": "ग्राहकांनी पुष्टी केलेल्या कामांतून तुमची मोफत Gig ID तयार करा. तुमच्या कामाची नोंद WhatsApp किंवा QR कोडद्वारे शेअर करा.",
+  "Your work. Your proof.": "तुमचं काम. तुमचा पुरावा.",
   "from {amount}": "{amount} पासून",
   "Jobs that need your skills in {city}.": "{city} मधील तुमच्या कौशल्याची कामे.",
   "Jobs that need your skills.": "तुमच्या कौशल्याची कामे.",
