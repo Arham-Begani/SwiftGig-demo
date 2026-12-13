@@ -1,5 +1,9 @@
 // Tamil — தமிழ்
 export default {
+  "Your work.": "உங்கள் வேலை.",
+  "Your proof.": "உங்கள் சான்று.",
+  "Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.": "வாடிக்கையாளர்கள் உறுதிசெய்த வேலைகளைக் கொண்டு இலவச Gig ID உருவாக்குங்கள். உங்கள் வேலைப் பதிவை WhatsApp அல்லது QR குறியீட்டில் பகிருங்கள்.",
+  "Your work. Your proof.": "உங்கள் வேலை. உங்கள் சான்று.",
   "from {amount}": "{amount} முதல்",
   "Jobs that need your skills in {city}.": "{city}-இல் உங்கள் திறமைக்கான வேலைகள்.",
   "Jobs that need your skills.": "உங்கள் திறமைக்கான வேலைகள்.",

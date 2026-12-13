@@ -1,5 +1,9 @@
 // Telugu — తెలుగు
 export default {
+  "Your work.": "మీ పని.",
+  "Your proof.": "మీ రుజువు.",
+  "Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.": "కస్టమర్లు నిర్ధారించిన పనులతో ఉచిత Gig ID తయారు చేసుకోండి. మీ పని రికార్డును WhatsApp లేదా QR కోడ్ ద్వారా షేర్ చేయండి.",
+  "Your work. Your proof.": "మీ పని. మీ రుజువు.",
   "from {amount}": "{amount} నుండి",
   "Jobs that need your skills in {city}.": "{city}‌లో మీ నైపుణ్యానికి తగిన పనులు.",
   "Jobs that need your skills.": "మీ నైపుణ్యానికి తగిన పనులు.",

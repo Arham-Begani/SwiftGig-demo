@@ -252,16 +252,16 @@ function Hero() {
         <div className="min-w-0">
           <p className="docket-label fade-up">{t("Saarthi · Made for India's skilled workers")}</p>
           <h1 ref={h1} className="fade-up mt-4 font-display leading-[0.92]" style={{ "--d": "90ms", fontSize: 64 }}>
-            <span className="block w-max whitespace-nowrap">{t("Get hired.")}</span>
+            <span className="block w-max whitespace-nowrap">{t("Your work.")}</span>
             <span className="relative inline-block whitespace-nowrap">
-              {t("Get recognised.")}
+              {t("Your proof.")}
               <svg className="absolute -bottom-3 left-0 h-5 w-full text-accent-fill sm:-bottom-4" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true">
                 <path className="draw" style={{ "--len": 420, "--d": "900ms" }} d="M4 14 C 90 4, 180 18, 260 9 S 360 6, 396 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </span>
           </h1>
           <p className="fade-up mt-8 max-w-[34rem] text-[18px] leading-relaxed text-ink-2 sm:text-[20px]" style={{ "--d": "180ms" }}>
-            {t("Hire skilled people nearby — and every job they finish builds a Gig ID that's theirs to keep.")}
+            {t("Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.")}
           </p>
           <div className="fade-up mt-8 flex flex-wrap gap-3" style={{ "--d": "260ms" }}>
             <Cta to="/signup?role=worker" primary>{t("Find work")}</Cta>
@@ -1312,7 +1312,7 @@ function Footer() {
       <div className={cx(wrap, "flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between")}>
         <div>
           <Wordmark />
-          <p className="mt-2 text-[13px] text-muted">{t("Get hired. Get recognised.")} © 2026 Saarthi</p>
+          <p className="mt-2 text-[13px] text-muted">{t("Your work. Your proof.")} © 2026 Saarthi</p>
           <p className="mt-1 max-w-xs text-[13px] text-muted">{t("Saarthi (सारथी): the skilled hand that steers the chariot.")}</p>
         </div>
         <LanguageRow />
