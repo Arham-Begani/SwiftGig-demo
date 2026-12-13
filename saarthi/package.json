@@ -1,0 +1,31 @@
+{
+  "name": "saarthi",
+  "version": "1.0.0",
+  "description": "Isolated Saarthi Bengaluru pilot",
+  "scripts": {
+    "demo": "node demo.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "queue": "node --env-file-if-exists=.env worker.mjs"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@tailwindcss/postcss": "^4.1.18",
+    "lucide-react": "^0.543.0",
+    "next": "^16.4.6",
+    "pg": "^8.16.3",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^4.1.18"
+  }
+}
