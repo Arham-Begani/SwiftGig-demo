@@ -1,8 +1,9 @@
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
+import { trustedMedia, bounded, quota } from "./security.mjs";
 import { day } from "./common.mjs";
 import { messages } from "./messages.mjs";
 import { hash, requireThat, say, tick } from "./jobs.mjs";
-import { transaction, getMedia } from "./store.mjs";
+import { transaction, getMedia, pool } from "./store.mjs";
 import { compress, understand } from "./ai.mjs";
 import { receive, localCommand } from "./chat.mjs";
 
@@ -33,9 +34,33 @@ export function enqueue(s, payload, number, now = Date.now()) {
       }
     }
 }
+export async function persistEvents(client, payload, number) {
+  const pending = { seen: [], inbox: [] };
+  enqueue(pending, payload, number);
+  if (!pending.inbox.length) return;
+  await client.query("BEGIN");
+  try {
+    for (const item of pending.inbox) {
+      const result = await client.query(
+        "INSERT INTO saarthi.records VALUES ('seen',$1,$2) ON CONFLICT DO NOTHING RETURNING id",
+        [item.id, JSON.stringify({ id: item.id, at: item.at })],
+      );
+      if (result.rows.length)
+        await client.query("INSERT INTO saarthi.records VALUES ('inbox',$1,$2)", [
+          item.id,
+          JSON.stringify(item),
+        ]);
+    }
+    await client.query("COMMIT");
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  }
+}
 const graph = () => "https://graph.facebook.com/" + process.env.WA_VERSION + "/";
 async function cloud(url, body) {
   const res = await fetch(url, {
+    redirect: "error",
     headers: {
       Authorization: "Bearer " + process.env.WA_TOKEN,
       ...(body ? { "Content-Type": "application/json" } : {}),
@@ -65,23 +90,32 @@ async function inbound(item) {
     phone = m.from,
     text = m.text?.body || m.image?.caption || "",
     button = m.interactive?.button_reply?.id || m.interactive?.list_reply?.id;
-  const c = await transaction((s) => s.chats.find((c) => c.phone === phone));
+  const c = (
+    await pool().query("SELECT doc FROM saarthi.records WHERE kind='chats' AND doc->>'phone'=$1", [
+      phone,
+    ])
+  ).rows[0]?.doc;
   let media,
     ai = {};
   if (c?.optIn && !button) {
     if (m.image || m.audio) {
+      requireThat(/^\d{1,40}$/.test((m.image || m.audio).id), "invalid");
+      await quota(pool(), "media:" + phone, 12);
       const info = await (await cloud(graph() + (m.image || m.audio).id)).json();
       requireThat(info.file_size <= 5242880, "size");
-      const file = await cloud(info.url);
-      media = await compress(Buffer.from(await file.arrayBuffer()), info.mime_type.split(";")[0]);
+      const file = await cloud(trustedMedia(info.url));
+      media = await compress(await bounded(file, 5242880), info.mime_type.split(";")[0]);
     }
     if (!media && (c.state === "address" || (localCommand(text) && !/^book .+/i.test(text))))
       ai = { text };
-    else ai = await understand(text, media, c.state === "idle" && m.audio ? "review" : c.state);
+    else {
+      await quota(pool(), "chat:" + phone, 25);
+      ai = await understand(text, media, c.state === "idle" && m.audio ? "review" : c.state);
+    }
   }
   await transaction((s) => {
     const live = s.chats.find((x) => x.phone === phone);
-    if (c && (!live || c.id !== live.id)) {
+    if (!s.inbox.some((x) => x.id === item.id) || (c && (!live || c.id !== live.id))) {
       s.inbox = s.inbox.filter((x) => x.id !== item.id);
       return;
     }
@@ -100,6 +134,14 @@ async function deliver(item) {
   const context = await transaction((s) => {
     const c = s.chats.find((c) => c.phone === to),
       job = s.jobs.find((j) => j.id === item.job);
+    if (
+      message.id === "offer" &&
+      (!job ||
+        job.status !== "requested" ||
+        job.offered + 600000 <= Date.now() ||
+        !s.workers.some((w) => w.id === job.worker && w.phone === to))
+    )
+      return null;
     if (!s.outbox.some((x) => x.id === item.id)) return null;
     if (
       !c?.optIn &&
@@ -111,6 +153,8 @@ async function deliver(item) {
   if (!context) return;
   const send = (body) => cloud(graph() + process.env.WA_PHONE_ID + "/messages", body);
   const { c, job } = context;
+  if (message.id === "rate" && job?.status !== "submitted") return;
+  if (message.id === "assigned" && (!job || job.status !== "accepted")) return;
   if (c && Date.now() - c.last >= day) {
     // Only preapproved localized templates outside the service window.
     const type = ["weekly", "top"].includes(message.id) ? message.id : "resume";
@@ -135,6 +179,7 @@ async function deliver(item) {
     form.append("file", new Blob([jpeg], { type: "image/jpeg" }), "work.jpg");
     const res = await fetch(graph() + process.env.WA_PHONE_ID + "/media", {
       method: "POST",
+      redirect: "error",
       headers: { Authorization: "Bearer " + process.env.WA_TOKEN },
       body: form,
       signal: AbortSignal.timeout(15000),
@@ -149,26 +194,37 @@ async function deliver(item) {
   }
   await send(payload(to, message));
 }
+let lastSweep = 0,
+  lastTick = 0;
+export async function takeNext(client, now = Date.now()) {
+  const { rows } = await client.query(
+    `WITH next AS (
+ SELECT kind,id FROM saarthi.records WHERE kind IN ('inbox','outbox') AND (doc->>'due')::bigint<=$1
+ ORDER BY (doc->>'due')::bigint,kind,id LIMIT 1 FOR UPDATE SKIP LOCKED)
+ UPDATE saarthi.records r SET doc=jsonb_set(r.doc,'{due}',to_jsonb($2::bigint))
+ FROM next WHERE r.kind=next.kind AND r.id=next.id RETURNING r.kind,r.doc`,
+    [now, now + 120000],
+  );
+  if (rows.length) return { q: rows[0].kind, item: rows[0].doc };
+}
 export async function cycle() {
-  const next = await transaction((s) => {
-    tick(s);
-    for (const q of ["inbox", "outbox"]) {
-      const item = s[q].filter((x) => x.due <= Date.now()).sort((a, b) => a.due - b.due)[0];
-      if (item) {
-        item.due = Date.now() + 90000;
-        return { q, item };
-      }
-    }
-  });
+  if (Date.now() - lastTick >= 10000) {
+    const sweep = Date.now() - lastSweep > 3600000;
+    await transaction((s) => {
+      tick(s);
+      s.sweep = sweep;
+    });
+    lastTick = Date.now();
+    if (sweep) lastSweep = lastTick;
+  }
+  const next = await takeNext(pool());
   if (!next) return false;
   const { q, item } = next;
   try {
     if (q === "inbox") await inbound(item);
     else {
       await deliver(item);
-      await transaction((s) => {
-        s.outbox = s.outbox.filter((x) => x.id !== item.id);
-      });
+      await pool().query("DELETE FROM saarthi.records WHERE kind='outbox' AND id=$1", [item.id]);
     }
   } catch (e) {
     console.warn("Queue delivery failed", q, e.client ? e.message : e.name);

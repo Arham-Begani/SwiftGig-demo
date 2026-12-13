@@ -2,3 +2,9 @@
 *.log
 .env*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+.envrc

@@ -1,3 +1,4 @@
+import { problem } from "./ai.mjs";
 import { day } from "./common.mjs";
 export const empty = () => ({
   workers: [],
@@ -50,7 +51,7 @@ export function demo(now = Date.now()) {
         worker: id,
         family: i === 0 && id !== "manoj" && id !== "kiran" ? "demo" : "sample" + i,
         trade,
-        issue: trade === "Plumber" ? "leak" : trade === "Electrician" ? "fan" : "shelf",
+        ...problem(trade === "Plumber" ? "leak" : trade === "Electrician" ? "fan" : "shelf"),
         area: i % 3 ? "Rajajinagar" : area,
         status: "confirmed",
         created: closed - 3600000,

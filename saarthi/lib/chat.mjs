@@ -127,13 +127,14 @@ export function receive(s, { phone, button = "", text = "", name, media, ai = {}
   }
   if (cmd === "delete") {
     c.deleting = true;
+    c.deleteUntil = at + 300000;
     return send("delete");
   }
   if (key === "keepData") {
     delete c.deleting;
     return send("saved");
   }
-  if (key === "erase" && c.deleting) {
+  if (key === "erase" && c.deleting && c.deleteUntil > at) {
     const related = s.jobs.filter((x) => (w ? x.worker === w.id : f && x.family === f.id));
     s.outbox = s.outbox.filter((o) => o.to !== phone && !related.some((x) => x.id === o.job));
     for (const x of related.filter(active)) say(s, parties(s, x)[w ? 0 : 1], "cancelled");
@@ -164,6 +165,8 @@ export function receive(s, { phone, button = "", text = "", name, media, ai = {}
   if (cmd === "stop") {
     c.optIn = false;
     if (u) u.optIn = false;
+    if (w && j?.status === "requested") change(s, j, w, "decline", {}, at);
+    if (f) s.sessions = s.sessions.filter((x) => x.family !== f.id || !x.login);
     s.outbox = s.outbox.filter((o) => o.to !== phone);
     return send("stopped");
   }
@@ -212,11 +215,14 @@ export function receive(s, { phone, button = "", text = "", name, media, ai = {}
     return askArea();
   }
   if (c.state === "area" && u && Object.hasOwn(areas, key)) {
+    if (f && u.area !== key) delete f.address;
     u.area = key;
     c.state = "idle";
     return w ? send("saved") : step("problem");
   }
   if (f && cmd === "web") {
+    s.sessions = s.sessions.filter((x) => !x.login || x.family !== f.id);
+    s.outbox = s.outbox.filter((x) => x.to !== phone || x.message.id !== "login");
     const token = randomUUID();
     s.sessions.push({ id: hash(token), family: f.id, expires: at + 600000, login: true });
     return send("login", { url: base() + "/family#" + token });
@@ -319,11 +325,12 @@ export function receive(s, { phone, button = "", text = "", name, media, ai = {}
   if (j) {
     if (cmd === "cancel" && ["accepted", "requested"].includes(j.status))
       return send("cancel", { issue: label(j, c.lang), when: when(j, c.lang) }, undefined, j);
-    if (key === "cancelYes") return change(s, j, f, key, {}, at);
+    if (key === "cancelYes" && jobId === j.id) return change(s, j, f, key, {}, at);
     if (j.status === "submitted") {
       if (media?.audio)
         j.comment = String(ai.translations?.[parties(s, j)[1].lang] || input).slice(0, 200);
-      if (/^[1-5]$/.test(key)) return change(s, j, f, "rate", { rating: Number(key) }, at);
+      if (jobId === j.id && /^[1-5]$/.test(key))
+        return change(s, j, f, "rate", { rating: Number(key) }, at);
     }
     return resume();
   }

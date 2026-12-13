@@ -48,6 +48,7 @@ export function profile(s, w, area = w.area, now = Date.now()) {
     .map((j) => ({
       area: j.area,
       trade: j.trade,
+      issue: j.labels?.en || j.issue,
       at: j.closed,
       rating: j.rating,
       photo: j.publish ? j.photo : null,
@@ -114,7 +115,23 @@ export function metrics(s, area, trade, now = Date.now()) {
     isToday = (t) => local(t).startsWith(today);
   const week = weekStart(now),
     done = jobs.filter((j) => j.status === "confirmed" && j.closed >= week);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const start = week + i * day;
+    return { at: start, n: done.filter((j) => j.closed >= start && j.closed < start + day).length };
+  });
+  const todayJobs = jobs.filter((j) => isToday(j.created));
   return {
+    now,
+    days,
+    today: todayJobs.map((j) => ({
+      id: j.id,
+      trade: j.trade,
+      area: j.area,
+      status: j.status,
+      created: j.created,
+      worker: workers.find((w) => w.id === j.worker)?.name,
+      issue: j.labels?.en || j.issue,
+    })),
     statuses: Object.fromEntries(
       [...steps, "cancelled"].map((k) => [
         k,
@@ -124,7 +141,14 @@ export function metrics(s, area, trade, now = Date.now()) {
     waiting: jobs
       .filter((j) => j.status === "requested")
       .sort((a, b) => a.created - b.created)
-      .map(({ id, area, trade, offered, worker }) => ({ id, area, trade, offered, worker })),
+      .map(({ id, area, trade, offered, worker, created }) => ({
+        id,
+        area,
+        trade,
+        offered,
+        worker,
+        created,
+      })),
     newWorkers: workers.filter((w) => isToday(w.created)).length,
     newFamilies: s.families.filter(
       (f) =>
@@ -133,8 +157,8 @@ export function metrics(s, area, trade, now = Date.now()) {
         (!trade || jobs.some((j) => j.family === f.id)),
     ).length,
     workers: workers.map((w) => {
-      const { name, n, level, rating } = profile(s, w);
-      return { name, n, level, rating, last: w.last, area: w.area };
+      const { name, n, level, rating, available, avatar, id, trades } = profile(s, w);
+      return { name, n, level, rating, available, avatar, id, trades, last: w.last, area: w.area };
     }),
     completed: done.length,
     repeat: new Set(

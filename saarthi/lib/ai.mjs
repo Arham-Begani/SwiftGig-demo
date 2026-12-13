@@ -36,7 +36,14 @@ export function problem(key, urgent = false) {
 }
 export async function compress(bytes, mime) {
   requireThat(bytes.length <= 5 * 1024 * 1024, "size");
-  if (mime.startsWith("image/"))
+  if (["image/jpeg", "image/png", "image/webp"].includes(mime)) {
+    const meta = await sharp(bytes, { limitInputPixels: 24000000, failOn: "warning" })
+      .metadata()
+      .catch(() => null);
+    requireThat(
+      meta && "image/" + meta.format === mime && (!meta.pages || meta.pages === 1),
+      "invalid",
+    );
     return {
       bytes: await sharp(bytes, { limitInputPixels: 24e6 })
         .rotate()
@@ -45,6 +52,17 @@ export async function compress(bytes, mime) {
         .toBuffer(),
       mime: "image/webp",
     };
+  }
+  const prefix = bytes.subarray(0, 12);
+  const audio = {
+    "audio/ogg": prefix.toString("ascii", 0, 4) === "OggS",
+    "audio/webm": prefix.toString("hex", 0, 4) === "1a45dfa3",
+    "audio/mp4": prefix.toString("ascii", 4, 8) === "ftyp",
+    "audio/mpeg":
+      prefix.toString("ascii", 0, 3) === "ID3" || (prefix[0] === 255 && (prefix[1] & 224) === 224),
+    "audio/aac": prefix[0] === 255 && (prefix[1] & 246) === 240,
+  };
+  requireThat(audio[mime] === true, "invalid");
   requireThat(/^audio\/(ogg|webm|mpeg|mp4|aac)$/.test(mime), "retry");
   return { bytes, mime };
 }

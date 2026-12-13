@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowUpRight,
+  LogOut,
   ArrowRight,
   ArrowLeft,
   Mic,
@@ -29,6 +30,7 @@ async function api(path, data = {}) {
   const form = data instanceof FormData;
   const res = await fetch("/api/family/" + path, {
     method: "POST",
+    signal: AbortSignal.timeout(30000),
     headers: { "x-saarthi": "1", ...(!form ? { "Content-Type": "application/json" } : {}) },
     body: form ? data : JSON.stringify(data),
   });
@@ -36,7 +38,7 @@ async function api(path, data = {}) {
   if (result.error) throw new Error(result.error);
   return result;
 }
-function Voice({ onFile, t, error }) {
+function Voice({ onFile, t, error, disabled }) {
   const ref = useRef(null),
     [recording, set] = useState(false);
   useEffect(
@@ -76,7 +78,8 @@ function Voice({ onFile, t, error }) {
   }
   return (
     <button
-      className="icon mic"
+      disabled={disabled}
+      className={"icon mic" + (recording ? " recording" : "")}
       title={t(recording ? "stop" : "voice")}
       aria-label={t(recording ? "stop" : "voice")}
       onClick={toggle}
@@ -117,7 +120,8 @@ export default function Family({ wa }) {
     [rating, rate] = useState(0),
     [publish, allow] = useState(false),
     [receipt, setReceipt] = useState(null);
-  const input = useRef(null),
+  const inFlight = useRef(false),
+    input = useRef(null),
     camera = useRef(null),
     languagePicked = useRef(false),
     init = useRef(false);
@@ -131,14 +135,21 @@ export default function Family({ wa }) {
     window.scrollTo(0, 0);
   }
   async function run(fn) {
-    if (busy) return;
+    if (busy || inFlight.current) return;
+    inFlight.current = true;
     loading(true);
     fail("");
     try {
       await fn();
     } catch (e) {
+      if (e.message === "login") {
+        setData(null);
+        attach(null);
+        edit("");
+      }
       fail(e.message);
     } finally {
+      inFlight.current = false;
       loading(false);
     }
   }
@@ -163,20 +174,31 @@ export default function Family({ wa }) {
   }, [lang]);
   useEffect(() => {
     if (!job || busy) return;
-    let live = true;
+    let live = true,
+      pending = false;
     const id = setInterval(async () => {
-      if (!document.hidden)
+      if (!document.hidden && !pending)
         try {
+          pending = true;
           const f = await api("home");
           if (live) {
             setData(f);
+            if (!f.jobs.some((x) => x.id === job.id)) {
+              change("home");
+              return;
+            }
             if (!f.jobs.some(active)) {
               setReceipt(job.id);
               go("receipt");
             }
           }
         } catch (e) {
-          if (live) fail(e.message);
+          if (live) {
+            if (e.message === "login") setData(null);
+            fail(e.message);
+          }
+        } finally {
+          pending = false;
         }
     }, 5000);
     return () => {
@@ -185,10 +207,13 @@ export default function Family({ wa }) {
     };
   }, [job?.id, busy]);
   function change(k) {
+    if (busy) return;
     if (k === "home") {
       setResult(null);
       prefer(null);
       type("");
+      schedule("now");
+      setSlot("");
     }
     go(k);
   }
@@ -206,6 +231,7 @@ export default function Family({ wa }) {
       setResult(r);
       const p = worker && r.picks.find((w) => w.id === worker.id);
       if (p) {
+        prefer(p);
         choose(p);
         go("book");
       } else go("matches");
@@ -230,16 +256,25 @@ export default function Family({ wa }) {
         setLang(d.lang);
         languagePicked.current = true;
       }
-      if (d.area) change("home");
+      if (d.area) {
+        edit("");
+        change("home");
+      }
     });
   const warning = error && (
     <p role="alert" className="warning">
       {t(error)}
+      {["openJob", "stale"].includes(error) && (
+        <button className="outline" onClick={() => location.reload()}>
+          {t("reload")}
+        </button>
+      )}
     </p>
   );
   const voice = (
     <Voice
       t={t}
+      disabled={busy}
       error={fail}
       onFile={(f) => {
         attach(f);
@@ -252,32 +287,45 @@ export default function Family({ wa }) {
       {t(file.type.startsWith("audio") ? "audio" : "photo")} <X size={18} />
     </button>
   );
-  const regulars = (workers) =>
-    workers.map((w) => (
-      <div className="row line regular" key={w.id}>
-        <a href={"/w/" + w.id} className="row grow">
-          <Avatar person={w} />
-          <div>
-            <h3>{w.name}</h3>
-            <div className="fine">
-              {t(w.trades[0])} <span>·</span> <Rating p={w} />
+  const regulars = (workers) => (
+    <div className="people">
+      {workers.map((w) => (
+        <div className="row line regular" key={w.id}>
+          <a href={"/w/" + w.id} className="row grow">
+            <Avatar person={w} size={62} />
+            <div>
+              <h3>{w.name}</h3>
+              <div className="fine">
+                {t(w.trades[0])} <span>·</span> <Rating p={w} />
+              </div>
             </div>
+          </a>
+          <div className="verifiedMini">
+            <Badge p={w} />
+            <small>
+              {w.n} {t("verified")}
+            </small>
           </div>
-        </a>
-        <div className="desktop">
-          <Badge p={w} />
+          <button
+            className="outline"
+            aria-label={t("book") + " · " + w.name}
+            disabled={busy}
+            onClick={() => bookAgain(w)}
+          >
+            {t("book")}
+            <ArrowUpRight size={18} />
+          </button>
         </div>
-        <button className="outline" disabled={busy} onClick={() => bookAgain(w)}>
-          {t("book")}
-          <ArrowUpRight size={18} />
-        </button>
-      </div>
-    ));
+      ))}
+    </div>
+  );
   const nav = (
     <div className="tabs">
       {["home", "your"].map((k) => (
         <button
           key={k}
+          aria-pressed={(screen === "your") === (k === "your")}
+          disabled={busy}
           className={(screen === "your") === (k === "your") ? "selected" : ""}
           onClick={() => change(k)}
         >
@@ -319,7 +367,10 @@ export default function Family({ wa }) {
           </label>
         </nav>
       </header>
-      <main className={["home", "your"].includes(screen) ? "" : "narrow"} aria-busy={busy}>
+      <main
+        className={["home", "your"].includes(screen) ? "family " + screen : "narrow flow " + screen}
+        aria-busy={busy}
+      >
         {!data ? (
           error === "login" ? (
             <section className="panel">
@@ -330,15 +381,30 @@ export default function Family({ wa }) {
                 </a>
               )}
             </section>
+          ) : warning ? (
+            <div className="panel">
+              {warning}
+              <button className="outline" onClick={() => location.reload()}>
+                {t("reload")}
+              </button>
+            </div>
           ) : (
-            warning || <p>{t("wait")}</p>
+            <p role="status">{t("wait")}</p>
           )
         ) : (
           <>
             {screen !== "home" && screen !== "your" && (
               <button
                 className="textbtn"
-                onClick={() => (screen === "book" && !preferred ? go("matches") : change("home"))}
+                onClick={() =>
+                  screen === "book" && !preferred
+                    ? go("matches")
+                    : screen === "matches"
+                      ? go("home")
+                      : screen === "receipt"
+                        ? go("your")
+                        : change("home")
+                }
               >
                 <ArrowLeft size={19} />
                 {t("back")}
@@ -353,93 +419,110 @@ export default function Family({ wa }) {
             )}
             {screen === "home" && (
               <>
-                <div className="hero">
-                  <div className="relative z-10">
-                    <label className="picker area">
-                      <MapPin size={18} />
-                      {data.area || t("area")}
-                      <ChevronDown size={16} />
-                      <select
-                        aria-label={t("area")}
-                        value={data.area || ""}
-                        onChange={(e) => setPreference({ area: e.target.value })}
-                      >
-                        <option disabled value="">
-                          {t("area")}
-                        </option>
-                        {Object.keys(areas).map((a) => (
-                          <option key={a}>{a}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <h1>{t("title")}</h1>
-                  </div>
-                  <Street />
-                </div>
-                <section className="composer">
-                  {preferred && <p>{preferred.name}</p>}
-                  <textarea
-                    aria-label={t("title")}
-                    ref={input}
-                    maxLength={350}
-                    placeholder={t("hint")}
-                    value={text}
-                    onChange={(e) => {
-                      type(e.target.value);
-                      attach(null);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.shiftKey && text.trim()) {
-                        e.preventDefault();
-                        analyse();
-                      }
-                    }}
-                  />
-                  {attachment}
-                  <div className="row">
-                    {voice}
-                    <button
-                      className="icon"
-                      title={t("camera")}
-                      aria-label={t("camera")}
-                      onClick={() => camera.current.click()}
-                    >
-                      <Camera />
-                    </button>
-                    <input
-                      ref={camera}
-                      hidden
-                      type="file"
-                      accept="image/*"
-                      onChange={async (e) => {
-                        const file = await photo(e.target.files[0]);
-                        e.target.value = "";
-                        if (file) {
-                          attach(file);
-                          analyse(text, preferred, file);
-                        }
-                      }}
-                    />
-                    <button
-                      disabled={busy}
-                      className="primary ml-auto"
-                      onClick={() =>
-                        job ? go("status") : text.trim() || file ? analyse() : input.current.focus()
-                      }
-                    >
-                      {t(busy ? "wait" : job ? "active" : "search")}
-                      <ArrowRight size={20} />
-                    </button>
-                  </div>
-                </section>
-                <p className="assurance">
-                  <ShieldCheck size={18} />
-                  {t("direct")}
-                </p>
+                {!job && (
+                  <>
+                    <div className="hero">
+                      <div className="relative z-10">
+                        <label className="picker area">
+                          <MapPin size={18} />
+                          {data.area || t("area")}
+                          <ChevronDown size={16} />
+                          <select
+                            aria-label={t("area")}
+                            value={data.area || ""}
+                            onChange={(e) => setPreference({ area: e.target.value })}
+                          >
+                            <option disabled value="">
+                              {t("area")}
+                            </option>
+                            {Object.keys(areas).map((a) => (
+                              <option key={a}>{a}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <h1>{t("title")}</h1>
+                      </div>
+                      <Street />
+                    </div>
+                    <section className="composer">
+                      {preferred && <p>{preferred.name}</p>}
+                      <textarea
+                        aria-label={t("title")}
+                        disabled={busy}
+                        ref={input}
+                        maxLength={350}
+                        placeholder={t("hint")}
+                        value={text}
+                        onChange={(e) => {
+                          fail("");
+                          type(e.target.value);
+                          attach(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (
+                            !e.nativeEvent.isComposing &&
+                            e.key === "Enter" &&
+                            !e.shiftKey &&
+                            text.trim()
+                          ) {
+                            e.preventDefault();
+                            analyse();
+                          }
+                        }}
+                      />
+                      {attachment}
+                      <div className="row">
+                        {voice}
+                        <button
+                          className="icon"
+                          disabled={busy}
+                          title={t("camera")}
+                          aria-label={t("camera")}
+                          onClick={() => camera.current.click()}
+                        >
+                          <Camera />
+                        </button>
+                        <input
+                          ref={camera}
+                          hidden
+                          type="file"
+                          accept="image/jpeg,image/webp,image/png"
+                          onChange={async (e) => {
+                            const file = await photo(e.target.files[0]);
+                            e.target.value = "";
+                            if (file) {
+                              attach(file);
+                              analyse(text, preferred, file);
+                            }
+                          }}
+                        />
+                        <button
+                          disabled={busy}
+                          className="primary ml-auto"
+                          onClick={() =>
+                            text.trim() || file ? analyse() : (input.current.focus(), fail("retry"))
+                          }
+                        >
+                          {t(busy ? "wait" : job ? "active" : "search")}
+                          <ArrowRight size={20} />
+                        </button>
+                      </div>
+                    </section>
+                    <p className="assurance">
+                      <ShieldCheck size={18} />
+                      {t("direct")}
+                    </p>
+                  </>
+                )}
                 {warning}
-                {data.regulars.length > 0 && (
+                {!job && data.regulars.length > 0 && (
                   <section className="again">
-                    <h2>{t("again")}</h2>
+                    <div className="between">
+                      <h2>{t("again")}</h2>
+                      <button className="textbtn" onClick={() => change("your")}>
+                        {t("past")} <ArrowRight size={17} />
+                      </button>
+                    </div>
                     {regulars(data.regulars)}
                   </section>
                 )}
@@ -463,7 +546,11 @@ export default function Family({ wa }) {
                   </button>
                 ))}
                 <h2>{t("saved")}</h2>
-                {regulars(data.regulars.filter((w) => data.saved.includes(w.id)))}
+                {data.saved.length ? (
+                  regulars(data.regulars.filter((w) => data.saved.includes(w.id)))
+                ) : (
+                  <p className="fine">{t("noSaved")}</p>
+                )}
                 <h2>{t("past")}</h2>
                 {!data.jobs.length && <p>{t("empty")}</p>}
                 {data.jobs
@@ -513,6 +600,7 @@ export default function Family({ wa }) {
                         className={i ? "outline" : "primary"}
                         onClick={() => {
                           choose(p);
+                          prefer(null);
                           go("book");
                         }}
                       >
@@ -561,6 +649,7 @@ export default function Family({ wa }) {
                     disabled={busy || address.trim().length < 5 || (when === "pick" && !slot)}
                     onClick={() =>
                       run(async () => {
+                        if (address.trim().split(/\s+/).length > 18) throw Error("addressLength");
                         const f = await api("book", {
                           address,
                           draftId: result.draftId,
@@ -584,7 +673,10 @@ export default function Family({ wa }) {
               <>
                 <h1>{t(job.status === "submitted" ? "review" : job.status)}</h1>
                 <section className="panel">
-                  <h3>{job.name || t("none")}</h3>
+                  <div className="row jobTitle">
+                    {job.worker && <Avatar person={{ name: job.name, avatar: job.avatar }} />}
+                    <h3>{job.name || t("none")}</h3>
+                  </div>
                   {details(job)}
                   {job.status !== "submitted" ? (
                     <>
@@ -622,6 +714,7 @@ export default function Family({ wa }) {
                       )}
                       {data.sandbox && job.worker && (
                         <button
+                          disabled={busy}
                           className="outline w-full"
                           onClick={() =>
                             run(async () => setData(await api("simulate", { id: job.id })))
@@ -718,7 +811,7 @@ export default function Family({ wa }) {
                     ₹{done.amount} · {done.rating} ★
                   </h2>
                 )}
-                {done.status === "confirmed" && !data.saved.includes(done.worker) ? (
+                {done.status === "confirmed" && done.worker && !data.saved.includes(done.worker) ? (
                   <button
                     className="primary full"
                     onClick={() =>
@@ -749,7 +842,20 @@ export default function Family({ wa }) {
                   </a>
                 </>
               ) : (
-                wa && <a href={"https://wa.me/" + wa + "?text=book"}>{t("start")}</a>
+                <>
+                  {wa && <a href={"https://wa.me/" + wa + "?text=book"}>{t("start")}</a>}
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        await api("logout");
+                        location.replace("/family");
+                      })
+                    }
+                  >
+                    <LogOut size={17} />
+                    {t("logout")}
+                  </button>
+                </>
               )}
             </footer>
           </>

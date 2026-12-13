@@ -54,7 +54,7 @@ In an active chat, up to three options use reply buttons. Longer menus use a lis
 | Receipt | Confirmation, worker, issue, photo, amount and rating. | Save this worker or return to Your home. |
 | Your home | Address, applicable maintenance notes, saved workers and dated receipts. | Rebook a worker. Only tank cleaning after six months and a pre-monsoon check can appear, with no push campaign. |
 | Public record | Portrait, trades, area, level and verified total above languages, work photos and dated confirmations. | View proof at /w/name without signing in. No worker dashboard required. |
-| Operations | Today, area and trade selectors. Counts by stage, new users and unaccepted requests. Weekly figures above a compact roster. | Check the longest outstanding requests and workers’ last activity. Empty states stay visible. Refreshes every 30 seconds. |
+| Operations | Today, area and trade selectors. Counts by stage, new users and unaccepted requests. Weekly figures above a compact roster. | Select a status, inspect pending requests, search the roster and review the weekly chart. Empty states stay visible. Refreshes every 30 seconds. |
 
 ### Matching and recognition
 
@@ -93,7 +93,7 @@ Postgres stores private JSONB records keyed by kind and ID. Media has a separate
 |---|---|
 | GET /family | Family client. Exchange a private link fragment or use the current session. |
 | GET /w/[slug] | Public projection of the worker’s verified history and permitted images. |
-| GET /admin | Founder client. Live data requires a server-validated admin bearer token. |
+| GET /admin | Founder client. Requires a dedicated session created with an access key and authenticator code. |
 | GET /api/whatsapp | Verify the configured token and return the Meta challenge. |
 | POST /api/whatsapp | Verify the raw-body signature and destination number, deduplicate message IDs and enqueue. |
 | POST /api/family/login | Exchange a one-time code for a secure, HttpOnly cookie. |
@@ -105,7 +105,9 @@ Postgres stores private JSONB records keyed by kind and ID. Media has a separate
 | POST /api/family/save | Save the worker from the family’s own confirmed job. |
 | POST /api/family/preference | Update area or language. |
 | POST /api/family/report | Record a report against the user’s job. |
-| POST /api/family/admin | Bearer-protected operations view filtered by area and trade. |
+| POST /api/family/admin-login | Exchange access key and authenticator code for a 30-minute operations session. |
+| POST /api/family/admin | Session-protected operations view filtered by area and trade. |
+| POST /api/family/logout, /api/family/admin-logout | Revoke the appropriate server session and clear its HttpOnly cookie. |
 | GET /api/media/[id] | Authorize public or private photo access and prevent caching. |
 | POST /api/family/simulate | Local demo only. Advance one worker step with sample proof. |
 

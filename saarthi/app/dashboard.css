@@ -1,0 +1,910 @@
+/* Family workspace */
+.between,
+.opsTitle,
+.opsHead,
+.toolsOps,
+.newCounts,
+.weeklyRow,
+.chartHead,
+.queueJob,
+.opsFilter,
+.rosterSearch,
+.availability,
+.personName strong,
+.identity p,
+.score small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.between,
+.opsTitle,
+.opsHead,
+.queueJob {
+  justify-content: space-between;
+}
+header {
+  background: #fffefa;
+}
+header .tabs button {
+  font-size: 15px;
+}
+.family {
+  max-width: 960px;
+}
+.family.home {
+  padding-top: 36px;
+}
+.family .hero {
+  padding: 0 3px;
+}
+.family .street {
+  width: 33%;
+  max-width: 300px;
+}
+.family .composer {
+  padding: 24px;
+  border-radius: 20px;
+  box-shadow: 0 3px 0 #e9e6df;
+  border-color: #cbc6b9;
+}
+.composer .primary {
+  min-width: 148px;
+}
+.composer .row {
+  border-top: 1px solid #eeece6;
+  padding-top: 14px;
+}
+.composer textarea {
+  min-height: 76px;
+  font-size: 21px;
+}
+.composer:focus-within {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.mic.recording {
+  background: var(--orange);
+  color: white;
+}
+.assurance {
+  margin-top: 15px;
+}
+.again {
+  margin-top: 32px;
+}
+.again h2 {
+  margin: 0;
+}
+.again .between {
+  margin-bottom: 12px;
+}
+.people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.people .regular {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px 5px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  align-content: space-between;
+}
+.people .regular > a {
+  grid-column: 1/-1;
+}
+.people .regular h3 {
+  font-size: 23px;
+}
+.people .regular .outline {
+  padding: 0 13px;
+  min-height: 48px;
+  font-size: 14px;
+  gap: 6px;
+}
+.verifiedMini {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 4px;
+}
+.verifiedMini small {
+  font-size: 13px;
+}
+.badge {
+  background: #edeee7;
+}
+.badge svg {
+  color: #28583b;
+}
+.family .textbtn:hover,
+.textbtn:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.flow .estimate {
+  font-size: 17px;
+  border-left: 3px solid var(--orange);
+  padding-left: 13px;
+}
+.flow .worker .photos a {
+  width: 32%;
+  max-width: 175px;
+}
+.flow .worker .photos img {
+  aspect-ratio: 1.65;
+  width: 100%;
+}
+.flow .jobTitle {
+  margin-bottom: 15px;
+}
+.flow li.complete:has(+ li:not(.complete)) span {
+  background: var(--orange);
+}
+.flow .proof {
+  object-fit: contain;
+  aspect-ratio: 2.2;
+  max-height: 260px;
+}
+.flow .primary {
+  justify-content: center;
+}
+.flow .label {
+  line-height: 1.7;
+}
+.flow .label.mt-6 {
+  color: var(--orange);
+}
+.flow .panel:has(.choices) .choices button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px #221b161f;
+}
+.family.your h1 {
+  margin-bottom: 12px;
+}
+.family.your > .line {
+  font-size: 16px;
+}
+.family.your > .line strong {
+  font-weight: 660;
+}
+.family.your > .line:hover {
+  color: var(--orange);
+}
+/* Operations */
+.opsNav,
+.ops {
+  max-width: 1110px;
+}
+.opsNav .label {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  margin-left: 12px;
+}
+.ops {
+  padding-top: 34px;
+}
+.opsHead {
+  margin: 0 0 23px;
+}
+.opsHead h1,
+.login h1 {
+  font-size: 48px;
+  margin: 6px 0 0;
+}
+.ops .label {
+  color: var(--muted);
+}
+.ops .toolsOps {
+  gap: 8px;
+}
+.opsFilter,
+.ops .icon,
+.rosterSearch {
+  position: relative;
+  background: #fff;
+  min-height: 48px;
+  border: 1px solid #d4d1c8;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 620;
+  padding: 0 14px;
+  min-width: 0;
+}
+.opsFilter select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.opsFilter:focus-within,
+.rosterSearch:focus-within {
+  outline: 2px solid var(--orange);
+}
+.opsFilter span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.opsFilter svg {
+  flex-shrink: 0;
+}
+.opsColumns {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.opsBox {
+  min-width: 0;
+  background: #fff;
+  padding: 22px 25px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.opsBox h2 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.opsTitle {
+  min-height: 48px;
+}
+.opsTitle h2 span {
+  font:
+    500 19px "IBM Plex Mono",
+    monospace;
+  color: var(--muted);
+  margin-left: 5px;
+}
+.opsTitle button[aria-pressed="true"] {
+  text-decoration: underline;
+  color: var(--ink);
+}
+.dayLine {
+  display: flex;
+  overflow: hidden;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--wash);
+  margin: 10px 0 16px;
+}
+.requested {
+  background: #ce4c17;
+}
+.accepted {
+  background: #353730;
+}
+.travelling {
+  background: #4f6483;
+}
+.reached {
+  background: #9b8251;
+}
+.submitted {
+  background: #7e6487;
+}
+.confirmed {
+  background: #377450;
+}
+.cancelled {
+  background: #bdbab0;
+}
+.breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 27px;
+  margin: 0 -8px;
+}
+.breakdown button {
+  justify-content: flex-start;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 0 9px;
+  border-radius: 10px;
+  text-align: left;
+}
+.breakdown button:hover,
+.breakdown button[aria-pressed="true"] {
+  background: var(--wash);
+}
+.breakdown strong,
+.attention strong,
+.weeklyRow strong {
+  margin-left: auto;
+  font:
+    500 17px "IBM Plex Mono",
+    monospace;
+}
+.breakdown i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.opsDivider {
+  border-top: 1px solid var(--line);
+  margin: 10px 0 5px;
+}
+.attention {
+  width: 100%;
+  justify-content: start;
+  font-size: 17px;
+}
+.attention[aria-pressed="true"] svg,
+.late {
+  color: var(--orange);
+}
+.emptyOps {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  min-height: 48px;
+}
+.emptyOps svg {
+  color: #377450;
+  flex: none;
+}
+.opsSub {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.queueJob {
+  border-top: 1px solid var(--wash);
+  padding: 12px 0;
+  font-size: 15px;
+}
+.queueJob > div:last-child {
+  text-align: right;
+}
+.queueList {
+  max-height: 300px;
+  overflow: auto;
+}
+.chartHead {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 10px 0;
+}
+.chartHead strong,
+.score strong {
+  font:
+    830 52px/1 "Archivo Variable",
+    sans-serif;
+  font-stretch: 78%;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 9px;
+  padding: 6px 0 20px;
+}
+.bars > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 4px;
+  font:
+    500 12px "IBM Plex Mono",
+    monospace;
+}
+.bars i {
+  background: var(--ink);
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  max-width: 35px;
+}
+.bars .future small {
+  color: #78766e;
+}
+.weeklyRow {
+  border-top: 1px solid var(--wash);
+  padding: 14px 0;
+  font-size: 15px;
+}
+.weeklyRow svg {
+  color: var(--muted);
+}
+.newCounts {
+  padding: 18px 4px;
+  gap: 16px;
+  font-size: 14px;
+}
+.newCounts small {
+  margin-left: auto;
+}
+.rosterSearch input[type="search"] {
+  font-size: 14px;
+  border: 0;
+  outline: 0;
+  margin: 0;
+  padding: 6px 0;
+  min-width: 0;
+}
+.person {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 2.3fr 1fr 1fr 0.75fr 1.2fr 1.5fr;
+  gap: 14px;
+  border-top: 1px solid var(--wash);
+  font-size: 15px;
+  padding: 12px 0;
+}
+.person .badge {
+  width: fit-content;
+}
+.person em {
+  display: none;
+}
+.personName {
+  min-width: 0;
+}
+.personName strong {
+  font-size: 16px;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.personName small,
+.person > small {
+  font-size: 13px;
+}
+.person.headings {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 15px;
+  border: 0;
+}
+.availability {
+  font-size: 14px;
+  gap: 6px;
+}
+.availability:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #afaba0;
+  border-radius: 50%;
+}
+.ready:before {
+  background: #377450;
+}
+.login {
+  max-width: 430px;
+  margin: 8vh auto;
+  padding: 30px;
+}
+.login h1 {
+  font-size: 36px;
+  margin-bottom: 24px;
+}
+.login label {
+  display: block;
+  margin-top: 18px;
+}
+/* Public profile */
+.profile {
+  max-width: 1000px;
+  padding-top: 20px;
+}
+.profileGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 48px;
+  align-items: start;
+  margin-top: 16px;
+}
+.identity.panel {
+  margin: 0;
+  padding: 27px;
+}
+.identity h1 {
+  font-size: 36px;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.identity .row.flex-wrap {
+  gap: 8px;
+  font-size: 15px;
+}
+.identity p {
+  font-size: 15px;
+  margin: 10px 0;
+}
+.identity p svg {
+  color: var(--muted);
+}
+.identity h2,
+.workBook h2 {
+  font-size: 27px;
+  margin: 26px 0 6px;
+}
+.identity .photos a {
+  flex: 1;
+  max-width: none;
+}
+.identity .photos img {
+  width: 100%;
+  aspect-ratio: 1.35;
+}
+.score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px dashed #c5bfb2;
+  padding: 20px 0;
+  margin: 24px 0;
+}
+.score > div + div {
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+.score small {
+  gap: 6px;
+  margin-top: 6px;
+}
+.workBook h2 {
+  margin-top: 4px;
+}
+.workBook p {
+  margin-bottom: 17px;
+}
+.workBook .line {
+  padding: 13px 0;
+}
+.workBook .between {
+  border-top: 1px solid var(--line);
+}
+.workBook a[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-width: 1000px) {
+  .opsColumns {
+    grid-template-columns: 1.6fr 1fr;
+    gap: 12px;
+  }
+  .opsBox {
+    padding: 15px 18px;
+  }
+  .breakdown {
+    gap: 0 8px;
+  }
+  .person {
+    grid-template-columns: 2fr 1fr 0.8fr 0.7fr 1fr 1fr;
+  }
+  .people .regular {
+    padding: 14px;
+  }
+  .people .regular .outline {
+    padding: 0 11px;
+  }
+  .people .regular h3 {
+    font-size: 20px;
+  }
+  .profileGrid {
+    gap: 25px;
+  }
+}
+@media (max-width: 880px) {
+  .opsColumns,
+  .profileGrid {
+    grid-template-columns: 1fr;
+  }
+  .opsColumns {
+    gap: 17px;
+  }
+  .profileGrid {
+    gap: 28px;
+  }
+  .profile {
+    max-width: 600px;
+  }
+  .weekly {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    column-gap: 30px;
+  }
+  .weekly .bars {
+    grid-column: 1;
+    grid-row: 2/5;
+    padding-bottom: 0;
+  }
+  .weekly .chartHead {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .weekly .weeklyRow {
+    grid-column: 2;
+    padding: 8px 0;
+  }
+  .people {
+    grid-template-columns: 1fr;
+    gap: 0;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 0 16px;
+  }
+  .people .regular {
+    display: flex;
+    justify-content: space-between;
+    border: 0;
+    border-radius: 0;
+    gap: 12px;
+    padding: 14px 0;
+  }
+  .people .regular + .regular {
+    border-top: 1px solid var(--line);
+  }
+  .people .regular > a {
+    flex: 1;
+  }
+  .people .regular .face {
+    max-width: 52px;
+    max-height: 52px;
+  }
+  .people .regular .verifiedMini {
+    margin-right: 18px;
+  }
+  .person.headings {
+    display: none;
+  }
+  .person {
+    grid-template-columns: 1fr auto auto auto;
+    gap: 8px 14px;
+  }
+  .person .personName {
+    grid-column: 1/3;
+  }
+  .person .badge {
+    grid-column: 3/5;
+    justify-self: end;
+  }
+  .person em {
+    display: inline;
+    font-style: normal;
+  }
+  .person > small {
+    justify-self: end;
+  }
+  .roster .opsTitle {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .opsNav {
+    gap: 4px;
+  }
+  .opsNav .label {
+    font-size: 10px;
+    padding-left: 9px;
+    margin-left: 5px;
+  }
+  .ops {
+    padding-top: 24px;
+  }
+  .opsHead {
+    align-items: start;
+    flex-direction: column;
+    margin-bottom: 16px;
+    gap: 18px;
+  }
+  .opsHead h1 {
+    font-size: 38px;
+  }
+  .opsHead .toolsOps {
+    display: grid;
+    grid-template-columns: 1fr 1fr 48px;
+    width: 100%;
+  }
+  .opsFilter {
+    padding: 0 9px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .opsFilter svg:last-child {
+    margin-left: auto;
+  }
+  .opsFilter svg:first-child {
+    display: none;
+  }
+  .opsBox h2 {
+    font-size: 24px;
+  }
+  .opsBox {
+    padding: 13px;
+  }
+  .ops .label {
+    font-size: 11px;
+  }
+  .family.home {
+    padding-top: 16px;
+  }
+  .family .street {
+    width: 30%;
+  }
+  .family .composer {
+    padding: 14px;
+  }
+  .composer textarea {
+    font-size: 17px;
+    min-height: 65px;
+  }
+  .composer .primary {
+    min-width: 0;
+  }
+  .again {
+    margin-top: 21px;
+  }
+  .again h2 {
+    font-size: 26px;
+  }
+  .again .between {
+    margin: 0 0 6px;
+  }
+  .again .textbtn {
+    font-size: 13px;
+  }
+  .people .regular .outline {
+    font-size: 14px;
+  }
+  .identity.panel {
+    padding: 18px;
+  }
+  .identity h1 {
+    font-size: 31px;
+  }
+}
+@media (max-width: 580px) {
+  .verifiedMini {
+    display: none;
+  }
+  .people {
+    padding: 0 11px;
+  }
+  .people .regular .face {
+    max-width: 45px;
+    max-height: 45px;
+  }
+  .people .regular h3 {
+    font-size: 18px;
+  }
+  .people .regular .outline {
+    min-width: 70px;
+    padding: 0 10px;
+  }
+  .opsColumns {
+    gap: 14px;
+  }
+  .breakdown {
+    margin: 0 -5px;
+    gap: 0 4px;
+  }
+  .breakdown button {
+    padding: 0 5px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .breakdown i {
+    width: 7px;
+    height: 7px;
+  }
+  .breakdown strong {
+    font-size: 15px;
+  }
+  .weekly {
+    display: block;
+  }
+  .newCounts {
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    font-size: 13px;
+  }
+  .newCounts small {
+    margin: 0;
+    width: 100%;
+  }
+  .roster .opsTitle {
+    display: block;
+  }
+  .rosterSearch {
+    margin-top: 12px;
+  }
+  .person {
+    font-size: 14px;
+    gap: 8px;
+    grid-template-columns: auto auto 1fr;
+  }
+  .person .badge {
+    grid-column: 3;
+  }
+  .person > small {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .availability {
+    justify-self: end;
+  }
+  .personName {
+    gap: 8px;
+  }
+  .personName strong {
+    font-size: 15px;
+  }
+  .personName small {
+    font-size: 12px;
+  }
+  .identity .face {
+    max-width: 64px;
+    max-height: 64px;
+  }
+  .identity h1 {
+    font-size: 28px;
+  }
+  .score strong {
+    font-size: 40px;
+  }
+  .score small {
+    font-size: 13px;
+  }
+  .family.your > .line {
+    font-size: 14px;
+  }
+  .opsNav .textbtn {
+    font-size: 12px;
+  }
+}
+@media (max-width: 369px) {
+  .people .regular .outline svg,
+  .opsNav .label:last-child {
+    display: none;
+  }
+  .people .regular {
+    gap: 6px;
+  }
+  .people .regular .fine {
+    font-size: 12px;
+  }
+  .person .badge {
+    font-size: 10px;
+  }
+  .family .assurance {
+    font-size: 11px;
+  }
+  .opsFilter {
+    font-size: 12px;
+  }
+  .opsFilter svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  html[lang="kn"] .again h2 {
+    font-size: 20px;
+  }
+  html[lang="kn"] .again .between button {
+    font-size: 12px;
+  }
+  html[lang="kn"] .again .between button svg {
+    display: none;
+  }
+  .opsNav .label:last-child {
+    display: block;
+  }
+}
+@media (max-width: 355px) {
+  .opsNav .label:nth-child(2) {
+    display: none;
+  }
+  .people .regular .outline {
+    min-width: 56px;
+    font-size: 13px;
+  }
+}

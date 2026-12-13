@@ -61,7 +61,13 @@ export function offer(s, j, now) {
   }
   const w = j.queue
     .map((id) => s.workers.find((w) => w.id === id))
-    .find((w) => w && profile(s, w, j.area, now).available);
+    .find(
+      (w) =>
+        w &&
+        w.trades.includes(j.trade) &&
+        dist(w.area, j.area) <= 10 &&
+        profile(s, w, j.area, now).available,
+    );
   j.worker = w?.id || null;
   j.offered = now;
   event(j, "requested", now);
@@ -260,6 +266,7 @@ export function home(s, f, now = Date.now()) {
         photo: ["submitted", "confirmed"].includes(j.status) ? j.photo : null,
         worker: j.worker,
         name: w?.name,
+        avatar: w?.avatar,
         events: j.events.map(({ status, at }) => ({ status, at })),
         ...(w && ["accepted", "travelling", "reached", "submitted"].includes(j.status)
           ? { phone: w.phone, upi: w.upi }

@@ -4,9 +4,12 @@
   "description": "Isolated Saarthi Bengaluru pilot",
   "scripts": {
     "demo": "node demo.mjs",
+    "verify":"npm test && npm audit --audit-level=moderate && npm run build && node smoke.mjs",
     "test": "node --test test/*.test.mjs",
     "dev": "next dev --webpack",
     "build": "next build --webpack",
+    "preflight": "node --env-file-if-exists=.env preflight.mjs",
+    "prestart": "npm run preflight",
     "start": "next start",
     "queue": "node --env-file-if-exists=.env worker.mjs"
   },
@@ -22,10 +25,11 @@
     "@tailwindcss/postcss": "^4.1.18",
     "lucide-react": "^0.543.0",
     "next": "^16.4.6",
+    "otpauth": "9.6.0",
     "pg": "^8.16.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "sharp": "^0.34.5",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.1.18"
   }
 }

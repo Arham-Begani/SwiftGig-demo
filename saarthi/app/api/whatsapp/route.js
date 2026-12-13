@@ -1,20 +1,30 @@
-import { transaction, sandbox } from "../../../lib/store.mjs";
-import { signed, enqueue } from "../../../lib/cloud.mjs";
+import { pool, sandbox } from "../../../lib/store.mjs";
+import { signed, persistEvents } from "../../../lib/cloud.mjs";
+import { matchesSecret, bounded } from "../../../lib/security.mjs";
 export function GET(request) {
   const p = new URL(request.url).searchParams;
   if (
     !sandbox &&
-    process.env.WA_VERIFY_TOKEN &&
     p.get("hub.mode") === "subscribe" &&
-    p.get("hub.verify_token") === process.env.WA_VERIFY_TOKEN
+    matchesSecret(p.get("hub.verify_token"), process.env.WA_VERIFY_TOKEN)
   )
-    return new Response(p.get("hub.challenge"));
+    return new Response(p.get("hub.challenge"), { headers: { "Content-Type": "text/plain" } });
   return new Response(null, { status: 403 });
 }
 export async function POST(request) {
-  const raw = await request.text();
-  if (sandbox || !signed(raw, request.headers.get("x-hub-signature-256"), process.env.WA_APP_SECRET))
-    return new Response(null, { status: 403 });
-  await transaction((s) => enqueue(s, JSON.parse(raw), process.env.WA_PHONE_ID));
-  return new Response(null, { status: 200 });
+  if (sandbox) return new Response(null, { status: 403 });
+  try {
+    const raw = await bounded(request, 1024 * 1024);
+    if (!signed(raw, request.headers.get("x-hub-signature-256"), process.env.WA_APP_SECRET))
+      return new Response(null, { status: 403 });
+    const client = await pool().connect();
+    try {
+      await persistEvents(client, JSON.parse(raw), process.env.WA_PHONE_ID);
+    } finally {
+      client.release();
+    }
+    return new Response(null, { status: 200 });
+  } catch (e) {
+    return new Response(null, { status: e.client ? 413 : e instanceof SyntaxError ? 400 : 503 });
+  }
 }

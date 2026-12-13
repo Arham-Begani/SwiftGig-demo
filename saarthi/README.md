@@ -23,16 +23,17 @@ This loopback-only mode uses in-memory fixtures shared by local tabs. Restart to
 ## Verification
 
 ```sh
-npm test
-npm run build
+npm run verify
 ```
+
+See the [deployment and recovery checklist](docs/release.md) for credentials, SQL grants and staging checks.
 
 Tests exercise the chat engine directly with structured inputs, authorization, transitions, privacy, matching, copy limits, duplicate webhooks and a real embedded Postgres engine. They require no external services. The production build does not need credentials. `npm start` uses the live configuration by default.
 
 ## Connect a private test environment
 
 1. Use a dedicated Postgres database and application role. Apply `schema.sql` once through a trusted SQL connection. Keep the saarthi schema private. The URL must use the provider’s required TLS settings. Do not expose a browser database key.
-2. Copy `.env.example` to `.env`. Use the same file for Next and the single queue process. Set `PUBLIC_ORIGIN` to a dedicated HTTPS origin without a trailing slash, and set a random server-only `ADMIN_TOKEN` of at least 32 characters. Do not reuse a Firebase key. Admin enters this bearer value in memory at /admin.
+2. Copy `.env.example` to `.env`. Use the same file for Next and the single queue process. Set `PUBLIC_ORIGIN` to a dedicated HTTPS origin without a trailing slash, and set a random server-only `ADMIN_TOKEN` of at least 32 characters. Do not reuse a Firebase key. Configure ADMIN_TOTP_SECRET as described in the checklist. Sign in at /admin with the access key and a current authenticator code.
 3. Set `WA_NUMBER` to international digits, `WA_PHONE_ID` to the Meta number ID and `WA_VERSION` to the supported Graph API version including the v prefix. Supply the app secret, private verification token and messaging access token separately. Subscribe the number to messages at `/api/whatsapp`.
 4. Configure approved template names for each enabled locale. RESUME uses the catalog’s resume line without variables. WEEKLY and TOP each need one body parameter containing their localized summary. Review template wording and category with Meta before enabling. Outside the conversation window the generic update asks the recipient to reply for details. See [Meta service messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages).
 5. Configure a multimodal Gemini model and key with suitable data handling terms. The server sends opted-in text, compressed images or audio for extraction. See [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output). Use only test media until privacy review and model evaluation are complete.
@@ -40,4 +41,4 @@ Tests exercise the chat engine directly with structured inputs, authorization, t
 
 ## Deployment boundary
 
-This is an isolated pilot, with one open job per party, one role per phone, eight area centroids and three trades. Run one queue consumer. State transactions serialize pilot records and keep media blobs separate. This will need indexed, scoped queries and a managed queue before city-scale use. The AI photo check is a relevance signal. Verification still requires the family. Review report handling, retention, rate limiting, account recovery, template approvals and opt-in language before public use. The pilot never charges, verifies UPI settlement or handles funds. No public deployment is included.
+This is an isolated pilot, with one open job per party, one role per phone, eight area centroids and three trades. Run one queue consumer. Profile, session, media and family reads are scoped. Business writes still serialize. Validate throughput under representative traffic before expanding. The AI photo check is a relevance signal. Verification still requires the family. Review report handling, retention, rate limiting, account recovery, template approvals and opt-in language before public use. The pilot never charges, verifies UPI settlement or handles funds. No public deployment is included.

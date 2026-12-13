@@ -1,4 +1,14 @@
 const lines = `
+unavailable|Service temporarily unavailable. Please retry.|ಸೇವೆ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.|सेवा अभी उपलब्ध नहीं है। फिर कोशिश करें।
+stale|This job has changed. Refresh to see the latest status.|ಕೆಲಸ ಬದಲಾಗಿದೆ. ಮತ್ತೆ ನೋಡಿ.|काम बदल गया है। रीफ़्रेश करें।
+openJob|You already have a booking. Refresh to follow it.|ಬುಕಿಂಗ್ ಇದೆ. ಮತ್ತೆ ನೋಡಿ.|आपकी बुकिंग है। रीफ़्रेश करें।
+invalid|Check your entry or choose a supported file.|ವಿವರ ಅಥವಾ ಫೈಲ್ ಪರಿಶೀಲಿಸಿ.|जानकारी या फ़ाइल जाँचें।
+addressLength|Enter 5–130 characters, up to 18 words.|5–130 ಅಕ್ಷರ ಮತ್ತು 18 ಪದಗಳ ಒಳಗೆ ಬರೆಯಿರಿ.|5–130 अक्षर और अधिकतम 18 शब्द लिखें।
+logout|Sign out|ಹೊರಬನ್ನಿ|साइन आउट
+verified|verified jobs|ದೃಢೀಕೃತ ಕೆಲಸಗಳು|सत्यापित काम
+noSaved|Save a worker after your next job.|ಮುಂದಿನ ಕೆಲಸದ ಬಳಿಕ ಕೆಲಸಗಾರರನ್ನು ಉಳಿಸಿ.|अगले काम के बाद कामगार को सहेजें।
+reload|Try again|ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ|फिर कोशिश करें
+limited|Please wait before trying again.|ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.|थोड़ी देर में फिर कोशिश करें।
 home|Book help|ಸೇವೆ ಪಡೆಯಿರಿ|सेवा बुक करें
 your|Your home|ನಿಮ್ಮ ಮನೆ|आपका घर
 title|What’s the problem?|ಏನು ತೊಂದರೆ?|क्या समस्या है?

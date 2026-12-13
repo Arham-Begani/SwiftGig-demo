@@ -1,73 +1,83 @@
+import { principal as getPrincipal, familyView } from "../../../../lib/reads.mjs";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { transaction, sandbox } from "../../../../lib/store.mjs";
+import { transaction, sandbox, pool } from "../../../../lib/store.mjs";
 import { book, home, change, hash, requireThat, tick } from "../../../../lib/jobs.mjs";
-import { metrics, day, areas, langs, matches, active, estimate } from "../../../../lib/common.mjs";
+import { metrics, areas, langs, trades, matches, active, estimate } from "../../../../lib/common.mjs";
 import { understand, compress, problem } from "../../../../lib/ai.mjs";
+import {
+  parseBody,
+  checkOrigin,
+  sessionName,
+  token,
+  openSession,
+  cookie,
+  session,
+  quota,
+} from "../../../../lib/security.mjs";
 
 export async function POST(request, { params }) {
   try {
     const { action } = await params;
-    const env = process.env;
-    requireThat(
-      request.headers.get("x-saarthi") === "1" &&
-        (sandbox || (env.PUBLIC_ORIGIN && request.headers.get("origin") === env.PUBLIC_ORIGIN)),
-      "unauthorized",
-    );
-    if (action === "admin") {
-      requireThat(
-        sandbox ||
-          (env.ADMIN_TOKEN?.length >= 32 &&
-            request.headers.get("authorization") === "Bearer " + env.ADMIN_TOKEN),
-        "unauthorized",
-      );
-      const { area, trade } = await request.json();
-      return NextResponse.json(await transaction((s) => ({ ...metrics(s, area, trade), sandbox })));
-    }
-    if (action === "login") {
-      const token = randomUUID(),
-        { code } = await request.json();
-      await transaction((s) => {
-        const session = s.sessions.find(
-          (x) => x.id === hash(code) && x.login && x.expires > Date.now(),
-        );
-        requireThat(session, "login");
-        Object.assign(session, { id: hash(token), login: false, expires: Date.now() + 30 * day });
-      });
+    checkOrigin(request, sandbox, process.env.PUBLIC_ORIGIN);
+    const admin = ["admin", "admin-login", "admin-logout"].includes(action);
+    const name = sessionName(admin);
+    const id = hash(request.cookies.get(name)?.value || "");
+    const limit = async (key, n, period) => {
+      if (!sandbox) await quota(pool(), key, n, period);
+    };
+    if (action === "admin-login" || action === "login") {
+      requireThat(!sandbox, "unauthorized");
+      await limit(action, admin ? 10 : 120);
+      const data = await parseBody(request, action);
+      const secret = token();
+      await transaction((s) => openSession(s, admin, data, hash(secret), process.env));
       const res = NextResponse.json({ ok: true });
-      res.cookies.set("family", token, {
-        httpOnly: true,
-        sameSite: "strict",
-        secure: true,
-        path: "/",
-        maxAge: 30 * 86400,
-      });
+      res.cookies.set(name, secret, cookie(admin));
       return res;
     }
-    const id = hash(request.cookies.get("family")?.value || "");
+    if (action === "logout" || action === "admin-logout") {
+      if (!sandbox)
+        await pool().query("DELETE FROM saarthi.records WHERE kind='sessions' AND id=$1", [id]);
+      const res = NextResponse.json({ ok: true });
+      res.cookies.set(name, "", cookie(admin, true));
+      return res;
+    }
+    requireThat(sandbox || request.cookies.has(name), admin ? "unauthorized" : "login");
     const authorize = (s) => {
-      const session = s.sessions.find((x) => x.id === id && !x.login && x.expires > Date.now());
-      const f = s.families.find((f) => f.id === (sandbox ? "demo" : session?.family));
+      const sess = session(s, id, admin);
+      if (admin) {
+        requireThat(sandbox || sess, "unauthorized");
+        return true;
+      }
+      const f = s.families.find((f) => f.id === (sandbox ? "demo" : sess?.family));
       requireThat(f, "login");
       return f;
     };
-    const upload = request.headers.get("content-type")?.includes("multipart");
-    let ai, media, fields;
-    if (upload || action === "analyse") {
-      await transaction((s) => !!authorize(s));
-      requireThat(Number(request.headers.get("content-length")) <= 6 * 1024 * 1024, "size");
-      const form = await request.formData(),
-        file = form.get("file");
-      fields = Object.fromEntries(form);
-      if (file) media = await compress(Buffer.from(await file.arrayBuffer()), file.type.split(";")[0]);
-      if (action === "analyse" || file)
-        ai = await understand(
-          String(form.get("text") || "").slice(0, 350),
-          media,
-          action === "rate" ? "review" : "problem",
-        );
+    const principal = sandbox ? "demo" : await getPrincipal(pool(), id, admin);
+    await limit("requests:" + principal, 90);
+    if (action === "admin") {
+      const { area, trade } = await parseBody(request, action);
+      requireThat((!area || Object.hasOwn(areas, area)) && (!trade || trades.includes(trade)));
+      return NextResponse.json(
+        await transaction((s) => {
+          authorize(s);
+          return { ...metrics(s, area, trade), sandbox };
+        }, true),
+      );
     }
-    const d = fields ? fields : await request.json();
+    if (action === "home" && !sandbox)
+      return NextResponse.json({ ...(await familyView(pool(), id)), sandbox });
+    if (action === "analyse" || action === "rate") await limit("analysis:" + principal, 12);
+    if (action === "book" || action === "report") await limit(action + ":" + principal, 8, 600);
+    const d = await parseBody(request, action);
+    let media, ai;
+    if (d.file) {
+      requireThat(action !== "rate" || d.file.type.startsWith("audio/"));
+      media = await compress(Buffer.from(await d.file.arrayBuffer()), d.file.type.split(";")[0]);
+    }
+    if (action === "analyse" || media)
+      ai = await understand(d.text || "", media, action === "rate" ? "review" : "problem");
     const result = await transaction((s) => {
       const f = authorize(s),
         now = Date.now();
@@ -83,7 +93,12 @@ export async function POST(request, { params }) {
       if (action === "analyse") {
         const area = d.area || f.area;
         requireThat(Object.hasOwn(areas, area), "area");
-        const details = { ...problem(ai.issue, ai.urgent), area, draftId: randomUUID() };
+        const details = {
+          ...problem(ai.issue, ai.urgent),
+          area,
+          draftId: randomUUID(),
+          expires: now + 1800000,
+        };
         f.draft = details;
         return {
           ...details,
@@ -94,7 +109,7 @@ export async function POST(request, { params }) {
       }
       const j = s.jobs.find((j) => j.id === d.id && j.family === f.id);
       if (action === "book") {
-        requireThat(f.draft && d.draftId === f.draft.draftId, "retry");
+        requireThat(f.draft && f.draft.expires > now && d.draftId === f.draft.draftId, "retry");
         book(s, f, { ...f.draft, when: d.when, worker: d.worker, address: d.address });
         delete f.draft;
       } else if (action === "cancel") change(s, j, f, "cancelYes");
@@ -106,7 +121,7 @@ export async function POST(request, { params }) {
           comment: ai?.translations?.[w?.lang] || ai?.text,
         });
       } else if (action === "save") {
-        requireThat(j?.status === "confirmed");
+        requireThat(j?.status === "confirmed" && j.worker);
         if (!f.saved.includes(j.worker)) f.saved.unshift(j.worker);
       } else if (action === "preference") {
         if (Object.hasOwn(langs, d.lang)) {
@@ -114,7 +129,11 @@ export async function POST(request, { params }) {
           const chat = s.chats.find((x) => x.phone === f.phone);
           if (chat) chat.lang = d.lang;
         }
-        if (Object.hasOwn(areas, d.area)) f.area = d.area;
+        if (Object.hasOwn(areas, d.area) && d.area !== f.area) {
+          f.area = d.area;
+          delete f.draft;
+          delete f.address;
+        }
       } else if (action === "report")
         s.reports.push({
           id: randomUUID(),
@@ -140,11 +159,25 @@ export async function POST(request, { params }) {
     });
     return NextResponse.json(result);
   } catch (e) {
+    const error = e.client
+      ? e.message
+      : e instanceof SyntaxError || e instanceof TypeError
+        ? "invalid"
+        : "unavailable";
     if (!e.client) console.warn("Request failed", e.name);
-    const error = e.client ? e.message : "retry";
+    const status =
+      {
+        login: 401,
+        unauthorized: 401,
+        limited: 429,
+        size: 413,
+        unavailable: 503,
+        stale: 409,
+        openJob: 409,
+      }[error] || 400;
     return NextResponse.json(
       { error },
-      { status: ["login", "unauthorized"].includes(error) ? 401 : 400 },
+      { status, headers: status === 429 ? { "Retry-After": "60" } : {} },
     );
   }
 }
