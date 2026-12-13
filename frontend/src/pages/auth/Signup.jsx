@@ -85,7 +85,8 @@ export default function Signup() {
           name={name.trim()}
           resendIn={codeStep.resendIn}
           onBack={() => setCodeStep(null)}
-          onSignedIn={({ user }) => createProfile(user)}
+          // If this email already had an account, the code signed them in to it: leave that profile alone.
+          onSignedIn={({ user, isNew }) => (isNew ? createProfile(user) : undefined)}
         />
       </AuthLayout>
     );

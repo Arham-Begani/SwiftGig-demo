@@ -1,9 +1,11 @@
 // Email sign-in codes.
 //
-// start:  check the address → check the account exists (login) or doesn't (sign-up)
-//         → rate limits → store a hashed 6-digit code for 10 minutes → email it.
-// verify: 5 tries per code, single use → create the account (sign-up) or find it (login)
-//         → return a Firebase custom token the browser signs in with.
+// start:  check the address → rate limits → store a hashed 6-digit code for 10 minutes
+//         → email it. start answers the same whether or not an account exists, so it
+//         can't be used to find out who has a Saarthi account.
+// verify: 5 tries per code, single use → sign in to the account for that address, or
+//         create it if there is none → return a Firebase custom token for the browser.
+//         Only someone who can read the inbox learns whether the account was new.
 //
 // Codes are never stored in plain text: only an HMAC with a server-only secret.
 // Everything that counts (attempts, sends) changes inside Firestore transactions,
@@ -79,14 +81,9 @@ export async function start(body, { ip }) {
     if (name.length < 2) throw new HttpError(400, "name-invalid");
   }
 
-  const { auth, db, secret } = admin();
+  const { db, secret } = admin();
   await limitIp(db, ip, "start", IP_MAX_STARTS);
   await checkDomain(domain);
-
-  const existing = await accountFor(auth, email);
-  if (purpose === "signup" && existing) throw new HttpError(409, "account-exists");
-  if (purpose === "login" && !existing) throw new HttpError(404, "no-account");
-  if (existing?.disabled) throw new HttpError(403, "account-disabled");
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const ref = db.collection("otp_codes").doc(sha(email));
@@ -159,22 +156,22 @@ export async function verify(body, { ip }) {
     throw new HttpError(status, err, extra);
   }
 
-  let user;
+  // The code proved the person owns this inbox, so now it's safe to act on whether an
+  // account exists: sign in to it if it does (whichever screen they came from), create it if not.
+  let user = await accountFor(auth, email);
   let isNew = false;
-  if (purpose === "signup") {
+  if (!user) {
     try {
       user = await auth.createUser({ email, emailVerified: true, displayName: outcome.name || undefined });
       isNew = true;
     } catch (e) {
-      if (e?.code === "auth/email-already-exists") throw new HttpError(409, "account-exists");
-      throw e;
+      if (e?.code !== "auth/email-already-exists") throw e;
+      user = await accountFor(auth, email); // created a moment ago by a parallel request
+      if (!user) throw e;
     }
-  } else {
-    user = await accountFor(auth, email);
-    if (!user) throw new HttpError(404, "no-account");
-    if (user.disabled) throw new HttpError(403, "account-disabled");
-    if (!user.emailVerified) await auth.updateUser(user.uid, { emailVerified: true }).catch(() => {});
   }
+  if (user.disabled) throw new HttpError(403, "account-disabled");
+  if (!isNew && !user.emailVerified) await auth.updateUser(user.uid, { emailVerified: true }).catch(() => {});
   const token = await auth.createCustomToken(user.uid);
   return { token, isNew };
 }

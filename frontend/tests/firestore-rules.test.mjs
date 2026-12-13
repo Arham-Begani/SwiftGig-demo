@@ -39,7 +39,13 @@ const jid = jobRef.id;
 await expect("customer cannot accept own job", false, () => updateDoc(doc(cust.db, "jobs", jid), { status: "accepted", workerId: cust.uid, acceptedBy: cust.uid }));
 await expect("worker cannot accept on behalf of another worker", false, () => updateDoc(doc(w1.db, "jobs", jid), { status: "accepted", workerId: w2.uid, acceptedBy: w2.uid }));
 await expect("worker cannot change price while accepting", false, () => updateDoc(doc(w1.db, "jobs", jid), { status: "accepted", workerId: w1.uid, acceptedBy: w1.uid, price: 9999 }));
+await expect("customer edits price and details while the job is open", true, () => updateDoc(doc(cust.db, "jobs", jid), { price: 350, description: "Kitchen tap" }));
+await expect("customer cannot set a zero price", false, () => updateDoc(doc(cust.db, "jobs", jid), { price: 0 }));
+await expect("customer cannot put a rating on an open job", false, () => updateDoc(doc(cust.db, "jobs", jid), { rating: 5 }));
 await expect("worker accepts open job", true, () => updateDoc(doc(w1.db, "jobs", jid), { status: "accepted", workerId: w1.uid, acceptedBy: w1.uid, workerName: "W1", acceptedAt: serverTimestamp() }));
+await expect("customer cannot change the price after a worker accepts", false, () => updateDoc(doc(cust.db, "jobs", jid), { price: 50 }));
+await expect("customer cannot change the title after a worker accepts", false, () => updateDoc(doc(cust.db, "jobs", jid), { jobTitle: "Rewire whole flat" }));
+await expect("customer cannot change the price while cancelling", false, () => updateDoc(doc(cust.db, "jobs", jid), { status: "cancelled", price: 1 }));
 await expect("second worker cannot steal an accepted job", false, () => updateDoc(doc(w2.db, "jobs", jid), { status: "accepted", workerId: w2.uid, acceptedBy: w2.uid }));
 await expect("worker cannot mark job completed themselves", false, () => updateDoc(doc(w1.db, "jobs", jid), { status: "completed" }));
 await expect("customer cannot swap the worker", false, () => updateDoc(doc(cust.db, "jobs", jid), { workerId: w2.uid, acceptedBy: w2.uid }));
@@ -65,7 +71,11 @@ const complete = (u, stars, ratingOverride) => runTransaction(u.db, async (tx) =
 });
 await expect("customer cannot write a rating that doesn't match the review", false, () => complete(cust, 1, 5));
 await expect("stranger cannot complete & review someone else's job", false, () => complete(stranger, 1));
+await expect("customer cannot change the price while completing", false, () => runTransaction(cust.db, async (tx) => {
+  tx.update(doc(cust.db, "jobs", jid), { status: "completed", rating: 4, price: 1, completedAt: serverTimestamp() });
+}));
 await expect("customer completes + reviews atomically", true, () => complete(cust, 4));
+await expect("customer cannot change the price after completion", false, () => updateDoc(doc(cust.db, "jobs", jid), { price: 1 }));
 const after = (await getDoc(doc(w1.db, "users", w1.uid))).data();
 await expect(`worker rating is now 4 (got ${after.rating}, ${after.totalRatings} review)`, true, async () => { if (after.rating !== 4 || after.totalRatings !== 1) throw new Error("bad"); });
 // A second review whose new average isn't a whole number (4 then 5 → 4.5).
@@ -88,8 +98,17 @@ const after2 = (await getDoc(doc(w1.db, "users", w1.uid))).data();
 await expect(`worker rating is now 4.5 over 2 reviews (got ${after2.rating}, ${after2.totalRatings})`, true, async () => { if (after2.rating !== 4.5 || after2.totalRatings !== 2) throw new Error("bad"); });
 await expect("customer cannot review the same job twice", false, () => setDoc(doc(cust.db, "reviews", jid), { jobId: jid, workerId: w1.uid, employerId: cust.uid, rating: 5 }));
 
-await expect("notify another user", true, () => addDoc(collection(cust.db, "notifications"), { userId: w1.uid, fromId: cust.uid, title: "x", read: false }));
-await expect("cannot forge notification sender", false, () => addDoc(collection(stranger.db, "notifications"), { userId: w1.uid, fromId: cust.uid, title: "x", read: false }));
+// ---- Notifications: only the app's job updates, between the two people on that job
+const note = (from, to, extra = {}) => ({ userId: to.uid, fromId: from.uid, fromName: "Someone", fromPhoto: null, type: "job_completed", jobId: jid, jobTitle: "Fix tap", stars: 4, link: `/jobs/${jid}`, read: false, createdAt: serverTimestamp(), ...extra });
+await expect("customer tells their worker the job is complete", true, () => addDoc(collection(cust.db, "notifications"), note(cust, w1)));
+await expect("cannot forge notification sender", false, () => addDoc(collection(stranger.db, "notifications"), note(cust, w1)));
+await expect("stranger cannot notify a worker about a job they're not on", false, () => addDoc(collection(stranger.db, "notifications"), note(stranger, w1)));
+await expect("cannot send free-text notifications", false, () => addDoc(collection(cust.db, "notifications"), note(cust, w1, { title: "Your account is locked", body: "Call this number" })));
+await expect("cannot send a notification with an outside link", false, () => addDoc(collection(cust.db, "notifications"), note(cust, w1, { link: "https://evil.example" })));
+await expect("cannot send an unknown notification type", false, () => addDoc(collection(cust.db, "notifications"), note(cust, w1, { type: "promo", stars: null })));
+await expect("notification job title must be the job's own", false, () => addDoc(collection(cust.db, "notifications"), note(cust, w1, { jobTitle: "Click here to win" })));
+await expect("notification stars must match the job's rating", false, () => addDoc(collection(cust.db, "notifications"), note(cust, w1, { stars: 1 })));
+await expect("cannot notify the customer as if you were the worker", false, () => addDoc(collection(w2.db, "notifications"), note(w2, cust, { type: "job_submitted", stars: null })));
 await expect("user reads own notifications", true, () => getDocs(query(collection(w1.db, "notifications"), where("userId", "==", w1.uid))));
 await expect("user cannot read others' notifications", false, () => getDocs(query(collection(stranger.db, "notifications"), where("userId", "==", w1.uid))));
 
@@ -111,7 +130,53 @@ await expect("stranger cannot fake a job link to read contact", false, async () 
   await setDoc(doc(stranger.db, "conversations", `${stranger.uid}_${w1.uid}`), { employerId: stranger.uid, workerId: w1.uid, jobId: jid }, { merge: true });
   await getDoc(doc(stranger.db, "users", w1.uid, "private", "contact"));
 });
+await expect("cannot squat another pair's conversation id", false, () => setDoc(doc(stranger.db, "conversations", `${cust.uid}_${w2.uid}`), { employerId: stranger.uid, workerId: w2.uid }));
+await expect("conversation id must be customerId_workerId", false, () => setDoc(doc(stranger.db, "conversations", "anything"), { employerId: stranger.uid, workerId: w2.uid }));
+let lonelyJob;
+await expect("customer posts a job nobody has taken", true, async () => {
+  lonelyJob = await addDoc(collection(cust.db, "jobs"), { jobTitle: "Paint door", service: "Painter", price: 500, status: "open", employerId: cust.uid, workerId: null, createdAt: serverTimestamp() });
+});
+await expect("participant cannot point the conversation at an unrelated job", false, () => updateDoc(doc(w1.db, "conversations", convId), { jobId: lonelyJob.id }));
+await expect("participant can point the conversation at another job they share", true, () => updateDoc(doc(w1.db, "conversations", convId), { jobId: job2.id }));
 await expect("worker cannot write someone else's contact", false, () => setDoc(doc(w2.db, "users", w1.uid, "private", "contact"), { phone: "x" }));
+
+// ---- Exact address: private to the customer and the worker who takes the job
+let addrJob;
+const postWithAddress = async (u, extra = {}) => {
+  const r = doc(collection(u.db, "jobs"));
+  const b = writeBatch(u.db);
+  b.set(r, { jobTitle: "Fix geyser", service: "Plumber", location: "Andheri West", price: 600, status: "open", employerId: u.uid, workerId: null, invitedWorkerId: w2.uid, createdAt: serverTimestamp(), ...extra });
+  b.set(doc(u.db, "jobs", r.id, "private", "address"), { address: "Flat 12, Sea View, 4th Road", updatedAt: serverTimestamp() });
+  await b.commit();
+  return r;
+};
+await expect("customer posts a job with its exact address", true, async () => { addrJob = await postWithAddress(cust); });
+await expect("exact address can't go on the public job", false, () => addDoc(collection(cust.db, "jobs"), { jobTitle: "x", price: 1, status: "open", employerId: cust.uid, workerId: null, address: "Flat 12" }));
+await expect("cannot add an address to someone else's job", false, () => setDoc(doc(stranger.db, "jobs", addrJob.id, "private", "address"), { address: "x" }));
+await expect("customer reads their job's address", true, () => getDoc(doc(cust.db, "jobs", addrJob.id, "private", "address")));
+await expect("worker browsing open jobs cannot read the address", false, () => getDoc(doc(w1.db, "jobs", addrJob.id, "private", "address")));
+await expect("visitor cannot read the address", false, () => getDoc(doc(anon, "jobs", addrJob.id, "private", "address")));
+const invite = (from, to) => addDoc(collection(from.db, "notifications"), { userId: to.uid, fromId: from.uid, fromName: "C", fromPhoto: null, type: "job_invite", jobId: addrJob.id, jobTitle: "Fix geyser", stars: null, link: `/jobs/${addrJob.id}`, read: false, createdAt: serverTimestamp() });
+await expect("customer invites the worker they picked", true, () => invite(cust, w2));
+await expect("customer cannot send an invite to a worker they didn't pick", false, () => invite(cust, w1));
+await expect("worker accepts the job with an address", true, () => updateDoc(doc(w2.db, "jobs", addrJob.id), { status: "accepted", workerId: w2.uid, acceptedBy: w2.uid, workerName: "W2", acceptedAt: serverTimestamp() }));
+await expect("worker who took the job reads the address", true, () => getDoc(doc(w2.db, "jobs", addrJob.id, "private", "address")));
+await expect("other workers still cannot read it", false, () => getDoc(doc(w1.db, "jobs", addrJob.id, "private", "address")));
+const withdrawNote = (u) => ({ userId: cust.uid, fromId: u.uid, fromName: "W2", fromPhoto: null, type: "job_withdrawn", jobId: addrJob.id, jobTitle: "Fix geyser", stars: null, link: `/jobs/${addrJob.id}`, read: false, createdAt: serverTimestamp() });
+await expect("worker gives the job back and tells the customer in one batch", true, () => {
+  const b = writeBatch(w2.db);
+  b.update(doc(w2.db, "jobs", addrJob.id), { status: "open", workerId: null, acceptedBy: null, workerName: null, workerPhoto: null, acceptedAt: null });
+  b.set(doc(collection(w2.db, "notifications")), withdrawNote(w2));
+  return b.commit();
+});
+await expect("after giving it back, the worker cannot read the address", false, () => getDoc(doc(w2.db, "jobs", addrJob.id, "private", "address")));
+await expect("…or keep sending 'gave it back' notifications", false, () => addDoc(collection(w2.db, "notifications"), withdrawNote(w2)));
+await expect("customer deletes the open job and its address together", true, () => {
+  const b = writeBatch(cust.db);
+  b.delete(doc(cust.db, "jobs", addrJob.id, "private", "address"));
+  b.delete(doc(cust.db, "jobs", addrJob.id));
+  return b.commit();
+});
 
 // ---- Gig World posts
 const basePost = (u, extra = {}) => ({ workerId: u.uid, workerName: "W", imageUrl: "https://x/y.jpg", description: "Fixed it", trade: "Plumber", respectCount: 0, jobId: null, verified: false, timestamp: serverTimestamp(), ...extra });

@@ -2,7 +2,7 @@ import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, startAfter
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { db } from "./firebase";
 import { useLiveDoc, useLiveQuery } from "./hooks";
-import { contactRef, isExpired, normalizePost, normalizeUser } from "./api";
+import { contactRef, isExpired, jobAddressRef, normalizePost, normalizeUser } from "./api";
 import { toDate } from "./format";
 
 const byNewest = (field) => (a, b) => (toDate(b[field])?.getTime() || 0) - (toDate(a[field])?.getTime() || 0);
@@ -68,15 +68,14 @@ export function useWorkerPosts(workerId) {
   return useMemo(() => ({ ...res, data: res.data.filter((p) => p.imageUrl).map(normalizePost).sort(byNewest("timestamp")) }), [res]);
 }
 
-/** Someone's private contact details — readable only by them and people they're talking to. */
 /**
- * Someone's phone / UPI. Readable only once you share a job with them, and that
- * access lands a moment after the job is accepted, so a refusal is retried quietly.
+ * A private document that becomes readable a moment after something else changes
+ * (a job being accepted). A refusal is retried quietly a few times.
  */
-export function useContact(uid) {
-  const [state, setState] = useState({ data: null, loading: Boolean(uid) });
+function usePrivateDoc(makeRef, key) {
+  const [state, setState] = useState({ data: null, loading: Boolean(key) });
   useEffect(() => {
-    if (!uid) {
+    if (!key) {
       setState({ data: null, loading: false });
       return undefined;
     }
@@ -85,7 +84,7 @@ export function useContact(uid) {
     let tries = 0;
     const listen = () => {
       unsub = onSnapshot(
-        contactRef(uid),
+        makeRef(key),
         (snap) => setState({ data: snap.exists() ? snap.data() : null, loading: false }),
         () => {
           setState({ data: null, loading: false });
@@ -98,8 +97,21 @@ export function useContact(uid) {
       clearTimeout(timer);
       unsub();
     };
-  }, [uid]);
+  }, [makeRef, key]);
   return state;
+}
+
+/**
+ * Someone's phone / UPI. Readable only once you share a job with them, and that
+ * access lands a moment after the job is accepted, so a refusal is retried quietly.
+ */
+export function useContact(uid) {
+  return usePrivateDoc(contactRef, uid);
+}
+
+/** A job's exact address: only the customer and the worker who took the job can read it. */
+export function useJobAddress(jobId) {
+  return usePrivateDoc(jobAddressRef, jobId);
 }
 
 /**

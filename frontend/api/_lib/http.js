@@ -38,9 +38,27 @@ export function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+/**
+ * The caller's IP, for rate limits. The first X-Forwarded-For entry is whatever the
+ * caller typed, so it's never trusted on its own:
+ *  - On Vercel, x-vercel-forwarded-for / x-real-ip are set by Vercel's edge and can't be faked.
+ *  - Behind another proxy, set TRUSTED_PROXY_HOPS to how many proxies sit in front of the
+ *    server (usually 1); the entry that many places from the right is the one the
+ *    nearest trusted proxy saw.
+ *  - Otherwise the socket's own address.
+ */
 export function clientIp(req) {
-  const fwd = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-  return fwd || String(req.headers["x-real-ip"] || "") || req.socket?.remoteAddress || "unknown";
+  const header = (name) => String(req.headers[name] || "").split(",")[0].trim();
+  if (process.env.VERCEL) {
+    const ip = header("x-vercel-forwarded-for") || header("x-real-ip");
+    if (ip) return ip;
+  }
+  const hops = Number(process.env.TRUSTED_PROXY_HOPS || 0);
+  if (hops > 0) {
+    const chain = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (chain.length >= hops) return chain[chain.length - hops];
+  }
+  return req.socket?.remoteAddress || "unknown";
 }
 
 // The Android app serves its pages from https://localhost (Capacitor) and calls

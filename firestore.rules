@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// SwiftGig Firestore rules
+// Saarthi Firestore rules
 // Job lifecycle: open → accepted → submitted → completed  (or → cancelled)
 // "employerId" is the customer who posted the job; "workerId" is the worker who took it.
 // Older documents used "acceptedBy" for the worker, so both are honoured.
@@ -75,24 +75,50 @@ service cloud.firestore {
 
     // ----------------------------------------------------------------- jobs
     match /jobs/{jobId} {
+      // What a customer may change on their own job, and only while it is still open.
+      function editableJobKeys() {
+        return ['service', 'jobTitle', 'workType', 'description', 'images', 'jobCity', 'location',
+                'price', 'paymentType', 'urgency', 'when', 'expiresAt', 'updatedAt'];
+      }
+      // `location` is the public area ("Andheri West"). The exact address is never on the
+      // job itself: it lives in jobs/{jobId}/private/address (below).
+      function validJobFields(d) {
+        return d.price is number && d.price > 0
+          && d.jobTitle is string && d.jobTitle.size() <= 120
+          && d.get('location', '') is string && d.get('location', '').size() <= 120
+          && !d.keys().hasAny(['address', 'exactAddress']);
+      }
+
       allow read: if signedIn();
 
       allow create: if signedIn()
         && request.resource.data.employerId == uid()
         && request.resource.data.status == 'open'
-        && request.resource.data.price is number && request.resource.data.price > 0
-        && request.resource.data.jobTitle is string && request.resource.data.jobTitle.size() <= 120
-        && request.resource.data.get('workerId', null) == null;
+        && validJobFields(request.resource.data)
+        && request.resource.data.get('workerId', null) == null
+        && request.resource.data.get('acceptedBy', null) == null
+        && !request.resource.data.keys().hasAny(['rating', 'review', 'amountPaid', 'completedAt', 'submittedAt', 'completionNote']);
 
-      // Customer manages their own job: edit, cancel, or confirm completion.
+      // Customer manages their own job: edit it while it's open, cancel it, or confirm
+      // completion. Price, title and the rest are frozen once a worker has taken the job.
       allow update: if signedIn()
         && resource.data.employerId == uid()
         && request.resource.data.employerId == resource.data.employerId
         && jobWorker(request.resource.data) == jobWorker(resource.data)
         && (
-          request.resource.data.status == resource.data.status
-          || (request.resource.data.status == 'cancelled' && resource.data.status in ['open', 'accepted', 'submitted'])
-          || (request.resource.data.status == 'completed' && resource.data.status in ['accepted', 'submitted'])
+          (resource.data.status == 'open' && request.resource.data.status == 'open'
+            && changed().hasOnly(editableJobKeys())
+            && validJobFields(request.resource.data))
+          || (request.resource.data.status == 'cancelled' && resource.data.status in ['open', 'accepted', 'submitted']
+            && changed().hasOnly(['status', 'cancelledAt']))
+          || (request.resource.data.status == 'completed' && resource.data.status in ['accepted', 'submitted']
+            && changed().hasOnly(['status', 'completedAt', 'rating', 'review', 'amountPaid'])
+            && request.resource.data.rating is int
+            && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+            && request.resource.data.get('amountPaid', 0) is number
+            && request.resource.data.get('amountPaid', 0) >= 0
+            && request.resource.data.get('review', '') is string
+            && request.resource.data.get('review', '').size() <= 2000)
         );
 
       // Worker takes an open job.
@@ -117,6 +143,21 @@ service cloud.firestore {
         );
 
       allow delete: if signedIn() && resource.data.employerId == uid() && resource.data.status in ['open', 'cancelled'];
+
+      // The exact address: only the customer, and the worker once they've taken the job.
+      // Written in the same batch that creates the job (hence getAfter).
+      match /private/{docId} {
+        function job() { return get(jobPath(jobId)).data; }
+        allow read: if signedIn() && docId == 'address'
+          && (job().employerId == uid() || jobWorker(job()) == uid());
+        allow create, update: if signedIn() && docId == 'address'
+          && existsAfter(jobPath(jobId))
+          && getAfter(jobPath(jobId)).data.employerId == uid()
+          && request.resource.data.keys().hasOnly(['address', 'updatedAt'])
+          && request.resource.data.address is string
+          && request.resource.data.address.size() <= 300;
+        allow delete: if signedIn() && job().employerId == uid();
+      }
     }
 
     // -------------------------------------------------------------- reviews
@@ -134,11 +175,38 @@ service cloud.firestore {
     }
 
     // -------------------------------------------------------- notifications
+    // Only the app's own job updates, between the two people on that job. Screens build
+    // the words from `type` + the job's title, so nobody can send free text or a link.
     match /notifications/{id} {
+      function n() { return request.resource.data; }
+      function nJob() { return get(jobPath(n().jobId)).data; }
+      // Who may tell whom, per type. job_withdrawn is written in the same batch that
+      // gives the job back, so get() still shows the worker on it.
+      function relatedByJob() {
+        return (n().type == 'job_invite'
+                 && nJob().employerId == uid() && nJob().get('invitedWorkerId', null) == n().userId)
+          || (n().type in ['job_accepted', 'job_submitted', 'job_withdrawn']
+                 && nJob().employerId == n().userId && jobWorker(nJob()) == uid())
+          || (n().type == 'job_cancelled'
+                 && nJob().employerId == uid() && jobWorker(nJob()) == n().userId)
+          || (n().type == 'job_completed'
+                 && nJob().employerId == uid() && jobWorker(nJob()) == n().userId
+                 && nJob().status == 'completed' && n().stars == nJob().get('rating', null));
+      }
+
       allow create: if signedIn()
-        && request.resource.data.fromId == uid()
-        && request.resource.data.userId is string
-        && request.resource.data.read == false;
+        && n().keys().hasOnly(['userId', 'fromId', 'fromName', 'fromPhoto', 'type', 'jobId', 'jobTitle', 'stars', 'link', 'read', 'createdAt'])
+        && n().fromId == uid()
+        && n().userId is string && n().userId != uid()
+        && n().read == false
+        && n().type in ['job_invite', 'job_accepted', 'job_withdrawn', 'job_submitted', 'job_completed', 'job_cancelled']
+        && n().jobId is string
+        && n().link == '/jobs/' + n().jobId
+        && n().fromName is string && n().fromName.size() > 0 && n().fromName.size() <= 80
+        && (n().get('fromPhoto', null) == null || (n().fromPhoto is string && n().fromPhoto.size() <= 2048))
+        && n().get('jobTitle', '') == nJob().get('jobTitle', '')
+        && (n().get('stars', null) == null || n().type == 'job_completed')
+        && relatedByJob();
       allow read, delete: if signedIn() && resource.data.userId == uid();
       allow update: if signedIn() && resource.data.userId == uid() && changed().hasOnly(['read']);
     }
@@ -147,12 +215,27 @@ service cloud.firestore {
     match /conversations/{conversationId} {
       function isParticipant(d) { return d.employerId == uid() || d.workerId == uid(); }
 
+      // A conversation may point at a job only if that job really links the two people:
+      // the private-contact rule above trusts this link.
+      function jobLinks(d) {
+        return d.get('jobId', null) == null
+          || (d.jobId is string
+              && get(jobPath(d.jobId)).data.employerId == d.employerId
+              && jobWorker(get(jobPath(d.jobId)).data) == d.workerId);
+      }
+
       allow read: if signedIn() && isParticipant(resource.data);
+      // One conversation per pair, always at id "customerId_workerId", so nobody can
+      // squat another pair's id.
       allow create: if signedIn() && isParticipant(request.resource.data)
-        && request.resource.data.employerId != request.resource.data.workerId;
+        && request.resource.data.employerId is string && request.resource.data.workerId is string
+        && request.resource.data.employerId != request.resource.data.workerId
+        && conversationId == request.resource.data.employerId + '_' + request.resource.data.workerId
+        && jobLinks(request.resource.data);
       allow update: if signedIn() && isParticipant(resource.data)
         && request.resource.data.employerId == resource.data.employerId
-        && request.resource.data.workerId == resource.data.workerId;
+        && request.resource.data.workerId == resource.data.workerId
+        && (!changed().hasAny(['jobId']) || jobLinks(request.resource.data));
 
       match /messages/{messageId} {
         function conv() { return get(/databases/$(database)/documents/conversations/$(conversationId)).data; }
@@ -172,7 +255,7 @@ service cloud.firestore {
       allow read: if true;
 
       // Only workers post. "verified" is true exactly when the post is tied to a job
-      // this worker completed on SwiftGig — and the rating shown must be the job's.
+      // this worker completed on Saarthi — and the rating shown must be the job's.
       allow create: if signedIn()
         && post().workerId == uid()
         && get(/databases/$(database)/documents/users/$(uid())).data.get('role', '') == 'worker'
