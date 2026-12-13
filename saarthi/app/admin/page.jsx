@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Tour from "../Tour";
 import { Logo, Avatar, Badge } from "../parts";
 import { areas, trades, date, time, steps } from "../../lib/common.mjs";
 import {
@@ -111,13 +112,15 @@ function Board({ data: d }) {
         ))}
       </div>
       <div className="breakdown">
-        {[...steps, "cancelled"].map((k) => (
-          <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>
-            <i className={k} />
-            {names[k]}
-            <strong>{d.statuses[k]}</strong>
-          </button>
-        ))}
+        {[...steps, "cancelled"]
+          .filter((k) => d.statuses[k] > 0 || filter === k)
+          .map((k) => (
+            <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+              <i className={k} />
+              {names[k]}
+              <strong>{d.statuses[k]}</strong>
+            </button>
+          ))}
       </div>
       <div className="opsDivider" />
       <button
@@ -304,6 +307,7 @@ export default function Admin() {
           <Logo />
           <span className="label">Operations</span>
           <span className="grow" />
+          {data && <Tour mode="ops" />}
           {data?.sandbox ? (
             <span className="label">Demo</span>
           ) : (

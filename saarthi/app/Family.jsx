@@ -24,6 +24,7 @@ import {
 import { steps, areas, langs, active, date, time, local } from "../lib/common.mjs";
 import { Logo, Avatar, Worker, Rating, Badge } from "./parts";
 import { translate } from "./words";
+import Tour from "./Tour";
 import Street from "./Street";
 
 async function api(path, data = {}) {
@@ -347,6 +348,7 @@ export default function Family({ wa }) {
         <nav>
           <Logo />
           {data && nav}
+          {data && <Tour mode={lang} />}
           <label className="picker">
             <Languages size={20} />
             {langs[lang]}
