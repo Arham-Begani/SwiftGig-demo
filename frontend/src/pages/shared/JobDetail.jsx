@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Copy } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { useContact, useJob, useUserProfile } from "../../lib/queries";
+import { useContact, useJob, useJobAddress, useUserProfile } from "../../lib/queries";
 import { ContactButtons } from "../../components/contact";
 import { acceptJob, cancelJob, completeJob, conversationIdFor, isExpired, jobWorkerId, submitJob, withdrawJob } from "../../lib/api";
 import { getService, PAY_TYPES, urgencyLabel } from "../../lib/constants";
@@ -23,6 +23,9 @@ export default function JobDetail() {
   const customer = useUserProfile(job?.employerId);
   const [photo, setPhoto] = useState(null);
   const fallback = me.role === "worker" ? "/" : "/jobs";
+  // The exact address is private: only the customer and the worker on the job can read it.
+  const canSeeAddress = Boolean(job && (job.employerId === me.uid || workerId === me.uid));
+  const exactAddress = useJobAddress(canSeeAddress ? jobId : null).data?.address;
 
   if (loading) {
     return (
@@ -65,10 +68,10 @@ export default function JobDetail() {
         <div className="relative px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
           <p className="docket-label flex items-center gap-2">
             <service.icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
-            {service.label} · Posted {timeAgo(job.createdAt)}
+            {t(service.label)} · {t("Posted {when}", { when: timeAgo(job.createdAt) })}
           </p>
-          <h1 className="mt-2 max-w-[18ch] font-display text-[38px] sm:text-[50px]">{job.jobTitle || service.label}</h1>
-          <p className="mt-2 text-[16px] text-ink-2">{placeOf(job) || "Area shared in chat"}</p>
+          <h1 className="mt-2 max-w-[18ch] font-display text-[38px] sm:text-[50px]">{job.jobTitle || t(service.label)}</h1>
+          <p className="mt-2 text-[16px] text-ink-2">{placeOf(job) || t("Shared in chat")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             {expired ? <StatusText tone="neutral" label={t("Expired")} /> : <StatusText status={job.status} />}
             {isUrgent(job) && job.status === "open" && !expired && <UrgentTag />}
@@ -130,6 +133,7 @@ export default function JobDetail() {
         <div className="min-w-0 space-y-10 lg:order-1">
           <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             <Meta label={t("Where")}>{placeOf(job) || t("Shared in chat")}</Meta>
+            {exactAddress && <Meta label={t("Exact address")}><span className="whitespace-pre-wrap">{exactAddress}</span></Meta>}
             <Meta label={t("When")}>{urgencyLabel(job.urgency)}{job.when ? `, ${job.when}` : job.duration ? `, ${job.duration}` : ""}</Meta>
             <Meta label={t("Payment")}>{job.paymentMethod === "cod" ? t("Cash when the job is done") : t("Paid directly to the worker when it's done")}</Meta>
             <Meta label={t("Posted by")}>{isOwner ? t("You") : job.employerName || t("Customer")}</Meta>

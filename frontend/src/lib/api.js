@@ -126,23 +126,32 @@ export const NOTIFICATION_TEXT = {
   job_cancelled: ["{name} cancelled a job", "“{job}” won't go ahead."],
 };
 
-export async function notify(me, userId, { type, title, body, link, jobTitle = "", stars = null }) {
+/**
+ * The notification document for a job update. Only `type` + the job's id and title are
+ * stored; firestore.rules checks that the two people really share that job and that
+ * the title is the job's own, so nobody can push free text or links into someone's inbox.
+ */
+function notificationDoc(me, userId, { type, jobId, jobTitle = "", stars = null }) {
+  return {
+    userId,
+    fromId: me.uid,
+    // The rules cap these, so a very long name or an inline photo can't block the notification.
+    fromName: String(me.name || "").trim().slice(0, 80) || "Someone",
+    fromPhoto: me.photo && me.photo.length <= 2048 ? me.photo : null,
+    type,
+    jobId,
+    jobTitle,
+    stars,
+    link: `/jobs/${jobId}`,
+    read: false,
+    createdAt: serverTimestamp(),
+  };
+}
+
+export async function notify(me, userId, update) {
   if (!userId || userId === me.uid) return;
   try {
-    await addDoc(collection(db, "notifications"), {
-      userId,
-      fromId: me.uid,
-      fromName: me.name,
-      fromPhoto: me.photo || null,
-      type,
-      title,
-      body: body || "",
-      jobTitle,
-      stars,
-      link: link || "/",
-      read: false,
-      createdAt: serverTimestamp(),
-    });
+    await addDoc(collection(db, "notifications"), notificationDoc(me, userId, update));
   } catch (e) {
     console.warn("notify failed", e);
   }
@@ -169,6 +178,9 @@ export function isExpired(job) {
   return created ? Date.now() - created.getTime() > JOB_TTL_DAYS * 864e5 : false;
 }
 
+/** The exact address of a job. Only the customer and the worker on the job can read it. */
+export const jobAddressRef = (jobId) => doc(db, "jobs", jobId, "private", "address");
+
 export async function postJob(me, form, invitedWorker) {
   const expiresAt = Timestamp.fromDate(new Date(Date.now() + JOB_TTL_DAYS * 864e5));
   const payload = {
@@ -178,7 +190,7 @@ export async function postJob(me, form, invitedWorker) {
     description: form.description.trim(),
     images: form.images || [],
     jobCity: form.city.trim(),
-    location: form.address.trim(),
+    location: form.address.trim(), // the area, shown to every worker
     price: Number(form.price),
     paymentType: form.paymentType,
     urgency: form.urgency,
@@ -192,15 +204,15 @@ export async function postJob(me, form, invitedWorker) {
     createdAt: serverTimestamp(),
     expiresAt,
   };
-  const r = await addDoc(collection(db, "jobs"), payload);
+  // The job and its private address are written together, so neither exists without the other.
+  const r = doc(collection(db, "jobs"));
+  const batch = writeBatch(db);
+  batch.set(r, payload);
+  const exact = (form.exactAddress || "").trim();
+  if (exact) batch.set(jobAddressRef(r.id), { address: exact, updatedAt: serverTimestamp() });
+  await batch.commit();
   if (invitedWorker) {
-    await notify(me, invitedWorker.uid, {
-      type: "job_invite",
-      title: `${me.name} asked you to do a job`,
-      body: payload.jobTitle,
-      jobTitle: payload.jobTitle,
-      link: `/jobs/${r.id}`,
-    });
+    await notify(me, invitedWorker.uid, { type: "job_invite", jobId: r.id, jobTitle: payload.jobTitle });
   }
   return r.id;
 }
@@ -234,18 +246,14 @@ export async function acceptJob(job, me) {
     systemKind: "accepted",
     jobTitle: job.jobTitle,
   });
-  await notify(me, job.employerId, {
-    type: "job_accepted",
-    title: `${me.name} accepted your job`,
-    body: job.jobTitle,
-    jobTitle: job.jobTitle,
-    link: `/jobs/${job.id}`,
-  });
+  await notify(me, job.employerId, { type: "job_accepted", jobId: job.id, jobTitle: job.jobTitle });
   return conversationId;
 }
 
 export async function withdrawJob(job, me) {
-  await updateDoc(doc(db, "jobs", job.id), {
+  // Same batch as the notification: the rules check the worker was on the job just before.
+  const batch = writeBatch(db);
+  batch.update(doc(db, "jobs", job.id), {
     status: "open",
     workerId: null,
     acceptedBy: null,
@@ -253,13 +261,10 @@ export async function withdrawJob(job, me) {
     workerPhoto: null,
     acceptedAt: null,
   });
-  await notify(me, job.employerId, {
-    type: "job_withdrawn",
-    title: `${me.name} gave your job back`,
-    body: `“${job.jobTitle}” is open to other workers again.`,
-    jobTitle: job.jobTitle,
-    link: `/jobs/${job.id}`,
-  });
+  if (job.employerId && job.employerId !== me.uid) {
+    batch.set(doc(collection(db, "notifications")), notificationDoc(me, job.employerId, { type: "job_withdrawn", jobId: job.id, jobTitle: job.jobTitle }));
+  }
+  await batch.commit();
 }
 
 export async function submitJob(job, me, note) {
@@ -268,13 +273,7 @@ export async function submitJob(job, me, note) {
     submittedAt: serverTimestamp(),
     completionNote: (note || "").trim(),
   });
-  await notify(me, job.employerId, {
-    type: "job_submitted",
-    title: `${me.name} has finished your job`,
-    body: `Check “${job.jobTitle}”, pay them, and confirm.`,
-    jobTitle: job.jobTitle,
-    link: `/jobs/${job.id}`,
-  });
+  await notify(me, job.employerId, { type: "job_submitted", jobId: job.id, jobTitle: job.jobTitle });
 }
 
 /** Customer confirms the work, records what they paid, and rates the worker — atomically. */
@@ -321,32 +320,22 @@ export async function completeJob(job, me, { rating, comment, amountPaid }) {
     }
   });
 
-  await notify(me, workerId, {
-    type: "job_completed",
-    title: `${me.name} rated you ${stars} out of 5`,
-    body: `“${job.jobTitle}” is complete.`,
-    jobTitle: job.jobTitle,
-    stars,
-    link: `/jobs/${job.id}`,
-  });
+  await notify(me, workerId, { type: "job_completed", jobId: job.id, jobTitle: job.jobTitle, stars });
 }
 
 export async function cancelJob(job, me) {
   await updateDoc(doc(db, "jobs", job.id), { status: "cancelled", cancelledAt: serverTimestamp() });
   const workerId = jobWorkerId(job);
   if (workerId) {
-    await notify(me, workerId, {
-      type: "job_cancelled",
-      title: `${me.name} cancelled a job`,
-      body: `“${job.jobTitle}” won't go ahead.`,
-      jobTitle: job.jobTitle,
-      link: `/jobs/${job.id}`,
-    });
+    await notify(me, workerId, { type: "job_cancelled", jobId: job.id, jobTitle: job.jobTitle });
   }
 }
 
 export async function deleteJob(job) {
-  await deleteDoc(doc(db, "jobs", job.id));
+  const batch = writeBatch(db);
+  batch.delete(jobAddressRef(job.id));
+  batch.delete(doc(db, "jobs", job.id));
+  await batch.commit();
 }
 
 /* ----------------------------------------------------------------------------

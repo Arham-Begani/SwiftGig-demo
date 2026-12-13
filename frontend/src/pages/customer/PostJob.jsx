@@ -29,6 +29,7 @@ export default function PostJob() {
     photos: [],
     city: me.city || "",
     address: "",
+    exactAddress: "",
     urgency: "soon",
     when: "",
     paymentType: "fixed",
@@ -153,11 +154,14 @@ export default function PostJob() {
                 <datalist id="post-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
               </div>
               <div ref={refs.address}>
-                <Field label={t("Area or locality")} error={errors.address} hint={!errors.address && t("Share your exact address in chat later.")}>
-                  {(id, bad) => <Input id={id} value={form.address} onChange={(e) => set({ address: e.target.value })} invalid={bad} placeholder={t("e.g. Andheri West")} />}
+                <Field label={t("Area or locality")} error={errors.address} hint={!errors.address && t("Workers see this before they accept.")}>
+                  {(id, bad) => <Input id={id} value={form.address} onChange={(e) => set({ address: e.target.value })} maxLength={80} invalid={bad} placeholder={t("e.g. Andheri West")} />}
                 </Field>
               </div>
             </div>
+            <Field label={t("Exact address")} optional hint={t("Only the worker who takes your job sees this.")}>
+              {(id) => <Textarea id={id} value={form.exactAddress} onChange={(e) => set({ exactAddress: e.target.value })} rows={2} maxLength={300} autoComplete="street-address" />}
+            </Field>
             <div>
               <p className="mb-1.5 text-sm font-medium">{t("When do you need it?")}</p>
               <Choice value={form.urgency} onChange={(urgency) => set({ urgency })} options={Object.entries(URGENCY).map(([value, u]) => ({ value, label: t(u.label), hint: t(u.hint) }))} className="max-sm:!grid-cols-1" />

@@ -3,10 +3,11 @@
 //
 //   firebase emulators:start --project demo-swiftgig --only auth,firestore
 //   VITE_USE_EMULATORS=true FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 \
-//     GCLOUD_PROJECT=demo-swiftgig OTP_DEV_MAILBOX=/tmp/mailbox OTP_IP_MAX_STARTS=1000 OTP_IP_MAX_VERIFIES=1000 npx vite --port 5173
+//     GCLOUD_PROJECT=demo-swiftgig OTP_DEV_MAILBOX=/tmp/mailbox OTP_IP_MAX_STARTS=1000 OTP_IP_MAX_VERIFIES=1000 TRUSTED_PROXY_HOPS=1 npx vite --port 5173
 //   BASE=http://127.0.0.1:5173 MAILBOX=/tmp/mailbox node tests/otp-stress.test.mjs
 //
-// Optional: LIMITED_BASE=<a second server with the default per-IP limits> for the IP-limit test.
+// Optional: LIMITED_BASE=<a second server with the default per-IP limits and TRUSTED_PROXY_HOPS=1>
+// for the IP-limit test (the test sends X-Forwarded-For to act as different callers).
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { initializeApp as adminApp } from "firebase-admin/app";
@@ -79,7 +80,12 @@ section("1. Happy path: sign up, sign in with the token, log in again");
   const uid = cred.user.uid;
   await signOut(clientAuth);
   const again = await start(e, "signup");
-  check(again.status === 409 && again.error === "account-exists", "second sign-up with same email refused (409)");
+  check(again.status === 200 && again.ok, "second sign-up with same email answers like any other (no account check at start)", JSON.stringify(again));
+  const av = await verify(e, mail(e).code, "signup");
+  const cred1 = await signInWithCustomToken(clientAuth, av.token);
+  check(cred1.user.uid === uid && av.isNew === false, "…and its code signs in to the existing account, not a new one");
+  await signOut(clientAuth);
+  await coolDown(e);
   const l = await start(`  ${e.toUpperCase()}  `, "login");
   check(l.status === 200, "login start works with different case + spaces", JSON.stringify(l));
   const lv = await verify(e, mail(e).code, "login");
@@ -105,8 +111,11 @@ section("2. Email checks");
   }
   const nx = await start(`x@no-such-domain-${run}-zz.com`);
   check(nx.status === 400 && nx.error === "email-domain", "refuses a domain that doesn't exist", JSON.stringify(nx));
-  const ln = await start(email("nouser"), "login");
-  check(ln.status === 404 && ln.error === "no-account", "login for unknown email says so (404)");
+  const nouser = email("nouser");
+  const ln = await start(nouser, "login");
+  check(ln.status === 200 && ln.ok, "login for unknown email answers like any other (no account enumeration)", JSON.stringify(ln));
+  const lnv = await verify(nouser, mail(nouser).code, "login");
+  check(!!lnv.token && lnv.isNew === true, "…and once the code proves the inbox, the account is created", JSON.stringify(lnv).slice(0, 120));
   const nn = await start(email("noname"), "signup", { name: " " });
   check(nn.status === 400 && nn.error === "name-invalid", "sign-up without a name refused");
 }

@@ -1,8 +1,8 @@
 // POST /api/account/delete   (Authorization: Bearer <Firebase ID token>)
 //
 // Deletes the signed-in person's account and personal data, as app stores require:
-// profile, private contact details, Gig World posts and their photos, respect
-// markers, notifications, and the login itself. Jobs and chats the other person
+// profile, private contact details, the exact addresses on jobs they posted,
+// Gig World posts and their photos, respect markers, notifications, and the login itself. Jobs and chats the other person
 // still needs are kept, with this person's name replaced by "Deleted user".
 import { getStorage } from "firebase-admin/storage";
 import { FieldValue } from "firebase-admin/firestore";
@@ -53,6 +53,14 @@ export async function deleteAccount(req) {
   done.posts = await deleteQuery(db, db.collection("work_updates").where("workerId", "==", uid));
   done.respects = await deleteQuery(db, db.collection("respects").where("uid", "==", uid));
   done.notifications = await deleteQuery(db, db.collection("notifications").where("userId", "==", uid));
+  // Exact addresses on jobs this person posted (jobs/{id}/private/address).
+  const posted = await db.collection("jobs").where("employerId", "==", uid).select().get();
+  for (let i = 0; i < posted.docs.length; i += 400) {
+    const batch = db.batch();
+    posted.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref.collection("private").doc("address")));
+    await batch.commit();
+  }
+  done.jobAddresses = posted.size;
   done.jobsAsCustomer = await updateAll(db, db.collection("jobs").where("employerId", "==", uid), { employerName: GONE, employerPhoto: null });
   done.jobsAsWorker = await updateAll(db, db.collection("jobs").where("workerId", "==", uid), { workerName: GONE, workerPhoto: null });
   done.chatsAsCustomer = await updateAll(db, db.collection("conversations").where("employerId", "==", uid), { employerName: GONE, employerPhoto: null });
