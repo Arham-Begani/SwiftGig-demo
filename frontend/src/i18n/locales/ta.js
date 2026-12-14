@@ -811,7 +811,7 @@ export default {
   "Find work near you.": "அருகில் வேலை தேடுங்கள்.",
   "Get more customers.": "புதிய வேலை பெறுங்கள்.",
   "Get paid and reviewed": "கூலியும் கருத்தும் பெறுங்கள்",
-  "Hindi audio · Captions in six languages": "இந்தி குரல் · ஆறு மொழிகளில் வரிகள்",
+  "Subtitles in six languages": "ஆறு மொழிகளில் வசனங்கள்",
   "Hire someone nearby": "அருகில் ஆள் தேடுங்கள்",
   "I want to hire": "வேலைக்கு ஆள் தேவை",
   "I want work": "வேலை வேண்டும்",

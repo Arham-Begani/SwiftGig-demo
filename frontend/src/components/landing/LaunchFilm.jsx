@@ -1,16 +1,17 @@
 import { useRef, useState } from "react";
 import { Play } from "lucide-react";
-import { LANGUAGES, t, useI18n } from "../../i18n";
+import { LANGUAGES, t } from "../../i18n";
+
+const filmUrl = "/film/saarthi-v7-music.mp4";
 
 export default function LaunchFilm() {
-  const { lang } = useI18n();
   const video = useRef(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   function watch() {
     // Defer even the first media request until the viewer taps Play.
     const player = video.current;
-    player.src = "/film/saarthi-v6.mp4";
+    player.src = filmUrl;
     player.controls = true;
     setStarted(true);
     player.focus({ preventScroll: true });
@@ -25,13 +26,13 @@ export default function LaunchFilm() {
         <div className="sm:px-2">
           <p className="docket-label !text-on-ink/75">{t("How it works")} · 0:30</p>
           <h2 id="film-title" className="lp-h mt-3 font-display text-[36px] leading-tight sm:text-[48px]">{t("See how Suresh gets work.")}</h2>
-          <p className="mt-3 text-sm text-on-ink/80">{t("Hindi audio · Captions in six languages")}</p>
+          <p className="mt-3 text-sm text-on-ink/80">{t("Subtitles in six languages")}</p>
         </div>
         <div className="relative isolate aspect-video overflow-hidden rounded-2xl bg-black shadow-card">
           <video ref={video} className="size-full" playsInline preload="none" poster="/film/cover.jpg"
             aria-labelledby="film-title" onError={() => setFailed(true)}>
             {LANGUAGES.map(({ code, name }) => (
-              <track key={code} kind="captions" srcLang={code} label={name} default={code === lang} src={`/film/${code}.vtt`} />
+              <track key={code} kind="subtitles" srcLang={code} label={name} src={`/film/${code}.vtt`} />
             ))}
           </video>
           {!started && (
@@ -42,7 +43,7 @@ export default function LaunchFilm() {
               </span>
             </button>
           )}
-          {failed && <a href="/film/saarthi-v6.mp4" className="absolute inset-0 grid place-items-center bg-black/85 text-white underline">{t("Watch video")}</a>}
+          {failed && <a href={filmUrl} className="absolute inset-0 grid place-items-center bg-black/85 text-white underline">{t("Watch video")}</a>}
         </div>
       </div>
     </section>
