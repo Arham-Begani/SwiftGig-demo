@@ -37,23 +37,26 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
 
   if (req.mode === "navigate") {
+    const network = fetch(req);
+    // Keep the offline shell fresh without letting a cache failure hide a live page.
+    if (sameOrigin && url.pathname === "/") {
+      event.waitUntil(
+        network.then((res) => {
+          if (!res.ok) return;
+          const copy = res.clone();
+          return caches.open(SHELL).then((cache) => cache.put("/", copy));
+        }).catch(() => {})
+      );
+    }
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          // Keep route-specific preview metadata out of the shared offline shell.
-          if (res.ok && sameOrigin && url.pathname === "/") {
-            caches.open(SHELL).then((c) => c.put("/", res.clone()));
-          }
-          return res;
-        })
-        .catch(async () => (await caches.match("/")) || Response.error())
+      network.catch(async () => (await caches.match("/")) || Response.error())
     );
     return;
   }
 
-  const sameOrigin = url.origin === self.location.origin;
   if ((sameOrigin && url.pathname.startsWith("/assets/")) || url.hostname === "fonts.gstatic.com") {
     event.respondWith(cacheFirst(ASSETS, req));
     return;
