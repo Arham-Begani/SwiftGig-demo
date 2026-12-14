@@ -24,7 +24,7 @@ const looksLikeEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 export default function Signup() {
   const [params] = useSearchParams();
   const location = useLocation();
-  // "Find work" / "Hire someone" on the landing page preselect the role.
+  // "I want work" / "I want to hire" on the landing page preselect the role.
   const [role, setRole] = useState(params.get("role") === "worker" ? "worker" : "customer");
   const [name, setName] = useState("");
   const [email, setEmail] = useState(location.state?.email || "");

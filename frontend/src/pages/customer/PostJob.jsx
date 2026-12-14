@@ -96,7 +96,7 @@ export default function PostJob() {
     <Page size="wide">
       <BackLink fallback="/" className="mb-5" />
       <header className="mb-10">
-        <p className="docket-label">{t("Work order")} · {t("New")}</p>
+        <p className="docket-label">{t("Job details")} · {t("New")}</p>
         <h1 className="mt-2 font-display text-[44px] sm:text-[60px]">{t("Post a job")}</h1>
         <p className="mt-2 max-w-xl text-muted">{t("Workers nearby with the right skills will see it straight away.")}</p>
       </header>

@@ -29,14 +29,14 @@ function render({ file, title, description, image, alt, canonical, indexable }) 
 
 // Keep shared profile cards generic: no worker names, ratings or photos in metadata.
 render({
-  file: "share-gig-id.html", title: "Saarthi Gig ID | Proof of Skilled Work",
+  file: "share-gig-id.html", title: "Saarthi | Work profile",
   description: "See a worker's completed jobs and customer feedback in a shareable Saarthi work profile.",
-  image: `${homeUrl}/icons/share-gig-id-v1.jpg`, alt: "Carpentry in progress next to the words Proof of skilled work.",
+  image: `${homeUrl}/icons/share-profile-v2.jpg`, alt: "Saarthi work profile",
   indexable: false,
 });
 render({
   file: "search-privacy.html", title: "Privacy Policy | Saarthi",
-  description: "Learn how Saarthi handles account information, job records and public Gig IDs.",
-  image: `${homeUrl}/icons/share-home-v1.jpg`, alt: "A carpenter at work next to the words Your work. Your proof.",
+  description: "Learn how Saarthi handles account information, job records and public work profiles.",
+  image: `${homeUrl}/icons/share-home-v2.jpg`, alt: "Saarthi. Show your work. Get more customers.",
   canonical: `${homeUrl}/privacy`, indexable: true,
 });

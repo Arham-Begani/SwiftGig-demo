@@ -313,7 +313,7 @@ function ActionPanel({ job, me, isOwner, isAssigned, expired, worker, autoDone, 
     } else if (job.status === "completed") {
       content = (
         <Box title={t("You earned {amount}", { amount: money(job.amountPaid || job.price) })} body={job.rating ? t("{name} rated you {stars} out of 5.", { name: customerName, stars: job.rating }) : t("Job complete.")}>
-          <ButtonLink to={`/world/new?job=${job.id}`} variant="secondary" className="w-full">{t("Show this work on Gig World")}</ButtonLink>
+          <ButtonLink to={`/world/new?job=${job.id}`} variant="secondary" className="w-full">{t("Add a photo of this job")}</ButtonLink>
         </Box>
       );
     } else if (job.status === "cancelled") {

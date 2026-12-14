@@ -58,7 +58,7 @@ export default function GigId({ publicView = false }) {
     return chrome(
       <Page size="narrow">
         {!publicView && <BackLink fallback="/world" className="mb-6" />}
-        <Empty title={t("This Gig ID isn't available")} body={t("The link may be old, or the worker has left Saarthi.")} />
+        <Empty title={t("This profile is unavailable")} body={t("The link may be old, or the worker has left Saarthi.")} />
       </Page>
     );
   }
@@ -93,7 +93,7 @@ export default function GigId({ publicView = false }) {
   return chrome(
     <Page size="narrow">
       {!publicView && <BackLink fallback="/world" className="mb-6" />}
-      <h1 className="sr-only">{t("{name}'s Gig ID", { name: w.name })}</h1>
+      <h1 className="sr-only">{t("{name}'s work profile", { name: w.name })}</h1>
 
       <WorkerIdCard worker={w} />
 
@@ -101,7 +101,7 @@ export default function GigId({ publicView = false }) {
       <div className="mt-4 flex flex-wrap gap-2">
         {isMe ? (
           <>
-            <Button icon={Share2} onClick={() => setSharing(true)}>{t("Share my Gig ID")}</Button>
+            <Button icon={Share2} onClick={() => setSharing(true)}>{t("Share my profile")}</Button>
             <ButtonLink to="/world/new" variant="secondary" icon={Plus}>{t("Post work")}</ButtonLink>
             <ButtonLink to="/profile" variant="ghost">{t("Edit profile")}</ButtonLink>
           </>
@@ -123,18 +123,32 @@ export default function GigId({ publicView = false }) {
         )}
       </div>
 
+      {/* Work photos */}
+      <Section
+        title={t("Work photos")}
+        hint={wallVerified ? tn(wallVerified, "{n} photo from a verified Saarthi job", "{n} photos from verified Saarthi jobs") : undefined}
+        className="mt-10"
+      >
+        <WorkWall
+          posts={posts.data}
+          onOpen={setViewing}
+          emptyText={isMe ? t("Post photos of your work. Customers trust what they can see.") : t("{name} hasn't posted photos yet.", { name: first })}
+          action={isMe ? <ButtonLink to="/world/new" icon={Plus}>{t("Post your first photo")}</ButtonLink> : null}
+        />
+      </Section>
+
       {/* The record */}
       <section className="mt-10">
-        <h2 className="font-display text-[28px]">{t("Verified record")}</h2>
+        <h2 className="font-display text-[28px]">{t("Jobs and reviews")}</h2>
         <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Figure label={t("Jobs done")} value={w.completedGigs} />
           <Figure label={t("Rating")} value={w.totalRatings ? w.rating.toFixed(1) : "—"} sub={w.totalRatings ? tn(w.totalRatings, "{n} review", "{n} reviews") : t("No reviews yet")} />
-          <Figure label={t("Respect")} value={respect} sub={tn(postCount, "{n} post", "{n} posts")} />
+          <Figure label={t("Likes")} value={respect} sub={tn(postCount, "{n} post", "{n} posts")} />
           <Figure label={t("Verified photos")} value={verifiedPosts} sub={since ? t("Since {date}", { date: formatDate(since, { month: "short", year: "numeric" }) }) : undefined}  />
         </dl>
         <p className="mt-3 flex gap-2 rounded-2xl bg-good-wash px-4 py-3 text-[13px] text-ink-2">
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" />
-          {t("Jobs and ratings are recorded by Saarthi when a customer confirms the work. Workers can't edit them.")}
+          {t("Only customers can confirm finished jobs and give ratings.")}
         </p>
       </section>
 
@@ -156,22 +170,8 @@ export default function GigId({ publicView = false }) {
         </Section>
       )}
 
-      {/* Proof of work */}
-      <Section
-        title={t("Proof of work")}
-        hint={wallVerified ? tn(wallVerified, "{n} photo from a verified Saarthi job", "{n} photos from verified Saarthi jobs") : undefined}
-        className="mt-10"
-      >
-        <WorkWall
-          posts={posts.data}
-          onOpen={setViewing}
-          emptyText={isMe ? t("Post photos of your work. Customers trust what they can see.") : t("{name} hasn't posted photos yet.", { name: first })}
-          action={isMe ? <ButtonLink to="/world/new" icon={Plus}>{t("Post your first photo")}</ButtonLink> : null}
-        />
-      </Section>
-
       {/* Work history */}
-      <Section title={t("Work history")} className="mt-10">
+      <Section title={t("Past work")} className="mt-10">
         {reviews.loading ? (
           <Placeholder className="h-20" />
         ) : reviews.data.length ? (
@@ -208,9 +208,9 @@ export default function GigId({ publicView = false }) {
       <footer className="mt-12 rounded-3xl border border-line bg-surface p-5 text-[13px] text-muted shadow-card">
         <p className="flex items-center gap-1.5 font-medium text-ink">
           <Check className="size-4 text-good" strokeWidth={3} />
-          {t("Saarthi Gig ID")} <span className="font-mono">SA-{docketNo(w.uid)}</span>
+          {t("Saarthi")} <span className="font-mono">SA-{docketNo(w.uid)}</span>
         </p>
-        <p className="mt-1">{t("A work identity for skilled workers. Share the link or QR code — it works for anyone, no app needed.")}</p>
+        <p className="mt-1">{t("Anyone with this link can see the work photos and reviews. No app needed.")}</p>
       </footer>
 
       <PostViewer post={viewing} onClose={() => setViewing(null)} />

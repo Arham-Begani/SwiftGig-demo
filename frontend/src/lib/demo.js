@@ -45,6 +45,19 @@ export function demoGigId() {
     ],
     posts: [
       {
+        id: "dp2",
+        trade: "Carpenter",
+        area: "Andheri West",
+        thumb: "/landing/table.jpg",
+        full: "/landing/table.jpg",
+        ratio: 4 / 3,
+        caption: t("Teak dining table for six"),
+        verified: true,
+        jobRating: 5,
+        respectCount: 31,
+        timestamp: new Date(Date.now() - 6 * 3600e3),
+      },
+      {
         id: "dp1",
         trade: "Carpenter",
         area: "Andheri West",

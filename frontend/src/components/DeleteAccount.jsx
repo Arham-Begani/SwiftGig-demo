@@ -84,7 +84,7 @@ export default function DeleteAccount() {
         }
       >
         <div className="space-y-3 text-ink-2">
-          <p>{t("This removes your profile, Gig ID, Gig World posts and photos, and your login. It can't be undone.")}</p>
+          <p>{t("This permanently deletes your profile, posts, photos and login.")}</p>
           <p>{t("Jobs and chats the other person still needs are kept, with your name replaced by “Deleted user”.")}</p>
           <label className="mt-2 flex items-start gap-3 rounded-xl border border-line p-3">
             <input type="checkbox" className="mt-1 size-5 accent-[var(--bad)]" checked={sure} onChange={(e) => setSure(e.target.checked)} />

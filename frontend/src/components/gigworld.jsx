@@ -120,7 +120,7 @@ export function PostPhoto({ post, onOpen, className }) {
       {post.verified && (
         <span className="pointer-events-none absolute bottom-2.5 left-2.5">
           <span className="stamp bg-surface/95 text-[11px] text-good">
-            <Check className="size-3" strokeWidth={3} /> {t("Verified job")}
+            <Check className="size-3" strokeWidth={3} /> {t("Customer confirmed")}
           </span>
         </span>
       )}
@@ -143,7 +143,7 @@ export function PostViewer({ post, onClose }) {
           {post.verified && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-good">
               <Check className="size-4" strokeWidth={3} />
-              {post.jobRating ? t("Verified job · rated {stars} out of 5 by the customer", { stars: post.jobRating }) : t("Verified job done on Saarthi")}
+              {post.jobRating ? t("Customer rating · {stars} out of 5", { stars: post.jobRating }) : t("Customer confirmed")}
             </p>
           )}
           {post.caption && <p className="mt-2 whitespace-pre-wrap leading-relaxed">{post.caption}</p>}
@@ -189,7 +189,7 @@ export function RespectButton({ post, on, onChange, compact }) {
       onClick={click}
       disabled={mine}
       aria-pressed={on}
-      title={mine ? t("Respect from others shows here") : undefined}
+      title={mine ? t("Likes appear here") : undefined}
       className={cx(
         "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium transition-[background-color,border-color,color,transform] active:scale-95 disabled:cursor-default disabled:active:scale-100",
         on ? "border-accent/30 bg-accent-wash text-accent" : "border-line text-ink-2 hover:border-ink/30 hover:bg-hover",
@@ -198,7 +198,7 @@ export function RespectButton({ post, on, onChange, compact }) {
     >
       <ThumbsUp className={cx("size-4", on && "fill-current")} strokeWidth={1.9} />
       <span className="num">{post.respectCount > 0 ? post.respectCount : ""}</span>
-      {!compact && <span>{t("Respect")}</span>}
+      {!compact && <span>{t("Likes")}</span>}
     </button>
   );
 }
@@ -343,7 +343,7 @@ function PostMenu({ open, onClose, post, mine, onDeleted }) {
       ) : (
         <div className="space-y-2">
           <Link to={`/workers/${post.workerId}`} onClick={onClose} className="block rounded-xl border border-line-strong px-4 py-3 hover:bg-hover">
-            {t("View Gig ID")}
+            {t("View profile")}
           </Link>
           {mine ? (
             <Button variant="danger" className="w-full !justify-start" icon={Trash2} loading={busy} onClick={remove}>
@@ -395,7 +395,7 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
   const native = canShare();
 
   return (
-    <Sheet open={open} onClose={onClose} title={mine ? t("Share your Gig ID") : t("Share Gig ID")}>
+    <Sheet open={open} onClose={onClose} title={mine ? t("Share my profile") : t("Share profile")}>
       <div className="space-y-2">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`}
@@ -484,7 +484,7 @@ export function WorkWall({ posts, onOpen, emptyText, action }) {
               <img src={p.thumb} alt={p.caption || serviceLabel(p.trade)} loading="lazy" decoding="async" className="size-full object-cover" />
             )}
             {p.verified && (
-              <span className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-good text-white" title={t("Verified job")}>
+              <span className="absolute right-1 top-1 flex size-5 items-center justify-center rounded-full bg-good text-white" title={t("Customer confirmed")}>
                 <Check className="size-3" strokeWidth={3.5} />
               </span>
             )}
@@ -508,5 +508,5 @@ export function DataSaverToggle() {
 }
 
 export function respectLabel(n) {
-  return tn(n, "{n} respect", "{n} respects");
+  return tn(n, "{n} like", "{n} likes");
 }

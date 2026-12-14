@@ -14,16 +14,16 @@ export function MyGigId({ me }) {
 
   return (
     <Section
-      title={t("Your Gig ID")}
-      hint={posts.data.length ? `${tn(posts.data.length, "{n} post", "{n} posts")} · ${tn(respect, "{n} respect", "{n} respects")}` : undefined}
+      title={t("Your work profile")}
+      hint={posts.data.length ? `${tn(posts.data.length, "{n} post", "{n} posts")} · ${tn(respect, "{n} like", "{n} likes")}` : undefined}
     >
       <p className="mb-4 text-[15px] text-ink-2">
-        {t("Your Gig ID is your work record: verified jobs, ratings and photos. Send the link to any customer — they don't need the app.")}
+        {t("Send customers your photos and reviews. They can open the link without the app.")}
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
-        <Button icon={Share2} onClick={() => setSharing(true)}>{t("Share my Gig ID")}</Button>
+        <Button icon={Share2} onClick={() => setSharing(true)}>{t("Share my profile")}</Button>
         <ButtonLink to="/world/new" variant="secondary" icon={Plus}>{t("Post work")}</ButtonLink>
-        <ButtonLink to={`/workers/${me.uid}`} variant="ghost">{t("Open my Gig ID")}</ButtonLink>
+        <ButtonLink to={`/workers/${me.uid}`} variant="ghost">{t("View my profile")}</ButtonLink>
       </div>
       <WorkWall posts={posts.data} onOpen={setViewing} emptyText={t("Post photos of your work. Customers trust what they can see.")} />
       <PostViewer post={viewing} onClose={() => setViewing(null)} />

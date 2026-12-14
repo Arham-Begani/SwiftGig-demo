@@ -90,7 +90,7 @@ export default function Profile() {
     <Page size="narrow">
       <PageTitle
         title={t("Profile")}
-        action={isWorker && <Link to={`/workers/${me.uid}`} className="text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">{t("See my Gig ID")}</Link>}
+        action={isWorker && <Link to={`/workers/${me.uid}`} className="text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">{t("View my profile")}</Link>}
       />
 
       {isWorker ? (

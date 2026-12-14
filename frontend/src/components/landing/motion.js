@@ -139,34 +139,3 @@ export function useTilt(max = 7) {
   }, [max]);
   return ref;
 }
-
-/**
- * Sizes a headline so its widest line fits the column — in any language — up to `max` px.
- * The headline's direct children are its lines (set white-space: nowrap on them).
- */
-export function useFitText(max, min = 30) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const fit = () => {
-      el.style.fontSize = `${max}px`;
-      const widest = Math.max(...[...el.children].map((c) => c.scrollWidth));
-      const avail = el.clientWidth;
-      if (widest > avail) el.style.fontSize = `${Math.max(min, Math.floor((max * avail) / widest) - 1)}px`;
-    };
-    fit();
-    document.fonts?.ready?.then(fit);
-    if (typeof ResizeObserver === "undefined") return undefined;
-    let w = el.clientWidth;
-    const ro = new ResizeObserver(() => {
-      if (el.clientWidth !== w) {
-        w = el.clientWidth;
-        fit();
-      }
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [max, min]);
-  return ref;
-}

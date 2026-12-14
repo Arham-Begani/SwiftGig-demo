@@ -20,7 +20,7 @@ export default function Welcome() {
           <img src="/landing/craft-hands.jpg" alt={t("A carpenter planing wood by hand")} className="kenburns size-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-14">
             <span className="stamp animate-stamp bg-surface/95 text-[11px] text-good" style={{ animationDelay: "0.6s" }}>
-              <Check className="size-3" strokeWidth={3} /> {t("Verified job")}
+              <Check className="size-3" strokeWidth={3} /> {t("Customer confirmed")}
             </span>
           </div>
           <WheelMark className="welcome-wheel absolute right-4 top-4 size-11 text-white drop-shadow" />
@@ -32,7 +32,7 @@ export default function Welcome() {
           <span className="text-accent-fill">{t("Get recognised.")}</span>
         </h1>
         <p className="fade-up mt-3 text-[16px] leading-relaxed text-ink-2" style={{ "--d": "180ms" }}>
-          {t("Hire skilled people nearby — and every job they finish builds a Gig ID that's theirs to keep.")}
+          {t("Show your work or find someone nearby.")}
         </p>
 
         <div className="fade-up mt-auto space-y-3 pt-8" style={{ "--d": "260ms" }}>
@@ -40,14 +40,14 @@ export default function Welcome() {
             to="/signup?role=worker"
             className="flex h-14 w-full items-center justify-between rounded-2xl bg-ink px-5 text-[17px] font-medium text-on-ink shadow-lift active:scale-[0.98]"
           >
-            {t("Find work")}
+            {t("I want work")}
             <ArrowRight className="size-5" />
           </Link>
           <Link
             to="/signup?role=customer"
             className="flex h-14 w-full items-center justify-between rounded-2xl border border-line-strong bg-surface px-5 text-[17px] font-medium active:scale-[0.98]"
           >
-            {t("Hire someone")}
+            {t("I want to hire")}
             <ArrowRight className="size-5 text-muted" />
           </Link>
           <p className="pt-2 text-center text-[15px] text-muted">

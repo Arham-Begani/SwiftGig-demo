@@ -72,7 +72,7 @@ export function WorkOrderComposer({ city }) {
       className="group/composer rounded-[28px] border border-line bg-surface p-2 shadow-lift transition-[border-color,box-shadow] focus-within:border-line-strong"
     >
       <div className="flex items-center justify-between gap-3 px-4 pt-3">
-        <p className="docket-label">{t("Work order")}{city ? ` · ${city}` : ""}</p>
+        <p className="docket-label">{t("Job details")}{city ? ` · ${city}` : ""}</p>
         <p className="hidden text-[12px] text-muted sm:block">{t("Free to post. Pay the worker only when it's done.")}</p>
       </div>
       <label htmlFor="wo-text" className="sr-only">{t("Describe the job")}</label>

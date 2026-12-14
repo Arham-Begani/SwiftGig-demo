@@ -72,7 +72,7 @@ export default function NewPost() {
     setProgress(0);
     try {
       await createPost(me, { file, caption, trade, area, job }, setProgress);
-      toast(job ? t("Posted with a verified tick. Nice work!") : t("Posted to Gig World."));
+      toast(job ? t("Photo added.") : t("Photo added."));
       navigate("/world", { replace: true });
     } catch (err) {
       console.error(err);
@@ -86,9 +86,9 @@ export default function NewPost() {
   return (
     <Page size="narrow">
       <BackLink fallback="/world" className="mb-5" />
-      <p className="docket-label">{t("Gig World")} · {t("New post")}</p>
+      <p className="docket-label">{t("Work photos")} · {t("New post")}</p>
       <h1 className="mt-2 font-display text-[44px] sm:text-[56px]">{t("Show your work.")}</h1>
-      <p className="mt-2 text-muted">{t("One good photo of a finished job. It goes on Gig World and on your Gig ID.")}</p>
+      <p className="mt-2 text-muted">{t("Add a photo to your profile. Anyone can see it.")}</p>
 
       <form onSubmit={submit} className="mt-8 space-y-8" noValidate>
         {/* Photo */}
@@ -198,7 +198,7 @@ export default function NewPost() {
             <div className="flex items-center gap-3">
               <Button type="button" variant="ghost" onClick={back}>{t("Cancel")}</Button>
               <Button type="submit" size="lg" className="ml-auto min-w-44" disabled={!file}>
-                {t("Post to Gig World")}
+                {t("Share photo")}
               </Button>
             </div>
           )}

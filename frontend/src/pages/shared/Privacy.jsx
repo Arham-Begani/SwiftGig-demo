@@ -38,13 +38,13 @@ export default function Privacy() {
         <Section title="What we collect">
           <p><b>Your account:</b> your name, email address, whether you hire or work, and your city. If you choose to add them: a phone number, a UPI ID, a profile photo, the kinds of work you do, your usual rate and a short bio.</p>
           <p><b>Jobs:</b> the jobs you post or accept — title, details, area, price, photos, status — and the ratings and reviews customers leave when a job is done.</p>
-          <p><b>Messages</b> you send to the other person on a job, and <b>Gig World posts</b> (a photo, a caption and an area).</p>
+          <p><b>Messages</b> you send to the other person on a job, and <b>work posts</b> (a photo, a caption and an area).</p>
           <p><b>Sign-in codes:</b> when you ask for a code we keep a scrambled copy of it for 10 minutes, and a scrambled form of your internet address for a short time to stop abuse. We never see or store your email password.</p>
           <p>We do <b>not</b> collect your exact location, your contacts, or advertising identifiers, and we don’t track you across other apps or websites.</p>
         </Section>
 
         <Section title="Who can see what">
-          <p><b>Public:</b> a worker’s Gig ID — name, photo, kinds of work, city, rate, rating, number of jobs done, reviews and Gig World posts. That is the point of a Gig ID: it is meant to be shared.</p>
+          <p><b>Public:</b> a worker’s profile includes their name, photo, kinds of work, city, rate, rating, number of jobs done, reviews and work posts.</p>
           <p><b>Only the people you do a job with:</b> your phone number and UPI ID. They are never shown publicly.</p>
           <p><b>Private:</b> your email address and your messages, which only you and the other person in the conversation can read.</p>
         </Section>
@@ -67,7 +67,7 @@ export default function Privacy() {
 
         <Section title="Deleting your account">
           <p>In the app: <b>Profile → Delete account</b>. Or follow the steps at <Link className="underline" to="/delete-account">saarthi.works/delete-account</Link>.</p>
-          <p>Deleting removes your profile, contact details, Gig ID, Gig World posts and photos, respects and notifications, and your login, straight away. Jobs and chats that the other person still needs for their own records are kept, but your name on them is replaced with “Deleted user”.</p>
+          <p>Deleting removes your profile, contact details, work posts and photos, likes and notifications, and your login, straight away. Jobs and chats that the other person still needs for their own records are kept, but your name on them is replaced with “Deleted user”.</p>
           <p>If you can’t sign in, email us from the address on your account and we will delete it within 30 days.</p>
         </Section>
 

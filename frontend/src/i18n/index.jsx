@@ -91,12 +91,13 @@ export function I18nProvider({ children }) {
   }, [lang]);
 
   const setLang = useCallback((code) => {
-    if (!LANGUAGES.some((l) => l.code === code)) return;
+    if (code === currentLang || !LANGUAGES.some((l) => l.code === code)) return;
     try {
       localStorage.setItem(STORAGE_KEY, code);
     } catch {
       /* storage unavailable */
     }
+    setReady(false);
     setLangState(code);
   }, []);
 

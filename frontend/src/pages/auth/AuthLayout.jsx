@@ -31,7 +31,7 @@ function SampleDocket() {
 
 const steps = () => [
   [t("Post what you need"), t("Say what the job is, where it is, and what you'll pay.")],
-  [t("Someone nearby takes it"), t("A worker with the right skills accepts and messages you.")],
+  [t("Choose a nearby job"), t("A worker with the right skills accepts and messages you.")],
   [t("Pay them, rate them"), t("Pay the worker directly when it's done, then leave a rating.")],
 ];
 
@@ -47,7 +47,7 @@ export default function AuthLayout({ children }) {
             {t("Get hired. Get recognised.")}
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-2">
-            {t("Hire skilled people nearby — and every job they finish builds a Gig ID that's theirs to keep.")}
+            {t("Show your work or find someone nearby.")}
           </p>
           <SampleDocket />
           <ol className="mt-12 space-y-6">

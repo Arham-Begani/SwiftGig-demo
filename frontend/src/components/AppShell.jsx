@@ -12,15 +12,15 @@ import { LanguageSelect, LanguageSync } from "./LanguagePicker";
 const NAV = {
   worker: [
     { to: "/", label: "Jobs", icon: Briefcase, end: true },
-    { to: "/world", label: "Gig World", icon: Globe },
+    { to: "/world", label: "Work photos", icon: Globe },
     { to: "/my-work", label: "My work", icon: Wallet },
     { to: "/messages", label: "Messages", icon: MessageSquare, badge: "messages" },
-    { to: "/profile", label: "My ID", icon: IdCard, mobileOnly: true },
+    { to: "/profile", label: "Profile", icon: IdCard, mobileOnly: true },
   ],
   customer: [
     { to: "/", label: "Home", icon: Home, end: true },
     { to: "/jobs", label: "My jobs", icon: ClipboardList },
-    { to: "/world", label: "Gig World", icon: Globe },
+    { to: "/world", label: "Work photos", icon: Globe },
     { to: "/messages", label: "Messages", icon: MessageSquare, badge: "messages" },
     { to: "/profile", label: "Profile", icon: UserRound, mobileOnly: true },
   ],
@@ -273,7 +273,7 @@ function AccountMenu({ me }) {
             <p className="truncate text-[13px] text-muted">{me.email}</p>
           </div>
           <div className="pt-1.5">
-            <Link to="/profile" className={item} role="menuitem">{me.role === "worker" ? t("My ID & settings") : t("Profile & settings")}</Link>
+            <Link to="/profile" className={item} role="menuitem">{t("Profile & settings")}</Link>
             {me.role === "worker" && <Link to={`/workers/${me.uid}`} className={item} role="menuitem">{t("Public profile")}</Link>}
             <Link to="/help" className={item} role="menuitem">{t("Help")}</Link>
             <button onClick={signOut} className={cx(item, "text-bad")} role="menuitem">{t("Sign out")}</button>

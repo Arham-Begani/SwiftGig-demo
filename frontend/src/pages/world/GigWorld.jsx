@@ -71,10 +71,10 @@ export default function GigWorld() {
     <Page>
       <header className="mb-6">
         <p className="docket-label">
-          {t("Gig World")} · {formatDate(new Date(), { day: "numeric", month: "short" })}
+          {t("Work photos")} · {formatDate(new Date(), { day: "numeric", month: "short" })}
           {me.city ? ` · ${me.city}` : ""}
         </p>
-        <h1 className="mt-1.5 font-display text-[40px] sm:text-[60px]">{t("Proof of work.")}</h1>
+        <h1 className="mt-1.5 font-display text-[40px] sm:text-[60px]">{t("Show your work.")}</h1>
         <p className="mt-1.5 hidden max-w-xl text-muted sm:block">
           {t("Real jobs by real workers. A green tick means the job was done and paid for through Saarthi — it can't be faked.")}
         </p>
@@ -121,7 +121,7 @@ export default function GigWorld() {
                 ))}
               </div>
             ) : feed.error && !feed.items.length ? (
-              <Empty title={t("Couldn't load Gig World")} body={t("Check your connection and try again.")} action={<Button variant="secondary" onClick={feed.refresh}>{t("Try again")}</Button>} />
+              <Empty title={t("Couldn't load photos")} body={t("Check your connection and try again.")} action={<Button variant="secondary" onClick={feed.refresh}>{t("Try again")}</Button>} />
             ) : items.length ? (
               <div className="space-y-5">
                 {items.map((p) => (
@@ -130,10 +130,10 @@ export default function GigWorld() {
               </div>
             ) : (
               <Empty
-                title={filtered ? t("Nothing here yet") : t("Gig World is just getting started")}
+                title={filtered ? t("Nothing here yet") : t("No photos yet")}
                 body={
                   isWorker
-                    ? t("Post a photo of a job you're proud of. It goes on your Gig ID too.")
+                    ? t("Add a photo of your work to your profile.")
                     : filtered
                       ? t("Try fewer filters to see more work.")
                       : t("Workers' photos of their jobs will appear here.")
@@ -194,7 +194,7 @@ export default function GigWorld() {
                 </ul>
               </RailCard>
               <div className="rounded-3xl border border-line bg-surface p-5 text-[14px] shadow-card">
-                <Stamp tone="good" size="sm">✓ {t("Verified job")}</Stamp>
+                <Stamp tone="good" size="sm">✓ {t("Customer confirmed")}</Stamp>
                 <p className="mt-3 text-ink-2">{t("Real jobs by real workers. A green tick means the job was done and paid for through Saarthi — it can't be faked.")}</p>
                 {!isWorker && (
                   <Link to="/world?tab=workers" className="mt-3 inline-flex items-center gap-1 font-medium underline decoration-line-strong underline-offset-4 hover:decoration-ink">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowRight, ArrowUp, BadgeCheck, Check, CheckCheck, Copy, HandCoins, ImageDown, Languages, Lock,
-  Menu, MessageSquare, ShieldCheck, Signal, Sparkles, Star, ThumbsUp, WifiOff, X,
+  Play, ArrowDown, ArrowRight, ArrowUp, BadgeCheck, Check, CheckCheck, Copy, HandCoins, Lock,
+  Menu, MessageSquare, ShieldCheck, Sparkles, Star, ThumbsUp, X,
 } from "lucide-react";
 import { Wordmark, cx } from "../components/ui";
 import { Receipt, Stamp, Ticket, PriceStub, WorkerIdCard, docketNo } from "../components/brand";
@@ -9,17 +9,12 @@ import { QrCode } from "../components/gigworld";
 import { LanguageRow, LanguageSelect } from "../components/LanguagePicker";
 import { SERVICES, getService, serviceLabel } from "../lib/constants";
 import { money, timeAgo } from "../lib/format";
-import { useCountUp, useCycle, useFitScale, useFitText, useInView, useTilt, useTyping, reducedMotion } from "../components/landing/motion";
+import LaunchFilm from "../components/landing/LaunchFilm";
+import { useCountUp, useFitScale, useInView, useTilt, useTyping, reducedMotion } from "../components/landing/motion";
 import { Cursor, TransitionLink, Words } from "../components/landing/effects";
 import { goToSection, useLandingEffects, useMagnetic, usePointerVars, useScrollSpy, useScrollState } from "../components/landing/fx";
 import { t } from "../i18n";
 import { SURESH, SURESH_LINK_ID } from "../lib/demo";
-
-/*
- * The public front door. Signed-out visitors at "/" land here.
- * Story arc: Suresh the carpenter has no record (problem) → hiring is quick (how)
- * → finished work becomes proof (Gig World) → the proof is his (Gig ID).
- */
 
 const wrap = "mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8";
 const ctaPrimary =
@@ -58,7 +53,6 @@ function SectionLink({ id, onClick, ...rest }) {
 }
 const hoursAgo = (h) => new Date(Date.now() - h * 3600e3);
 
-
 /* -------------------------------------------------------------------------- */
 
 export default function Landing() {
@@ -69,15 +63,14 @@ export default function Landing() {
       <Cursor />
       <LandingHeader />
       <main>
+        <div className={cx(wrap, "pt-3 md:hidden")}><LanguageRow className="max-[430px]:grid max-[430px]:grid-cols-3 max-[430px]:[&>svg]:hidden max-[430px]:[&>button]:min-h-9" /></div>
         <Hero />
+        <LaunchFilm />
         <TradeMarquee />
-        <Problem />
-        <HowItWorks />
-        <GigWorldShowcase />
         <GigIdShowcase />
+        <GigWorldShowcase />
+        <HowItWorks />
         <ForCustomers />
-        <EveryPhone />
-        <WhyUs />
         <FairAndPrivate />
         <Validation />
         <FinalCta />
@@ -114,10 +107,10 @@ function SectionHead({ eyebrow, title, sub, className, light }) {
 
 function LandingHeader() {
   const links = [
-    ["gig-world", t("Gig World")],
-    ["gig-id", t("Gig ID")],
+    ["watch", t("Watch video")],
+    ["gig-id", t("Work profile")],
+    ["gig-world", t("Work photos")],
     ["hire", t("Hire")],
-    ["every-phone", t("Every phone")],
   ];
   const active = useScrollSpy(links.map(([id]) => id));
   const [bar, scrolled] = useScrollState();
@@ -241,34 +234,36 @@ function LandingHeader() {
 /* ---------------------------------- Hero ---------------------------------- */
 
 function Hero() {
-  const h1 = useFitText(112, 34);
-  const points = [t("Free for workers"), t("No commission"), t("6 Indian languages"), t("Works on 2G")];
+  const points = [t("Free for workers"), t("Keep all your earnings"), t("Uses less data")];
   const pointer = usePointerVars();
   return (
     <section ref={pointer} className="hero relative isolate">
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden="true" className="hero-glow pointer-events-none absolute -z-10" />
-      <div className={cx(wrap, "grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:pb-24 lg:pt-16")}>
-        <div className="min-w-0">
+      <div className={cx(wrap, "grid grid-cols-1 items-center gap-12 pb-10 pt-6 sm:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8 lg:pb-14 lg:pt-16")}>
+        <div className="min-w-0 [container-type:inline-size]">
           <p className="docket-label fade-up">{t("Saarthi · Made for India's skilled workers")}</p>
-          <h1 ref={h1} className="fade-up mt-4 font-display leading-[0.92]" style={{ "--d": "90ms", fontSize: 64 }}>
-            <span className="block w-max whitespace-nowrap">{t("Your work.")}</span>
-            <span className="relative inline-block whitespace-nowrap">
-              {t("Your proof.")}
+          <h1 className="fade-up mt-4 font-display leading-[0.99]" style={{ "--d": "90ms" }}>
+            <span className="block w-fit max-w-full">{t("Show your work.")}</span>
+            <span className="relative block w-fit max-w-full">
+              {t("Get more customers.")}
               <svg className="absolute -bottom-3 left-0 h-5 w-full text-accent-fill sm:-bottom-4" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true">
                 <path className="draw" style={{ "--len": 420, "--d": "900ms" }} d="M4 14 C 90 4, 180 18, 260 9 S 360 6, 396 11" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
               </svg>
             </span>
           </h1>
           <p className="fade-up mt-8 max-w-[34rem] text-[18px] leading-relaxed text-ink-2 sm:text-[20px]" style={{ "--d": "180ms" }}>
-            {t("Build a free Gig ID from jobs your customers confirm. Share your work record on WhatsApp or with a QR code.")}
+            {t("Create a free profile. Add photos of your work and collect customer reviews. Share it on WhatsApp.")}
           </p>
           <div className="fade-up mt-8 flex flex-wrap gap-3" style={{ "--d": "260ms" }}>
-            <Cta to="/signup?role=worker" primary>{t("Find work")}</Cta>
-            <Cta to="/signup?role=customer">{t("Hire someone")}</Cta>
+            <Cta to="/signup?role=worker" primary>{t("I want work")}</Cta>
+            <Cta to="/signup?role=customer">{t("I want to hire")}</Cta>
           </div>
+          <SectionLink id="watch" className="link-sweep mr-5 mt-5 inline-flex items-center gap-2 font-medium">
+            <Play className="size-4 fill-current text-accent-fill" /> {t("Watch video")}
+          </SectionLink>
           <SectionLink id="gig-id" className="group fade-up mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium" style={{ "--d": "320ms" }}>
-            <span className="link-sweep">{t("See what a Gig ID looks like")}</span>
+            <span className="link-sweep">{t("See Suresh’s profile")}</span>
             <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-1" />
           </SectionLink>
           <ul className="fade-up mt-10 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted" style={{ "--d": "380ms" }}>
@@ -279,9 +274,6 @@ function Hero() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 md:hidden">
-            <LanguageRow />
-          </div>
         </div>
         <HeroScene />
       </div>
@@ -351,7 +343,7 @@ function HeroScene() {
                 <Wordmark className="!text-[18px]" />
                 <span className="rounded-full bg-good-wash px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-good">{t("On duty")}</span>
               </div>
-              <p className="docket-label px-4">{t("Gig World")} · Mumbai</p>
+              <p className="docket-label px-4">{t("Work photos")} · Mumbai</p>
               <div className="mx-3 mt-2 overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
                 <div className="flex items-center gap-2.5 px-3.5 pb-2.5 pt-3">
                   <span className="flex size-9 items-center justify-center rounded-xl bg-sunken text-[13px] font-semibold">SY</span>
@@ -364,7 +356,7 @@ function HeroScene() {
                   <img src="/landing/table.jpg" alt="" className="kenburns size-full object-cover" />
                   <span className="absolute bottom-2.5 left-2.5">
                     <span className="stamp animate-stamp bg-surface/95 text-[10px] text-good" style={{ animationDelay: "1.25s" }}>
-                      <Check className="size-3" strokeWidth={3} /> {t("Verified job")}
+                      <Check className="size-3" strokeWidth={3} /> {t("Customer confirmed")}
                     </span>
                   </span>
                 </div>
@@ -386,7 +378,7 @@ function HeroScene() {
                 </div>
               </div>
               <div className="absolute inset-x-0 bottom-0 flex h-14 items-center justify-around border-t border-line bg-surface text-muted">
-                {["Jobs", "Gig World", "My work", "My ID"].map((x, i) => (
+                {["Jobs", "Work photos", "My work", "Profile"].map((x, i) => (
                   <span key={x} className={cx("text-[10px]", i === 1 && "font-semibold text-ink")}>{t(x)}</span>
                 ))}
               </div>
@@ -397,7 +389,7 @@ function HeroScene() {
 
         {/* Annotation */}
         <div className="fade-up absolute left-[92px] top-[350px] flex items-end gap-1" style={{ "--d": "2.2s" }}>
-          <span className="max-w-[170px] -rotate-[3deg] text-right font-mono text-[11.5px] leading-tight text-accent">{t("verified by the customer, not by us")}</span>
+          <span className="max-w-[170px] -rotate-[3deg] text-right font-mono text-[11.5px] leading-tight text-accent">{t("Customer confirmed")}</span>
           <svg width="62" height="40" viewBox="0 0 62 40" className="text-accent" aria-hidden="true">
             <path className="draw" style={{ "--len": 110, "--d": "2.4s" }} d="M2 34 C 22 36, 40 28, 56 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             <path d="M48 7 L57 6 L57 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -433,91 +425,6 @@ function TradeMarquee() {
   );
 }
 
-/* --------------------------------- Problem -------------------------------- */
-
-function Problem() {
-  const [ref, inView] = useInView({ threshold: 0.35 });
-  const beats = [t("Twelve years."), t("Hundreds of tables."), t("Nothing to show.")];
-  return (
-    <section className="bg-ink text-on-ink" aria-labelledby="problem-h">
-      <div className={cx(wrap, "grid gap-14 py-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end lg:py-28")}>
-        <div className="min-w-0">
-          <Reveal as="p" className="docket-label !text-on-ink/55">{t("The problem")}</Reveal>
-          <Words as="h2" id="problem-h" delay={80} className="lp-h mt-5 font-display text-[46px] leading-[0.95] sm:text-[66px] lg:text-[78px]" text={t("The hardest-working people in India don't even have a profile to show their work.")} />
-          <Reveal as="p" delay={200} className="mt-10 max-w-xl text-[19px] leading-relaxed text-on-ink/75">
-            {t("We built LinkedIn for people who sit at desks…")}
-          </Reveal>
-          <Reveal as="p" delay={450} className="lp-h mt-1 font-display text-[36px] leading-tight text-accent-fill sm:text-[48px]">
-            {t("…and forgot the people who built the desks.")}
-          </Reveal>
-        </div>
-
-        <div ref={ref} className="min-w-0">
-          <div className={cx("reveal relative rounded-[32px] border border-on-ink/15 bg-on-ink/[0.04] p-6 sm:p-8", inView && "in")}>
-            <p className="docket-label !text-on-ink/55">Suresh · {serviceLabel("Carpenter")} · Andheri</p>
-            <ul className="mt-4 space-y-1">
-              {beats.map((b, i) => (
-                <li key={b} className={cx("lp-h reveal font-display text-[34px] leading-tight sm:text-[40px]", inView && "in", i === 2 && "text-accent-fill")} style={{ "--d": `${250 + i * 260}ms` }}>
-                  {b}
-                </li>
-              ))}
-            </ul>
-            {/* An empty profile — what twelve years of work leaves behind today */}
-            <div className="relative mt-7 rounded-2xl border-2 border-dashed border-on-ink/20 p-4">
-              <div className="flex items-center gap-3">
-                <span className="size-12 rounded-xl border-2 border-dashed border-on-ink/25" />
-                <div className="flex-1 space-y-2">
-                  <span className="block h-2.5 w-2/3 rounded-full bg-on-ink/15" />
-                  <span className="block h-2.5 w-1/3 rounded-full bg-on-ink/10" />
-                </div>
-              </div>
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {[0, 1, 2].map((i) => <span key={i} className="h-9 rounded-lg bg-on-ink/[0.07]" />)}
-              </div>
-              {inView && (
-                <span className="absolute right-4 top-3">
-                  <span className="stamp animate-stamp text-[18px] !text-accent-fill" style={{ animationDelay: "1.1s", boxShadow: "none" }}>
-                    {t("No record")}
-                  </span>
-                </span>
-              )}
-            </div>
-            <p className="mt-6 text-[17px] italic leading-relaxed text-on-ink/80">{t("His work is in every home in this city. His name is in none of them.")}</p>
-          </div>
-        </div>
-      </div>
-      <ProblemPhotos />
-    </section>
-  );
-}
-
-/** Real workshops: photos open up as they scroll in, and colour in under the pointer. */
-function ProblemPhotos() {
-  const [ref, inView] = useInView({ threshold: 0.2 });
-  return (
-    <div ref={ref} className={cx(wrap, "pb-20 lg:pb-28")}>
-      <div className="grid gap-4 sm:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <figure className={cx("duo photo-open relative aspect-[4/3] overflow-hidden rounded-[32px] bg-on-ink/5", inView && "in")}>
-          <img data-parallax="-0.06" src="/landing/craft.jpg" alt={t("A carpenter at work in a timber workshop")} loading="lazy" decoding="async" className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" />
-          <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white sm:p-7">
-            <span className="font-display text-[26px] leading-tight sm:text-[34px]">{t("Every day of work…")}</span>
-            <span className="docket-label shrink-0 !text-white/70">{t("Workshop, India")}</span>
-          </figcaption>
-        </figure>
-        <figure className={cx("duo photo-open relative aspect-[4/3] overflow-hidden rounded-[32px] bg-on-ink/5 sm:aspect-auto", inView && "in")} style={{ "--d": "160ms" }}>
-          <img data-parallax="0.05" src="/landing/craft-hands.jpg" alt={t("A carpenter planing wood by hand")} loading="lazy" decoding="async" className="absolute inset-x-0 -top-[8%] h-[116%] w-full object-cover" />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white sm:p-7">
-            <span className="font-display text-[26px] leading-tight text-accent-fill sm:text-[34px]">{t("…and no record of it.")}</span>
-          </figcaption>
-        </figure>
-      </div>
-      <p className="mt-3 text-right font-mono text-[11px] text-on-ink/40">Photos: GOWTHAM AGM · Pexels</p>
-    </div>
-  );
-}
-
-/* ------------------------------- How it works ------------------------------ */
-
 function HowItWorks() {
   const [ref, inView] = useInView({ threshold: 0.3 });
   const steps = [
@@ -539,8 +446,8 @@ function HowItWorks() {
     },
     {
       who: t("Worker"),
-      head: t("Someone nearby takes it"),
-      body: t("A worker with the right skills accepts in one tap. Call, chat or WhatsApp to fix a time."),
+      head: t("Choose a nearby job"),
+      body: t("Check the pay before you accept. Call the customer to agree on a time."),
       docket: (
         <Ticket stubSide="bottom" tone="strong" stub={<PriceStub job={{ id: "lp-2", price: 300, paymentType: "fixed" }} label={t("You'll earn")} />}>
           <div className="px-4 py-3.5">
@@ -555,8 +462,8 @@ function HowItWorks() {
     },
     {
       who: t("Both"),
-      head: t("Done, paid and on the record"),
-      body: t("The customer pays by UPI and rates the work. The job is added to the worker's Gig ID for good."),
+      head: t("Get paid and reviewed"),
+      body: t("The customer pays you directly and rates your work. The review appears on your profile."),
       docket: (
         <Ticket
           stubSide="bottom"
@@ -564,10 +471,10 @@ function HowItWorks() {
           stub={
             <div className="flex items-center justify-between px-4 py-3">
               <div>
-                <p className="docket-label !text-good">{t("Gig ID")}</p>
+                <p className="docket-label !text-good">{t("Work profile")}</p>
                 <p className="font-display text-[26px] leading-none text-good">+1</p>
               </div>
-              <p className="text-right text-[12px] text-good">{t("Added to Ravi's record")}</p>
+              <p className="text-right text-[12px] text-good">{t("On Ravi’s profile")}</p>
             </div>
           }
         >
@@ -589,11 +496,11 @@ function HowItWorks() {
   ];
   return (
     <section id="how" className="scroll-mt-20">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
+      <div className={cx(wrap, "py-14 lg:py-20")}>
         <SectionHead
           eyebrow={t("How it works")}
-          title={t("Three steps. The third one changes everything.")}
-          sub={t("Hiring on Saarthi is quick. What it leaves behind is what matters.")}
+          title={t("Find work near you.")}
+          sub={t("See how Ravi gets a plumbing job.")}
         />
         <div ref={ref} className="mt-12 rounded-[36px] bg-sunken p-5 pt-10 sm:p-8 sm:pt-12 lg:p-10 lg:pt-14">
           <ol className="grid gap-12 lg:grid-cols-3 lg:gap-8">
@@ -655,19 +562,18 @@ function GigWorldShowcase() {
 
   const posts = [...live, ...FEED].filter((p) => (!trade || p.trade === trade) && (!verifiedOnly || p.verified));
   const points = [
-    { icon: BadgeCheck, head: t("A stamp nobody can fake"), body: t("Only photos from a real job that a customer confirmed and paid get it. Not even the worker can add it.") },
-    { icon: ThumbsUp, head: t("Respect adds up"), body: t("People respect good work. It counts on the worker's Gig ID, forever.") },
-    { icon: MessageSquare, head: t("Hire from a post"), body: t("See the work first. Then message or hire the person who did it.") },
+    { icon: BadgeCheck, head: t("Customer confirmed"), body: t("A green tick means the customer confirmed the job was done and paid for.") },
+    { icon: MessageSquare, head: t("Hire someone nearby"), body: t("See their work and send a message.") },
   ];
 
   return (
     <section id="gig-world" className="scroll-mt-20 border-t border-line" aria-labelledby="gw-h">
-      <div className={cx(wrap, "grid gap-12 py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 lg:py-28")}>
+      <div className={cx(wrap, "grid gap-12 py-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 lg:py-20")}>
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <Reveal as="p" className="docket-label">{t("Gig World")}</Reveal>
-          <Words as="h2" id="gw-h" delay={80} className="lp-h mt-3 font-display text-[56px] leading-[0.9] sm:text-[80px]" text={t("Proof of work.")} />
+          <Reveal as="p" className="docket-label">{t("Work photos")}</Reveal>
+          <Words as="h2" id="gw-h" delay={80} className="lp-h mt-3 font-display text-[56px] leading-[0.9] sm:text-[80px]" text={t("Show your work.")} />
           <Reveal as="p" delay={160} className="mt-5 max-w-xl text-[18px] leading-relaxed text-ink-2">
-            {t("Real jobs by real workers. When a photo comes from a job that was done and paid on Saarthi, it gets a green stamp — and that can't be faked.")}
+            {t("Add photos of jobs you’ve finished so new customers can see what you do.")}
           </Reveal>
           <ul className="mt-10 space-y-6">
             {points.map((p, i) => (
@@ -691,7 +597,7 @@ function GigWorldShowcase() {
           <div ref={ref} className="overflow-hidden rounded-[36px] border border-line bg-rail shadow-lift">
             <div className="border-b border-line bg-surface px-5 pb-4 pt-5 sm:px-6">
               <div className="flex items-center justify-between gap-3">
-                <p className="docket-label">{t("Gig World")} · Mumbai</p>
+                <p className="docket-label">{t("Work photos")} · Mumbai</p>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-wash px-2.5 py-1 text-[12px] font-medium text-accent">
                   <span className="live-dot size-1.5 rounded-full bg-accent-fill" /> {t("Live")}
                 </span>
@@ -790,7 +696,7 @@ function FeedPost({ post, fresh }) {
           {post.verified && (
             <span className="pointer-events-none absolute bottom-3 left-3">
               <span className={cx("stamp bg-surface/95 text-[11px] text-good", fresh && "animate-stamp")} style={fresh ? { animationDelay: "0.45s" } : undefined}>
-                <Check className="size-3" strokeWidth={3} /> {t("Verified job")}
+                <Check className="size-3" strokeWidth={3} /> {t("Customer confirmed")}
               </span>
             </span>
           )}
@@ -822,7 +728,7 @@ function FeedPost({ post, fresh }) {
         >
           <ThumbsUp className={cx("size-4", on && "fill-current")} strokeWidth={1.9} />
           <span key={bump} className={cx("num inline-block", bump && "pop")}>{count || ""}</span>
-          {t("Respect")}
+          {t("Likes")}
         </button>
         <TransitionLink to="/signup?role=customer" className="ml-auto inline-flex h-9 items-center rounded-full bg-ink px-4 text-[14px] font-medium text-on-ink shadow-card hover:bg-ink/88">
           {t("Hire")}
@@ -847,12 +753,12 @@ function GigIdShowcase() {
     { d: "02 Nov", job: t("Kitchen shelves, polished"), who: "Sara", stars: 4 },
   ];
   return (
-    <section id="gig-id" className="scroll-mt-20 bg-rail" aria-labelledby="gid-h">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
+    <section id="gig-id" className="scroll-mt-20 bg-rail" aria-label={t("Work profile")}>
+      <div className={cx(wrap, "py-14 lg:py-20")}>
         <SectionHead
-          eyebrow={t("Gig ID")}
-          title={t("Same Suresh. Now with proof.")}
-          sub={t("Every job he finishes adds to a work identity that belongs to him. He carries it, shares it, and nobody can take it away.")}
+          eyebrow={t("Work profile")}
+          title={t("Suresh’s work profile")}
+          sub={t("Start with your name, your area and the work you do. Here’s an example.")}
         />
         <div ref={ref} className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10">
           <div className="min-w-0">
@@ -865,7 +771,7 @@ function GigIdShowcase() {
               {[
                 [t("Jobs done"), jobs],
                 [t("Rating"), rating],
-                [t("Respect"), respect],
+                [t("Likes"), respect],
                 [t("Verified photos"), photos],
               ].map(([label, value], i) => (
                 <Reveal key={label} delay={120 + i * 90} className="rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-card">
@@ -876,10 +782,16 @@ function GigIdShowcase() {
             </dl>
             <Reveal delay={420} className="mt-3 flex gap-2.5 rounded-2xl bg-good-wash px-4 py-3 text-[14px] text-ink-2">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-good" />
-              {t("Recorded by Saarthi when a customer confirms the job. Suresh can't edit any of it.")}
+              {t("Only customers can confirm finished jobs and give ratings.")}
             </Reveal>
             <Reveal delay={480} className="mt-5 rounded-3xl border border-line bg-surface p-5 shadow-card">
-              <p className="docket-label mb-1">{t("Work history")}</p>
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <p className="docket-label">{t("Past work")}</p>
+                <TransitionLink to="/id/suresh" className="link-sweep inline-flex items-center gap-1 text-sm font-medium">{t("View profile")} <ArrowRight className="size-4" /></TransitionLink>
+              </div>
+              <div className="mb-3 grid grid-cols-2 gap-2">
+                {["table", "shelf"].map((photo) => <img key={photo} className="aspect-[5/3] w-full rounded-xl object-cover" loading="lazy" src={`/landing/${photo}.jpg`} alt={photo === "table" ? t("Dining table") : t("Kitchen shelves, polished")} />)}
+              </div>
               <ol className="divide-y divide-line">
                 {history.map((h) => (
                   <li key={h.d} className="grid grid-cols-[60px_1fr_auto] items-baseline gap-3 py-3">
@@ -923,8 +835,8 @@ function SharePanel({ inView }) {
     <Reveal delay={150} className="min-w-0">
       <div className="rounded-[36px] border border-line bg-surface p-5 shadow-lift sm:p-7">
         <p className="docket-label">{t("Share")}</p>
-        <h3 className="lp-h mt-2 font-display text-[34px] leading-tight">{t("On WhatsApp. Or at the door.")}</h3>
-        <p className="mt-2 text-[15px] text-ink-2">{t("Anyone can open a Gig ID. No app, no account.")}</p>
+        <h3 className="lp-h mt-2 font-display text-[34px] leading-tight">{t("Send your profile on WhatsApp")}</h3>
+        <p className="mt-2 text-[15px] text-ink-2">{t("Anyone can open the link without signing in.")}</p>
 
         {/* A WhatsApp-style thread with the shared link */}
         <div className="mt-6 rounded-3xl bg-sunken p-4">
@@ -998,18 +910,18 @@ function ForCustomers() {
   const quick = ["Plumber", "Electrician", "Carpenter", "Cleaner", "Painter"];
   const points = [
     [HandCoins, t("Pay the worker directly"), t("By UPI or cash, when the job is done. No middleman holding your money.")],
-    [Star, t("Rate the work"), t("Your rating goes on their Gig ID, so the next family can trust them too.")],
+    [Star, t("Rate the work"), t("Your review helps the next customer choose.")],
     [ArrowRight, t("Book again in one tap"), t("The people you trust are a tap away next time.")],
   ];
   return (
-    <section id="hire" className="scroll-mt-20" aria-labelledby="hire-h">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
-        <SectionHead eyebrow={t("For customers")} title={t("Need a hand? Say it in one line.")} sub={t("Post a job in seconds. Someone nearby with the right skills takes it — and you can see their proof of work first.")} />
+    <section id="hire" className="scroll-mt-20" aria-label={t("For customers")}>
+      <div className={cx(wrap, "py-14 lg:py-20")}>
+        <SectionHead eyebrow={t("For customers")} title={t("Need someone for a job?")} sub={t("Look at photos and reviews, or post a job for workers nearby.")} />
         <div ref={ref} className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <Reveal className="min-w-0">
             <div className="rounded-[30px] border border-line bg-surface p-2 shadow-lift">
               <div className="flex items-center justify-between gap-3 px-4 pt-3">
-                <p className="docket-label">{t("Work order")} · Mumbai</p>
+                <p className="docket-label">{t("Job details")} · Mumbai</p>
                 <p className="hidden text-[12px] text-muted sm:block">{t("Free to post. Pay the worker only when it's done.")}</p>
               </div>
               <p className="min-h-[84px] px-4 pb-2 pt-3 text-[22px] leading-snug sm:text-[26px]" aria-live="off">
@@ -1058,173 +970,23 @@ function ForCustomers() {
                 </div>
               </Ticket>
             </div>
-            <p className="mt-4 text-center text-[13px] text-muted">{t("This is the work docket workers see.")}</p>
+            <p className="mt-4 text-center text-[13px] text-muted">{t("Workers see these details.")}</p>
           </Reveal>
         </div>
       </div>
     </section>
   );
 }
-
-/* ------------------------------- Every phone ------------------------------- */
-
-const HELLO = [
-  ["English", "Get hired. Get recognised."],
-  ["हिन्दी", "काम पाएँ। पहचान पाएँ।"],
-  ["मराठी", "काम मिळवा. ओळख मिळवा."],
-  ["বাংলা", "কাজ পান। পরিচিতি পান।"],
-  ["தமிழ்", "வேலை பெறுங்கள். அங்கீகாரம் பெறுங்கள்."],
-  ["తెలుగు", "పని పొందండి. గుర్తింపు పొందండి."],
-];
-
-function EveryPhone() {
-  const [ref, visible] = useInView({ once: false, threshold: 0.25 });
-  const lang = useCycle(HELLO.length, 2300, visible);
-  const saver = useCycle(2, 2600, visible);
-  return (
-    <section id="every-phone" className="scroll-mt-20 border-t border-line" aria-labelledby="ep-h">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
-        <SectionHead
-          eyebrow={t("Every phone")}
-          title={t("Built for a ₹6,000 phone.")}
-          sub={t("Six languages, chosen before a single word of English. Light enough for 2G. It even opens with no signal.")}
-        />
-        <div ref={ref} className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {/* Languages */}
-          <Reveal className="spot spot-dark rounded-[32px] bg-ink p-6 text-on-ink sm:p-8 md:col-span-2">
-            <div className="flex items-center justify-between">
-              <p className="docket-label !text-on-ink/55">{t("Six languages")}</p>
-              <Languages className="size-5 text-accent-fill" />
-            </div>
-            <div className="mt-6 min-h-[150px] sm:min-h-[170px]">
-              <p key={lang} className="slide-in font-display text-[40px] leading-[1.08] sm:text-[60px]" lang={["en", "hi", "mr", "bn", "ta", "te"][lang]}>
-                {HELLO[lang][1]}
-              </p>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {HELLO.map(([name], i) => (
-                <span key={name} className={cx("rounded-full px-3 py-1 text-[13px] transition-colors", i === lang ? "bg-accent-fill text-white" : "bg-on-ink/10 text-on-ink/70")}>
-                  {name}
-                </span>
-              ))}
-            </div>
-          </Reveal>
-
-          {/* Photo shrink */}
-          <Reveal delay={100} className="spot rounded-[32px] border border-line bg-surface p-6 shadow-card transition-[border-color] hover:border-line-strong sm:p-7">
-            <div className="flex items-center justify-between">
-              <p className="docket-label">{t("Light on data")}</p>
-              <ImageDown className="size-5 text-accent-fill" />
-            </div>
-            <p className="mt-5 font-display text-[44px] leading-none">3.1 MB → 25 KB</p>
-            <div className="mt-5 h-3 overflow-hidden rounded-full bg-sunken">
-              <div className={cx("h-full rounded-full bg-ink", visible && "shrink-bar")} />
-            </div>
-            <p className="mt-4 text-[15px] leading-relaxed text-ink-2">{t("Photos are shrunk on the phone before they're sent. A whole feed costs less than one WhatsApp video.")}</p>
-          </Reveal>
-
-          {/* Data saver */}
-          <Reveal delay={150} className="spot rounded-[32px] border border-line bg-surface p-6 shadow-card transition-[border-color] hover:border-line-strong sm:p-7">
-            <div className="flex items-center justify-between">
-              <p className="docket-label">{t("Data saver")}</p>
-              <span className={cx("relative h-5 w-9 rounded-full transition-colors duration-500", saver ? "bg-good" : "bg-line-strong")} aria-hidden="true">
-                <span className={cx("absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-[left] duration-500", saver ? "left-[18px]" : "left-0.5")} />
-              </span>
-            </div>
-            <div className="mt-5 overflow-hidden rounded-2xl border border-line">
-              <div className="relative aspect-[16/10] bg-sunken">
-                <img src="/landing/fan.jpg" alt="" loading="lazy" className={cx("size-full object-cover transition-opacity duration-500", saver && "opacity-0")} />
-                <span className={cx("absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted transition-opacity duration-500", !saver && "opacity-0")}>
-                  {(() => {
-                    const Icon = getService("Electrician").icon;
-                    return <Icon className="size-6" strokeWidth={1.5} />;
-                  })()}
-                  <span className="rounded-full border border-line-strong bg-surface px-3 py-1 text-[12px] font-medium text-ink">{t("Tap to show photo")}</span>
-                </span>
-              </div>
-            </div>
-            <p className="mt-4 text-[15px] leading-relaxed text-ink-2">{t("Photos wait until you tap them. It switches on by itself on 2G.")}</p>
-          </Reveal>
-
-          {/* Offline */}
-          <Reveal delay={200} className="spot rounded-[32px] border border-line bg-surface p-6 shadow-card transition-[border-color] hover:border-line-strong sm:p-7">
-            <div className="flex items-center justify-between">
-              <p className="docket-label">{t("No signal")}</p>
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted">
-                <Signal className="size-3.5" /> —
-              </span>
-            </div>
-            <div className="mt-5 flex items-center gap-2.5 rounded-2xl bg-warn-wash px-4 py-3 text-[14px]">
-              <WifiOff className="size-4 shrink-0 text-warn" />
-              {t("You're offline. Showing what was saved on this phone.")}
-            </div>
-            <div className="mt-3 space-y-2">
-              {[0.9, 0.7].map((w, i) => (
-                <div key={i} className="flex items-center gap-3 rounded-2xl border border-line p-3">
-                  <span className="size-9 rounded-xl bg-sunken" />
-                  <span className="block h-2.5 rounded-full bg-sunken" style={{ width: `${w * 60}%` }} />
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-[15px] leading-relaxed text-ink-2">{t("Gig World and your jobs still open, with everything saved on the phone.")}</p>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------- Why us --------------------------------- */
-
-function WhyUs() {
-  const rows = [
-    ["Urban Company", t("Locked inside their app")],
-    ["Apna, WorkIndia", t("A CV you wrote yourself")],
-    ["JustDial, Sulekha", t("A business listing, not a person")],
-    ["LinkedIn", t("Made for desk jobs, in English")],
-    ["e-Shram", t("Proof that you work — not how well")],
-  ];
-  return (
-    <section className="bg-rail" aria-labelledby="why-h">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
-        <SectionHead eyebrow={t("Why Saarthi")} title={t("Other platforms rent your reputation. We give it back.")} />
-        <div className="mt-12 overflow-hidden rounded-[32px] border border-line bg-surface shadow-card">
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-4 border-b border-line px-5 py-3 sm:px-8">
-            <span className="docket-label">{t("Platform")}</span>
-            <span className="docket-label">{t("Where a worker's record lives")}</span>
-          </div>
-          <ul>
-            {rows.map(([name, what], i) => (
-              <Reveal as="li" key={name} delay={i * 80} className="why-row group grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-4 border-b border-line px-5 py-4 sm:px-8">
-                <span className="font-semibold transition-transform duration-300 ease-out group-hover:translate-x-1.5">{name}</span>
-                <span className="text-ink-2 line-through decoration-transparent decoration-2 transition-[text-decoration-color] duration-300 group-hover:decoration-accent-fill/70">{what}</span>
-              </Reveal>
-            ))}
-            <Reveal as="li" delay={rows.length * 80} className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-4 bg-ink px-5 py-6 text-on-ink sm:px-8">
-              <Wordmark className="!text-[26px] !text-on-ink" />
-              <span className="text-[17px] font-semibold sm:pr-32">{t("Verified by customers — and owned by the worker")}</span>
-              <span className="absolute right-8 top-1/2 hidden -translate-y-1/2 sm:block">
-                <span className="stamp text-[16px] !text-accent-fill" style={{ boxShadow: "none" }}>{t("Yours")}</span>
-              </span>
-            </Reveal>
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------- Fair and private ---------------------------- */
 
 function FairAndPrivate() {
   const cards = [
-    [HandCoins, t("Free for workers"), t("No commission on what workers earn. Not now, not later.")],
+    [HandCoins, t("Free for workers"), t("Saarthi takes no share of your pay.")],
     [Lock, t("Numbers stay private"), t("Phone numbers and UPI IDs show only when two people share a job.")],
-    [ShieldCheck, t("Nobody can edit the record"), t("Jobs and ratings are written when a customer confirms. Workers can't change them — and neither can we.")],
+    [ShieldCheck, t("Uses less data"), t("On slow connections, tap a photo to load it. You can still see saved jobs offline.")],
   ];
   return (
-    <section aria-labelledby="fair-h">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
+    <section id="every-phone" className="scroll-mt-20" aria-label={t("Fair by design")}>
+      <div className={cx(wrap, "py-14 lg:py-20")}>
         <SectionHead eyebrow={t("Fair by design")} title={t("Built to be trusted.")} />
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {cards.map(([Icon, head, body], i) => (
@@ -1276,7 +1038,7 @@ function Validation() {
 function FinalCta() {
   return (
     <section aria-labelledby="cta-h">
-      <div className={cx(wrap, "py-20 lg:py-28")}>
+      <div className={cx(wrap, "py-14 lg:py-20")}>
         <div className="spot relative overflow-hidden rounded-[40px] border border-line bg-rail px-6 py-16 sm:px-12 lg:px-16 lg:py-24">
           <div className="pointer-events-none absolute -right-6 top-10 hidden w-[300px] lg:block" aria-hidden="true">
             <div data-parallax="-0.12">
@@ -1292,13 +1054,13 @@ function FinalCta() {
             </div>
             </div>
           </div>
-          <Words as="h2" id="cta-h" className="lp-h max-w-3xl font-display text-[52px] leading-[0.92] sm:text-[80px] lg:text-[96px]" text={t("They've done the work. It's time the world could see it.")} />
+          <Words as="h2" id="cta-h" className="lp-h max-w-3xl font-display text-[52px] leading-[0.92] sm:text-[80px] lg:text-[96px]" text={t("Create your free profile.")} />
           <Reveal delay={150} className="mt-10 flex flex-wrap gap-3">
-            <Cta to="/signup?role=worker" primary>{t("Find work")}</Cta>
-            <Cta to="/signup?role=customer">{t("Hire someone")}</Cta>
+            <Cta to="/signup?role=worker" primary>{t("I want work")}</Cta>
+            <Cta to="/signup?role=customer">{t("I want to hire")}</Cta>
           </Reveal>
           <Reveal delay={250} as="p" className="mt-6 text-[14px] text-muted">
-            {t("Free for workers. No commission. Six languages.")}
+            {t("Keep all your earnings")}
           </Reveal>
         </div>
       </div>
@@ -1312,11 +1074,11 @@ function Footer() {
       <div className={cx(wrap, "flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between")}>
         <div>
           <Wordmark />
-          <p className="mt-2 text-[13px] text-muted">{t("Your work. Your proof.")} © 2026 Saarthi</p>
-          <p className="mt-1 max-w-xs text-[13px] text-muted">{t("Saarthi (सारथी): the skilled hand that steers the chariot.")}</p>
+          <p className="mt-2 text-[13px] text-muted">{t("Show your work. Get more customers.")} © 2026 Saarthi</p>
+          <p className="mt-1 max-w-xs text-[13px] text-muted">{t("Free for workers")}</p>
         </div>
         <LanguageRow />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <TransitionLink to="/privacy" className="rounded-full px-3.5 py-2 text-[14px] text-muted transition-colors hover:bg-hover"><span className="link-sweep">{t("Privacy policy")}</span></TransitionLink>
           <TransitionLink to="/login" className="rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-hover"><span className="link-sweep">{t("Sign in")}</span></TransitionLink>
           <TransitionLink to="/signup" className="shine rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink transition-transform duration-300 hover:-translate-y-px">{t("Join Saarthi")}</TransitionLink>

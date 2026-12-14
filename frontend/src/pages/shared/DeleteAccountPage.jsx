@@ -23,7 +23,7 @@ export default function DeleteAccountPage() {
           <li>{t("Tick the box to confirm, then tap Delete my account.")}</li>
         </ol>
         <p className="mt-6 text-[16px] leading-relaxed text-ink-2">
-          {t("This removes your profile, Gig ID, Gig World posts and photos, and your login. It can't be undone.")}{" "}
+          {t("This permanently deletes your profile, posts, photos and login.")}{" "}
           {t("Jobs and chats the other person still needs are kept, with your name replaced by “Deleted user”.")}
         </p>
         <div className="mt-8 rounded-2xl border border-line bg-surface p-5">
