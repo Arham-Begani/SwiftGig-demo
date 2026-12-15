@@ -29,7 +29,7 @@ export default function LaunchFilm() {
           <p className="mt-3 text-sm text-on-ink/80">{t("Subtitles in six languages")}</p>
         </div>
         <div className="relative isolate aspect-video overflow-hidden rounded-2xl bg-black shadow-card">
-          <video ref={video} className="size-full" playsInline preload="none" poster="/film/cover.jpg"
+          <video ref={video} className="size-full" playsInline loop preload="none" poster="/film/cover.jpg"
             aria-labelledby="film-title" onError={() => setFailed(true)}>
             {LANGUAGES.map(({ code, name }) => (
               <track key={code} kind="subtitles" srcLang={code} label={name} src={`/film/${code}.vtt`} />
