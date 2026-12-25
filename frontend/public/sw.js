@@ -3,11 +3,11 @@
 // - Pages: network first, so a new deploy always shows; the saved app shell is
 //   used only when the phone is offline.
 // - /assets/*: file names carry a content hash, so they never change — cache first.
-// - Fonts and work photos: cache first, photos capped so the phone doesn't fill up.
+// - Work photos: cache first and capped, so the phone doesn't fill up. Fonts are in /assets/.
 // - Everything else (Firestore, Auth, uploads) is never touched.
 //
 // Bump VERSION to drop every cache on the next visit.
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = `sg-shell-${VERSION}`;
 const ASSETS = `sg-assets-${VERSION}`;
 const PHOTOS = `sg-photos-${VERSION}`;
@@ -57,12 +57,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if ((sameOrigin && url.pathname.startsWith("/assets/")) || url.hostname === "fonts.gstatic.com") {
+  if (sameOrigin && url.pathname.startsWith("/assets/")) {
     event.respondWith(cacheFirst(ASSETS, req));
-    return;
-  }
-  if (url.hostname === "fonts.googleapis.com") {
-    event.respondWith(staleWhileRevalidate(ASSETS, req));
     return;
   }
   if (isPhoto(url)) {
@@ -80,18 +76,6 @@ async function cacheFirst(name, req, max) {
     if (max) trim(cache, max);
   }
   return res;
-}
-
-async function staleWhileRevalidate(name, req) {
-  const cache = await caches.open(name);
-  const hit = await cache.match(req);
-  const fresh = fetch(req)
-    .then((res) => {
-      if (res.ok) cache.put(req, res.clone());
-      return res;
-    })
-    .catch(() => hit);
-  return hit || fresh;
 }
 
 async function trim(cache, max) {

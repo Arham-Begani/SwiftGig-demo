@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { reducedMotion, useInView } from "./motion";
+import { preloadApp } from "../../lib/loadApp";
 import { canTransition, finePointer, runTransition, setOrigin } from "./fx";
 
 /**
@@ -28,7 +29,7 @@ export const TransitionLink = forwardRef(function TransitionLink({ to, onClick, 
       setTimeout(check, 16);
     }));
   };
-  return <Link ref={ref} to={to} onClick={handle} {...rest} />;
+  return <Link ref={ref} to={to} onClick={handle} onPointerEnter={preloadApp} onPointerDown={preloadApp} onFocus={preloadApp} {...rest} />;
 });
 
 /**

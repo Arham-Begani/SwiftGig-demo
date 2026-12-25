@@ -857,4 +857,13 @@ export default {
   "{name}'s work profile": "{name}-এর প্রোফাইল",
   "{n} like": "{n} পছন্দ",
   "{n} likes": "{n} পছন্দ",
+  "Message not sent. Try again.": "মেসেজ যায়নি। আবার চেষ্টা করুন।",
+  "Photo couldn't be sent.": "ছবি পাঠানো যায়নি।",
+  "Recent work": "সাম্প্রতিক কাজ",
+  "Shown to customers when they pay you, so they can pay in one tap.": "টাকা দেওয়ার সময় গ্রাহকরা এটা দেখবেন, যাতে এক ট্যাপেই টাকা দিতে পারেন।",
+  "Skip to content": "সরাসরি মূল অংশে যান",
+  "Start over": "নতুন করে শুরু করুন",
+  "This page didn't load": "এই পেজ খোলেনি",
+  "View job": "কাজ দেখুন",
+  "We kept what you wrote last time.": "গতবার যা লিখেছিলেন, আমরা রেখে দিয়েছি।",
 };

@@ -17,7 +17,7 @@ export default function Welcome() {
 
       <main className="flex flex-1 flex-col px-5 pb-6">
         <div className="fade-up relative mt-3 overflow-hidden rounded-[28px] bg-sunken shadow-card" style={{ aspectRatio: "4 / 3.2" }}>
-          <img src="/landing/craft-hands.jpg" alt={t("A carpenter planing wood by hand")} className="kenburns size-full object-cover" />
+          <img src="/landing/craft-hands.webp" alt={t("A carpenter planing wood by hand")} className="kenburns size-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-14">
             <span className="stamp animate-stamp bg-surface/95 text-[11px] text-good" style={{ animationDelay: "0.6s" }}>
               <Check className="size-3" strokeWidth={3} /> {t("Customer confirmed")}

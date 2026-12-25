@@ -14,7 +14,7 @@ const byDate = (field) => (a, b) => (toDate(b[field])?.getTime() || 0) - (toDate
 export default function MyWork() {
   const { me } = useAuth();
   const mine = useWorkerJobs(me.uid);
-  const [tab, setTab] = useState("active");
+  const [picked, setTab] = useState(null);
 
   const groups = useMemo(() => {
     const active = mine.data.filter((j) => j.status === "accepted" || j.status === "submitted").sort(byDate("acceptedAt"));
@@ -24,23 +24,28 @@ export default function MyWork() {
   }, [mine.data]);
   const sum = useMemo(() => earningsSummary(groups.done), [groups.done]);
   const weeks = useMemo(() => weeklyEarnings(groups.done, 8), [groups.done]);
+  const tab = picked || (groups.active.length || !groups.done.length ? "active" : "done");
   const pending = groups.active.reduce((s, j) => s + earningsOf(j), 0);
 
   return (
     <Page>
       <PageTitle title={t("My work")} subtitle={t("Jobs you've taken and what you've earned.")} />
 
-      <Section title={t("Earnings")}>
+      {/* Work in hand comes first; with nothing in hand, the money does. */}
+      <div className="flex flex-col">
+      <Section title={t("Earnings")} className={groups.active.length ? "order-2 mt-10 !mb-0" : ""}>
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Figure label={t("This week")} value={money(sum.thisWeek)} />
           <Figure label={t("This month")} value={money(sum.thisMonth)} />
           <Figure label={t("All time")} value={money(sum.total)} sub={tn(sum.count, "{n} job", "{n} jobs")} />
           <Figure label={t("In progress")} value={money(pending)} sub={t("Paid when confirmed")} />
         </dl>
-        <div className="mt-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
-          <p className="mb-3 text-sm text-muted">{t("Last 8 weeks")}</p>
-          <WeeklyBars weeks={weeks} />
-        </div>
+        {weeks.some((w) => w.amount > 0) && (
+          <div className="mt-3 rounded-2xl border border-line bg-surface p-5 shadow-card">
+            <p className="mb-3 text-sm text-muted">{t("Last 8 weeks")}</p>
+            <WeeklyBars weeks={weeks} />
+          </div>
+        )}
         <p className="mt-6 text-sm text-ink-2">
           {t("Customers pay you directly in cash or by UPI when they confirm the job.")}{" "}
           {me.upiId ? (
@@ -80,6 +85,7 @@ export default function MyWork() {
           />
         )}
       </Section>
+      </div>
     </Page>
   );
 }
@@ -131,7 +137,9 @@ function WeeklyBars({ weeks }) {
       </div>
       <div className="mt-1.5 flex gap-[2px] text-[11px] text-muted">
         {weeks.map((w, i) => (
-          <span key={w.from} className="flex-1 text-center">{i === weeks.length - 1 ? t("This week") : i % 2 === 0 ? shortDate(w.from) : ""}</span>
+          <span key={w.from} className={cx("flex min-w-0 flex-1 whitespace-nowrap", i === 0 ? "justify-start" : i === weeks.length - 1 ? "justify-end" : "justify-center")}>
+            {i === weeks.length - 1 ? t("This week") : i === 0 || i === 3 ? shortDate(w.from) : ""}
+          </span>
         ))}
       </div>
     </div>

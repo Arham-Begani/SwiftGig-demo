@@ -18,7 +18,7 @@ export function ThemeProvider({ children }) {
     const apply = () => {
       const dark = theme === "dark" || (theme === "system" && mq.matches);
       document.documentElement.classList.toggle("dark", dark);
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0c0e0e" : "#f6f5f1");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121210" : "#f7f6f2");
     };
     apply();
     mq.addEventListener("change", apply);

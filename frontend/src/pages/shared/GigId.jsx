@@ -8,6 +8,7 @@ import { ensureConversation } from "../../lib/api";
 import { getService, serviceLabel } from "../../lib/constants";
 import { firstName, formatDate, money, toDate } from "../../lib/format";
 import { rememberDestination } from "../../lib/redirect";
+import { usePageTitle } from "../../lib/title";
 import { SURESH_LINK_ID, demoGigId, isDemoWorker } from "../../lib/demo";
 import { BackLink, Button, ButtonLink, Empty, Page, Placeholder, Rating, Section, Wordmark } from "../../components/ui";
 import { WorkerIdCard, docketNo } from "../../components/brand";
@@ -31,6 +32,7 @@ export default function GigId({ publicView = false }) {
   const liveReviews = useReviews(liveUid);
   const livePosts = useWorkerPosts(liveUid);
   const w = demo ? demo.worker : profile.data;
+  usePageTitle(w?.name);
   const loading = demo ? false : profile.loading;
   const reviews = demo ? { data: demo.reviews, loading: false } : liveReviews;
   const posts = demo ? { data: demo.posts, loading: false } : livePosts;
@@ -107,11 +109,11 @@ export default function GigId({ publicView = false }) {
           </>
         ) : canHire ? (
           <>
-            <ButtonLink to={`/post?worker=${w.uid}${w.skills[0] ? `&service=${encodeURIComponent(w.skills[0])}` : ""}`}>
+            <ButtonLink className="max-sm:h-12 max-sm:w-full" to={`/post?worker=${w.uid}${w.skills[0] ? `&service=${encodeURIComponent(w.skills[0])}` : ""}`}>
               {t("Ask {name} to do a job", { name: first })}
             </ButtonLink>
-            <Button variant="secondary" loading={starting} onClick={message}>{t("Message")}</Button>
-            <Button variant="ghost" icon={Share2} onClick={() => setSharing(true)}>{t("Share")}</Button>
+            <Button variant="secondary" className="max-sm:flex-1" loading={starting} onClick={message}>{t("Message")}</Button>
+            <Button variant="secondary" className="max-sm:flex-1" icon={Share2} onClick={() => setSharing(true)}>{t("Share")}</Button>
           </>
         ) : !me ? (
           <>

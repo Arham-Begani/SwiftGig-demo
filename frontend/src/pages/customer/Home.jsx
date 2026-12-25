@@ -40,21 +40,29 @@ export default function CustomerHome() {
         ? tn(live.length, "{n} job on the board.", "{n} jobs on the board.")
         : t("What do you need done?");
 
+  const nearbyHead = (
+    <div className="mb-3 flex items-baseline justify-between gap-4">
+      <h2 className="font-display text-[24px]">{me.city ? t("Workers in {city}", { city: me.city }) : t("Workers near you")}</h2>
+      <Link to="/world?tab=workers" className="shrink-0 py-1 text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">{t("See all")}</Link>
+    </div>
+  );
+  const noWorkers = <p className="text-sm text-muted">{t("No workers have joined in your area yet. Post a job anyway — workers are notified as they sign up.")}</p>;
+
   return (
     <Page size="wide">
-      <header className="mb-8">
+      <header className="mb-5 sm:mb-8">
         <p className="docket-label">
           {formatDate(new Date(), { weekday: "short", day: "numeric", month: "short" })}
           {me.city ? ` · ${me.city}` : ""} · {t("Hi {name}", { name: firstName(me.name) })}
         </p>
-        <h1 className="mt-2 font-display text-[46px] sm:text-[64px]">{headline}</h1>
+        <h1 className="mt-2 font-display text-[42px] sm:text-[64px]">{headline}</h1>
       </header>
 
       <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <WorkOrderComposer city={me.city} />
 
-          {jobs.data.length > 0 && <StatsStrip stats={stats} className="mt-10" />}
+          {jobs.data.length > 0 && <StatsStrip stats={stats} className="mt-10 max-sm:hidden" />}
 
           {jobs.loading ? (
             <div className="mt-10"><PlaceholderRows rows={2} /></div>
@@ -84,23 +92,34 @@ export default function CustomerHome() {
             </Section>
           )}
 
+          {/* On phones, people come before prices, in a row you can swipe. */}
+          <section className="mt-12 lg:hidden">
+            {nearbyHead}
+            {workers.loading ? (
+              <PlaceholderRows rows={2} />
+            ) : nearby.length ? (
+              <div className="scrollbar-none -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0">
+                {nearby.map((w) => <div key={w.uid} className="w-[272px] shrink-0 snap-start sm:w-auto"><WorkerBadge worker={w} /></div>)}
+              </div>
+            ) : (
+              noWorkers
+            )}
+          </section>
+
           <div className="mt-12">
             <RateCard city={me.city} />
           </div>
         </div>
 
-        <aside className="mt-12 min-w-0 lg:mt-0">
-          <div className="lg:sticky lg:top-8">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="font-display text-[24px]">{me.city ? t("Workers in {city}", { city: me.city }) : t("Workers near you")}</h2>
-              <Link to="/world?tab=workers" className="text-sm text-muted underline decoration-line-strong underline-offset-4 hover:text-ink">{t("See all")}</Link>
-            </div>
+        <aside className="hidden min-w-0 lg:block">
+          <div className="sticky top-8">
+            {nearbyHead}
             {workers.loading ? (
               <PlaceholderRows rows={3} />
             ) : nearby.length ? (
               <div className="space-y-3">{nearby.map((w) => <WorkerBadge key={w.uid} worker={w} />)}</div>
             ) : (
-              <p className="text-sm text-muted">{t("No workers have joined in your area yet. Post a job anyway — workers are notified as they sign up.")}</p>
+              noWorkers
             )}
           </div>
         </aside>

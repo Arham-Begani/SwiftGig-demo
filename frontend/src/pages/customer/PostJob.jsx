@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useUserProfile } from "../../lib/queries";
 import { postJob, uploadImage } from "../../lib/api";
 import { CITIES, PAY_TYPES, SERVICES, URGENCY, getService, guessService, serviceLabel } from "../../lib/constants";
+import { clearJobDraft, readJobDraft, saveJobDraft } from "../../lib/draft";
 import { money } from "../../lib/format";
 import { Avatar, Button, Chip, Choice, Field, Input, Page, Select, StatusText, Textarea, BackLink, useBack } from "../../components/ui";
 import { PriceStub, Ticket } from "../../components/brand";
@@ -22,7 +23,7 @@ export default function PostJob() {
 
   const initialTitle = params.get("title") || "";
   const initialService = params.get("service") ? getService(params.get("service")).id : guessService(initialTitle) || "";
-  const [form, setForm] = useState({
+  const blank = {
     service: initialService,
     title: initialTitle,
     description: "",
@@ -34,7 +35,25 @@ export default function PostJob() {
     when: "",
     paymentType: "fixed",
     price: "",
-  });
+  };
+  // Arriving with a job already described (from the home screen, "post again" or a worker's
+  // profile) starts fresh; otherwise pick up where this person left off.
+  const [draft] = useState(() => (params.size ? null : readJobDraft(me.uid)));
+  const [restored, setRestored] = useState(Boolean(draft));
+  const [form, setForm] = useState({ ...blank, ...draft });
+  const autoService = useRef(!form.service); // true while we, not they, choose the type of work
+  const posted = useRef(false);
+  useEffect(() => {
+    const id = setTimeout(() => !posted.current && saveJobDraft(me.uid, form), 400);
+    return () => clearTimeout(id);
+  }, [form, me.uid]);
+  const startOver = () => {
+    clearJobDraft(me.uid);
+    autoService.current = !blank.service;
+    setForm(blank);
+    setErrors({});
+    setRestored(false);
+  };
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const refs = { service: useRef(null), title: useRef(null), city: useRef(null), address: useRef(null), price: useRef(null) };
@@ -46,6 +65,11 @@ export default function PostJob() {
       Object.keys(patch).forEach((k) => delete n[k]);
       return n;
     });
+  };
+  // "Kitchen tap is leaking" → Plumbing, unless they've picked the type of work themselves.
+  const setTitle = (title) => {
+    const guess = autoService.current ? guessService(title) : null;
+    set(guess ? { title, service: guess } : { title });
   };
   const service = form.service ? getService(form.service) : null;
   const typical = useMemo(() => {
@@ -72,6 +96,8 @@ export default function PostJob() {
     try {
       const images = await Promise.all(form.photos.map((p) => uploadImage("job-images", me.uid, p.file)));
       const id = await postJob(me, { ...form, images }, invited.data);
+      posted.current = true;
+      clearJobDraft(me.uid);
       toast(t("Your job is live. We'll let you know when someone accepts it."));
       navigate(`/jobs/${id}`, { replace: true });
     } catch (err) {
@@ -95,14 +121,20 @@ export default function PostJob() {
   return (
     <Page size="wide">
       <BackLink fallback="/" className="mb-5" />
-      <header className="mb-10">
+      <header className="mb-6 sm:mb-10">
         <p className="docket-label">{t("Job details")} · {t("New")}</p>
-        <h1 className="mt-2 font-display text-[44px] sm:text-[60px]">{t("Post a job")}</h1>
+        <h1 className="mt-2 font-display text-[40px] sm:text-[60px]">{t("Post a job")}</h1>
         <p className="mt-2 max-w-xl text-muted">{t("Workers nearby with the right skills will see it straight away.")}</p>
       </header>
 
       <div className="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <form onSubmit={submit} noValidate className="min-w-0 space-y-14">
+        <form onSubmit={submit} noValidate className="min-w-0 space-y-10 sm:space-y-14">
+          {restored && (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 shadow-card" role="status">
+              <p className="text-[15px]">{t("We kept what you wrote last time.")}</p>
+              <Button type="button" variant="secondary" size="sm" onClick={startOver}>{t("Start over")}</Button>
+            </div>
+          )}
           {invited.data && (
             <div className="flex items-center gap-3 rounded-xl border border-ink bg-surface p-3">
               <Avatar src={invited.data.photo} name={invited.data.name} size={36} className="!rounded-md" />
@@ -116,7 +148,7 @@ export default function PostJob() {
             <div ref={refs.service}>
               <Field label={t("Type of work")} error={errors.service}>
                 {(id, bad) => (
-                  <Select id={id} value={form.service} onChange={(e) => set({ service: e.target.value })} className={bad ? "!border-bad" : ""}>
+                  <Select id={id} value={form.service} onChange={(e) => { autoService.current = !e.target.value; set({ service: e.target.value }); }} className={bad ? "!border-bad" : ""}>
                     <option value="">{t("Choose…")}</option>
                     {SERVICES.map((s) => <option key={s.id} value={s.id}>{t(s.label)}</option>)}
                   </Select>
@@ -125,7 +157,7 @@ export default function PostJob() {
             </div>
             <div ref={refs.title}>
               <Field label={t("Title")} error={errors.title} hint={!errors.title && t("What a worker will see first.")}>
-                {(id, bad) => <Input id={id} value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={80} invalid={bad} placeholder={t("e.g. Fix leaking kitchen tap")} />}
+                {(id, bad) => <Input id={id} value={form.title} onChange={(e) => setTitle(e.target.value)} maxLength={80} invalid={bad} placeholder={t("e.g. Fix leaking kitchen tap")} />}
               </Field>
               {service?.tasks.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-2">
@@ -194,7 +226,7 @@ export default function PostJob() {
             <Preview job={preview} />
           </div>
 
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex items-center gap-3 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0 lg:static lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t border-line bg-paper px-4 pt-3 pb-safe-pad sm:mx-0 sm:px-0 lg:static lg:border-0 lg:bg-transparent lg:p-0">
             <Button type="button" variant="ghost" onClick={back}>{t("Cancel")}</Button>
             <Button type="submit" size="lg" className="ml-auto min-w-40" loading={saving}>
               {t("Post job")}

@@ -106,7 +106,7 @@ export default function WorkerJobs() {
               </div>
               <Select value={service} onChange={(e) => setService(e.target.value)} aria-label={t("Type of work")}>
                 <option value="">{t("All work")}</option>
-                {services.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                {services.map((s) => <option key={s.id} value={s.id}>{t(s.label)}</option>)}
               </Select>
               <Select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t("Sort")}>
                 <option value="best">{t("Best match")}</option>

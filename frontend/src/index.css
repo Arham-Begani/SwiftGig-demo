@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts/fonts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -17,7 +18,7 @@
   --line-strong: #cdc9be;
   --ink: #1a1a17;
   --ink-2: #44433e;
-  --muted: #74726a;
+  --muted: #6b6961;
   --on-ink: #f7f6f2;
   --accent: #c8430e;
   --accent-fill: #d9480f;
@@ -69,8 +70,8 @@
 }
 
 @theme inline {
-  --font-sans: "Schibsted Grotesk", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-sans: "Schibsted Grotesk", "Schibsted Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Saarthi Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-sunken: var(--sunken);
@@ -195,8 +196,7 @@
 
 /* Signage headline: Archivo, condensed and heavy. */
 @utility font-display {
-  font-family: "Archivo", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", "Noto Sans Telugu", ui-sans-serif, sans-serif;
-  font-stretch: 74%;
+  font-family: "Archivo", "Saarthi Indic", "Archivo Fallback", ui-sans-serif, sans-serif;
   font-weight: 800;
   letter-spacing: -0.005em;
   line-height: 0.98;
@@ -230,8 +230,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  font-family: "Archivo", sans-serif;
-  font-stretch: 80%;
+  font-family: "Archivo", "Saarthi Indic", sans-serif;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -263,7 +262,6 @@
 /* Indic scripts: no letter-spacing (it breaks conjuncts), more room for vowel signs. */
 html:not([lang="en"]) .font-display {
   line-height: 1.18;
-  font-stretch: 82%;
 }
 /* Tamil, Telugu and Bengali words run long; keep giant headlines from wrapping into towers. */
 html[lang="ta"] h1.font-display,
@@ -468,11 +466,10 @@ html[data-vt="section"]::view-transition-new(root) { animation-duration: 0.6s; }
   display: inline-block;
   opacity: 0;
   transform: translateY(0.45em) rotate(2deg);
-  filter: blur(6px);
-  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.7s ease;
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 45ms);
 }
-.words.in .w { opacity: 1; transform: none; filter: none; }
+.words.in .w { opacity: 1; transform: none; }
 
 /* Header nav: a pill that slides to the hovered link, a bar under the section you're in. */
 .nav-pill { transition: left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease; }
@@ -576,7 +573,6 @@ html[lang="ta"] #cta-h { font-size: clamp(29px, 7.5vw, 74px); }
   height: 520px;
   border-radius: 999px;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent-fill) 18%, transparent), transparent 65%);
-  filter: blur(10px);
   transform: translate(calc(var(--px) * 40px), calc(var(--py) * 30px));
   transition: transform 0.8s ease-out;
 }
@@ -594,7 +590,7 @@ html[lang="ta"] #cta-h { font-size: clamp(29px, 7.5vw, 74px); }
   .reveal { opacity: 1; transform: none; }
   .marquee, .marquee-rev, .hazard-move, .float-slow, .live-dot, .shrink-bar { animation: none; }
   .tear.in { transform: none; }
-  .words .w { opacity: 1; transform: none; filter: none; }
+  .words .w { opacity: 1; transform: none; }
   .photo-open { clip-path: inset(0 round 32px); }
   .lift:hover, .docket-hover:hover { transform: none; }
 }

@@ -857,4 +857,13 @@ export default {
   "{name}'s work profile": "{name} यांचे प्रोफाइल",
   "{n} like": "{n} पसंती",
   "{n} likes": "{n} पसंती",
+  "Message not sent. Try again.": "मेसेज गेला नाही. पुन्हा प्रयत्न करा.",
+  "Photo couldn't be sent.": "फोटो पाठवता आला नाही.",
+  "Recent work": "अलीकडचे काम",
+  "Shown to customers when they pay you, so they can pay in one tap.": "पैसे देताना ग्राहकांना दिसेल, म्हणजे ते एका टॅपमध्ये पैसे देऊ शकतील.",
+  "Skip to content": "थेट मुख्य भागावर जा",
+  "Start over": "नव्याने सुरू करा",
+  "This page didn't load": "हे पेज उघडले नाही",
+  "View job": "काम पाहा",
+  "We kept what you wrote last time.": "मागच्या वेळी लिहिलेले आम्ही जपून ठेवले आहे.",
 };

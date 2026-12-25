@@ -130,7 +130,7 @@ export default function Profile() {
 
         {isWorker && (
           <>
-            <Field label={t("UPI ID")} optional error={errors.upiId} hint={!errors.upiId && "Shown to customers when they pay you, so they can pay in one tap."} className="mt-5 sm:max-w-[calc(50%-10px)]">
+            <Field label={t("UPI ID")} optional error={errors.upiId} hint={!errors.upiId && t("Shown to customers when they pay you, so they can pay in one tap.")} className="mt-5 sm:max-w-[calc(50%-10px)]">
               {(id, bad) => <Input id={id} value={form.upiId} onChange={(e) => set({ upiId: e.target.value })} placeholder={t("yourname@okaxis")} autoCapitalize="off" autoCorrect="off" invalid={bad} />}
             </Field>
             <fieldset className="mt-6">
@@ -154,7 +154,7 @@ export default function Profile() {
           {(id) => <Textarea id={id} value={form.bio} onChange={(e) => set({ bio: e.target.value })} rows={4} maxLength={500} />}
         </Field>
 
-        <div className={cx("sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 flex items-center justify-end gap-2 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0 lg:bottom-0", !dirty && "hidden")}>
+        <div className={cx("sticky bottom-[calc(69px+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 flex items-center justify-end gap-2 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0 lg:bottom-0", !dirty && "hidden")}>
           <span className="mr-auto text-sm text-muted">{t("You have unsaved changes")}</span>
           <Button variant="ghost" onClick={() => { setForm(initial); setErrors({}); }}>{t("Discard")}</Button>
           <Button loading={saving} onClick={save}>{t("Save")}</Button>

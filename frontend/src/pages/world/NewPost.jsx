@@ -3,12 +3,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Camera, Check } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { useWorkerJobs, useWorkerPosts } from "../../lib/queries";
+import { clearFeedCache, useWorkerJobs, useWorkerPosts } from "../../lib/queries";
 import { compressImage, createPost } from "../../lib/api";
 import { SERVICES, getService, serviceLabel } from "../../lib/constants";
 import { formatDate } from "../../lib/format";
 import { BackLink, Button, Chip, Field, Input, Page, Textarea, cx, useBack } from "../../components/ui";
-import { useOnline } from "../../components/gigworld";
+import { useOnline } from "../../lib/network";
 import { t } from "../../i18n";
 
 const kb = (bytes) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -72,7 +72,8 @@ export default function NewPost() {
     setProgress(0);
     try {
       await createPost(me, { file, caption, trade, area, job }, setProgress);
-      toast(job ? t("Photo added.") : t("Photo added."));
+      clearFeedCache();
+      toast(t("Photo added."));
       navigate("/world", { replace: true });
     } catch (err) {
       console.error(err);
@@ -87,7 +88,7 @@ export default function NewPost() {
     <Page size="narrow">
       <BackLink fallback="/world" className="mb-5" />
       <p className="docket-label">{t("Work photos")} · {t("New post")}</p>
-      <h1 className="mt-2 font-display text-[44px] sm:text-[56px]">{t("Show your work.")}</h1>
+      <h1 className="mt-2 font-display text-[40px] sm:text-[56px]">{t("Show your work.")}</h1>
       <p className="mt-2 text-muted">{t("Add a photo to your profile. Anyone can see it.")}</p>
 
       <form onSubmit={submit} className="mt-8 space-y-8" noValidate>
@@ -183,7 +184,7 @@ export default function NewPost() {
 
         {error && <p role="alert" className="rounded-xl bg-bad-wash px-4 py-3 text-sm text-bad">{error}</p>}
 
-        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-line bg-paper px-4 py-3 sm:mx-0 sm:px-0 lg:static lg:border-0 lg:p-0">
+        <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 pt-3 pb-safe-pad sm:mx-0 sm:px-0 lg:static lg:border-0 lg:p-0">
           {uploading ? (
             <div aria-live="polite">
               <div className="mb-1.5 flex justify-between text-sm">
