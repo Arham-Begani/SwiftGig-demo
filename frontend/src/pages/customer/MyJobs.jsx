@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useCustomerJobs } from "../../lib/queries";
 import { isExpired } from "../../lib/api";
-import { ButtonLink, Empty, Page, PageTitle, PlaceholderRows, Tabs } from "../../components/ui";
+import { ButtonLink, Empty, Page, PageTitle, PlaceholderRows, Tabs, cx } from "../../components/ui";
 import { List, MyJobRow } from "../../components/rows";
 import { JobBoard, PaymentsLedger, StatsStrip, employerStats } from "../../components/employer";
 import { t } from "../../i18n";
@@ -27,12 +27,12 @@ export default function MyJobs() {
 
   return (
     <Page size="wide">
-      <PageTitle title={t("My jobs")} subtitle={t("Everything you've posted, from first call to final payment.")} action={<ButtonLink to="/post">{t("Post a job")}</ButtonLink>} />
-      {jobs.data.length > 0 && <StatsStrip stats={stats} className="mb-10" />}
+      <PageTitle title={t("My jobs")} subtitle={t("Everything you've posted, from first call to final payment.")} className="!mb-6 sm:!mb-8" />
+      {jobs.data.length > 0 && <StatsStrip stats={stats} className={cx("mb-6 sm:mb-10", tab !== "payments" && "max-sm:hidden")} />}
       <Tabs
         value={tab}
         onChange={(v) => setParams(v === "board" ? {} : { tab: v }, { replace: true })}
-        className="mb-8"
+        className="mb-6 sm:mb-8"
         options={[
           { value: "board", label: t("Job board"), count: groups.board.length },
           { value: "payments", label: t("Payments"), count: groups.payments.length },

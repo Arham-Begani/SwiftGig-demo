@@ -857,4 +857,13 @@ export default {
   "{name}'s work profile": "{name} పని పేజీ",
   "{n} like": "{n} లైక్",
   "{n} likes": "{n} లైక్‌లు",
+  "Message not sent. Try again.": "సందేశం వెళ్లలేదు. మళ్ళీ ప్రయత్నించండి.",
+  "Photo couldn't be sent.": "ఫోటో పంపలేకపోయాం.",
+  "Recent work": "ఇటీవలి పని",
+  "Shown to customers when they pay you, so they can pay in one tap.": "చెల్లించేటప్పుడు కస్టమర్లకు కనిపిస్తుంది, ఒక్క ట్యాప్‌తో చెల్లించవచ్చు.",
+  "Skip to content": "నేరుగా ముఖ్య భాగానికి వెళ్ళండి",
+  "Start over": "మళ్ళీ మొదటి నుంచి",
+  "This page didn't load": "ఈ పేజీ తెరుచుకోలేదు",
+  "View job": "పని చూడండి",
+  "We kept what you wrote last time.": "మీరు పోయినసారి రాసినది ఉంచాం.",
 };

@@ -29,8 +29,8 @@ export default function Messages() {
   const [q, setQ] = useState("");
 
   const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return conversations.data.filter((c) => !t || other(c, me.uid).name.toLowerCase().includes(t) || (c.jobTitle || "").toLowerCase().includes(t));
+    const words = q.trim().toLowerCase();
+    return conversations.data.filter((c) => !words || other(c, me.uid).name.toLowerCase().includes(words) || (c.jobTitle || "").toLowerCase().includes(words));
   }, [conversations.data, q, me.uid]);
 
   return (
@@ -96,10 +96,9 @@ export default function Messages() {
 function Thread({ conversationId, me }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const conv = useLiveDoc(() => doc(db, "conversations", conversationId), [conversationId]);
+  const conv = useLiveDoc(() => doc(db, "conversations", conversationId), [conversationId], `chat-${conversationId}`);
   const messages = useMessages(conv.exists ? conversationId : null);
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [lightbox, setLightbox] = useState(null);
   const bottom = useRef(null);
@@ -126,21 +125,20 @@ function Thread({ conversationId, me }) {
 
   const o = other(conv.data, me.uid);
 
+  // The message shows straight away and goes out when it can, so on a slow connection
+  // people can keep typing instead of waiting for each one to arrive.
   const send = async (e) => {
     e?.preventDefault();
-    const t = text.trim();
-    if (!t || sending) return;
-    setSending(true);
+    const body = text.trim();
+    if (!body) return;
     setText("");
+    inputRef.current?.focus();
     try {
-      await sendMessage(conversationId, me, { text: t });
+      await sendMessage(conversationId, me, { text: body });
     } catch (err) {
       console.error(err);
-      setText(t);
-      toast("Message not sent. Try again.", "error");
-    } finally {
-      setSending(false);
-      inputRef.current?.focus();
+      setText((now) => now || body);
+      toast(t("Message not sent. Try again."), "error");
     }
   };
 
@@ -152,7 +150,7 @@ function Thread({ conversationId, me }) {
       await sendMessage(conversationId, me, { imageUrl: url });
     } catch (err) {
       console.error(err);
-      toast("Photo couldn't be sent.", "error");
+      toast(t("Photo couldn't be sent."), "error");
     } finally {
       setUploading(false);
     }
@@ -165,7 +163,7 @@ function Thread({ conversationId, me }) {
     <>
       <header className="border-b border-line bg-paper">
         <div className="flex items-center gap-3 px-2 py-2.5 lg:px-6">
-          <button onClick={() => navigate("/messages")} className="flex size-10 items-center justify-center rounded-lg hover:bg-hover lg:hidden" aria-label={t("All messages")}>
+          <button onClick={() => navigate("/messages")} className="flex size-11 items-center justify-center rounded-lg hover:bg-hover lg:hidden" aria-label={t("All messages")}>
             <ArrowLeft className="size-5" />
           </button>
           <Avatar src={o.photo} name={o.name} size={36} />
@@ -180,7 +178,7 @@ function Thread({ conversationId, me }) {
         </div>
         {conv.data.jobId && (
           <Link to={`/jobs/${conv.data.jobId}`} className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 text-sm hover:bg-hover lg:px-6">
-            <span className="truncate"><span className="text-muted">{t("Job:")} </span>{conv.data.jobTitle || "View job"}</span>
+            <span className="truncate"><span className="text-muted">{t("Job:")} </span>{conv.data.jobTitle || t("View job")}</span>
             <span className="shrink-0 text-muted">{t("View")} →</span>
           </Link>
         )}
@@ -266,9 +264,9 @@ function Thread({ conversationId, me }) {
             rows={1}
             placeholder={t("Message")}
             aria-label={t("Message")}
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-line-strong bg-surface px-3 py-2.5 text-[15px] outline-none placeholder:text-muted focus:border-ink"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-[22px] border border-line-strong bg-surface px-4 py-2.5 text-[16px] leading-snug [field-sizing:content] sm:text-[15px] outline-none placeholder:text-muted focus:border-ink"
           />
-          <button type="submit" disabled={!text.trim() || sending} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-30" aria-label={t("Send")}>
+          <button type="submit" disabled={!text.trim()} className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-30" aria-label={t("Send")}>
             <ArrowUp className="size-5" />
           </button>
         </div>

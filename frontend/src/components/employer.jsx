@@ -91,8 +91,8 @@ export function WorkOrderComposer({ city }) {
         autoComplete="off"
         className="block w-full resize-none bg-transparent px-4 pb-2 pt-2 text-[20px] leading-snug text-ink placeholder:text-muted/60 focus:outline-none sm:text-[22px]"
       />
-      <div className="flex items-end gap-2 px-2 pb-1">
-        <div className="scrollbar-none flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
+      <div className="flex flex-col gap-2 px-2 pb-1 sm:flex-row sm:items-end">
+        <div className="scrollbar-none -mx-2 flex min-w-0 flex-1 gap-1.5 px-2 sm:mx-0 sm:px-0 overflow-x-auto py-1 pr-6 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)]">
           {QUICK.map((id) => {
             const on = chosen === id;
             const Icon = getService(id).icon;
@@ -103,7 +103,7 @@ export function WorkOrderComposer({ city }) {
                 onClick={() => setService(on && service ? "" : id)}
                 aria-pressed={on}
                 className={cx(
-                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors",
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] transition-colors pointer-coarse:h-10",
                   on ? "border-ink bg-ink text-on-ink" : "border-line text-ink-2 hover:border-ink/40 hover:bg-hover"
                 )}
               >
@@ -117,7 +117,7 @@ export function WorkOrderComposer({ city }) {
         <button
           type="submit"
           className={cx(
-            "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium transition-[background-color,color,transform] active:scale-95",
+            "inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-[16px] sm:h-10 sm:text-[15px] font-medium transition-[background-color,color,transform] active:scale-95",
             ready ? "bg-accent-fill text-white hover:brightness-95" : "bg-ink text-on-ink hover:bg-ink/88"
           )}
         >
@@ -141,7 +141,7 @@ export function JobBoard({ jobs, compact }) {
   const live = jobs.filter((j) => ["open", "accepted", "submitted"].includes(j.status) && !isExpired(j));
   const by = (k) => live.filter((j) => j.status === k);
   return (
-    <div className={cx("grid gap-6", compact ? "2xl:grid-cols-3" : "md:grid-cols-3")}>
+    <div className={cx("grid grid-cols-1 gap-6", compact ? "2xl:grid-cols-3" : "md:grid-cols-3")}>
       {COLUMNS.map((col) => {
         const items = by(col.key);
         return (
@@ -191,7 +191,7 @@ export function regularsFrom(jobs) {
 
 export function Regulars({ people }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {people.map((p) => (
         <li key={p.uid} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-card">
           <Avatar src={p.photo} name={p.name} size={44} className="!rounded-xl" />
@@ -203,7 +203,7 @@ export function Regulars({ people }) {
           </div>
           <Link
             to={`/post?worker=${p.uid}&service=${encodeURIComponent(getService(p.service).id)}`}
-            className="shrink-0 rounded-full border border-ink px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:bg-ink hover:text-on-ink"
+            className="inline-flex h-9 shrink-0 items-center rounded-full border border-ink px-3.5 text-[13px] font-medium pointer-coarse:h-10 transition-colors hover:bg-ink hover:text-on-ink"
           >
             {t("Book again")}
           </Link>
@@ -320,7 +320,7 @@ export function PaymentsLedger({ jobs }) {
               </span>
               <span className="text-right font-mono text-[13px]">
                 {money(earningsOf(j))}
-                <span className="block text-[11px] text-muted sm:hidden">Σ {money(total)}</span>
+                <span className="block text-[11px] text-muted sm:hidden">= {money(total)}</span>
               </span>
               <span className="hidden text-right font-mono text-[13px] font-medium sm:block">{money(total)}</span>
             </Link>

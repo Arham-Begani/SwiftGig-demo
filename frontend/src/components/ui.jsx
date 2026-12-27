@@ -19,8 +19,8 @@ const VARIANTS = {
   link: "!h-auto !px-0 text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink",
 };
 const SIZES = {
-  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-[10px]",
-  md: "h-10 px-4 text-[15px] gap-2 rounded-xl",
+  sm: "h-8 px-3 text-[13px] gap-1.5 rounded-[10px] pointer-coarse:h-10 pointer-coarse:text-[14px]",
+  md: "h-10 px-4 text-[15px] gap-2 rounded-xl pointer-coarse:h-11",
   lg: "h-12 px-5 text-base gap-2 rounded-[14px]",
 };
 
@@ -66,7 +66,7 @@ export function IconButton({ icon: Icon, label, className, dot, ...props }) {
       {...props}
       aria-label={label}
       title={label}
-      className={cx("relative inline-flex size-10 items-center justify-center rounded-xl text-ink-2 transition-colors hover:bg-hover hover:text-ink", className)}
+      className={cx("relative inline-flex size-10 items-center justify-center rounded-xl pointer-coarse:size-11 text-ink-2 transition-colors hover:bg-hover hover:text-ink", className)}
     >
       <Icon className="size-5" strokeWidth={1.75} />
       {dot ? <span className="absolute right-2 top-2 size-2 rounded-full bg-accent-fill ring-2 ring-paper" /> : null}
@@ -137,7 +137,7 @@ export function useBack(fallback = "/") {
 export function BackLink({ fallback = "/", label, className }) {
   const back = useBack(fallback);
   return (
-    <button onClick={back} className={cx("-ml-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm text-muted transition-colors hover:bg-hover hover:text-ink", className)}>
+    <button onClick={back} className={cx("relative -ml-2 inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm after:absolute after:-inset-1.5 text-muted transition-colors hover:bg-hover hover:text-ink", className)}>
       <ArrowLeft className="size-4" /> {label || t("Back")}
     </button>
   );
@@ -190,19 +190,19 @@ export function Field({ label, hint, error, optional, children, className }) {
   return (
     <div className={className}>
       {label && (
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
+        <label htmlFor={id} className="mb-1.5 block text-[15px] font-medium text-ink sm:text-sm">
           {label}
           {optional && <span className="font-normal text-muted"> ({t("optional")})</span>}
         </label>
       )}
       {typeof children === "function" ? children(id, !!error) : children}
-      {error ? <p className="mt-1.5 text-[13px] text-bad">{error}</p> : hint ? <p className="mt-1.5 text-[13px] text-muted">{hint}</p> : null}
+      {error ? <p role="alert" className="mt-1.5 text-[14px] text-bad sm:text-[13px]">{error}</p> : hint ? <p className="mt-1.5 text-[13px] text-muted">{hint}</p> : null}
     </div>
   );
 }
 
 const control =
-  "w-full rounded-xl border bg-surface px-3.5 text-[15px] text-ink shadow-card placeholder:text-muted/70 transition-[border-color,box-shadow] focus:outline-none focus:ring-4 focus:ring-ink/6";
+  "w-full rounded-xl border bg-surface px-3.5 text-[16px] text-ink shadow-card placeholder:text-muted/70 transition-[border-color,box-shadow] focus:outline-none focus:ring-4 focus:ring-ink/6 sm:text-[15px]";
 
 export function Input({ className, invalid, prefix, ...props }) {
   const cls = cx(control, "h-11", invalid ? "border-bad" : "border-line-strong focus:border-ink", prefix && "pl-8.5", className);
@@ -226,7 +226,7 @@ export function Select({ className, children, ...props }) {
     <select
       {...props}
       className={cx(control, "h-11 cursor-pointer appearance-none border-line-strong bg-[length:14px] bg-[right_10px_center] bg-no-repeat pr-8 focus:border-ink", className)}
-      style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2374726a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
+      style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6961' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
     >
       {children}
     </select>
@@ -242,7 +242,7 @@ export function Switch({ checked, onChange, label, disabled, className }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={cx("relative h-6 w-10 shrink-0 rounded-full transition-colors", checked ? "bg-good" : "bg-line-strong", className)}
+      className={cx("relative h-6 w-10 shrink-0 rounded-full transition-colors after:absolute after:-inset-2.5", checked ? "bg-good" : "bg-line-strong", className)}
     >
       <span className={cx("absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-[left]", checked ? "left-[18px]" : "left-0.5")} />
     </button>
@@ -285,7 +285,7 @@ export function Chip({ on, onClick, children, className, ...props }) {
       onClick={onClick}
       {...props}
       className={cx(
-        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] pointer-coarse:h-10 pointer-coarse:text-[14px] font-medium transition-colors",
         on ? "border-ink bg-ink text-on-ink" : "border-line bg-surface text-ink-2 shadow-card hover:border-ink/40 hover:text-ink",
         className
       )}
@@ -295,21 +295,39 @@ export function Chip({ on, onClick, children, className, ...props }) {
   );
 }
 
-/** Segmented control: a soft pill track with the chosen tab raised on it. */
+/** Segmented control: a soft pill track with the chosen tab raised on it. Long sets scroll sideways inside the track. */
 export function Tabs({ value, onChange, options, className }) {
+  const track = useRef(null);
+  useEffect(() => {
+    const el = track.current;
+    const chosen = el?.querySelector('[aria-selected="true"]');
+    if (!el || !chosen || el.scrollWidth <= el.clientWidth) return;
+    el.scrollLeft = chosen.offsetLeft - (el.clientWidth - chosen.offsetWidth) / 2;
+  }, [value]);
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const at = options.findIndex((o) => o.value === value);
+    const next = (at + step + options.length) % options.length;
+    onChange(options[next].value);
+    track.current?.querySelectorAll('[role="tab"]')[next]?.focus();
+  };
   return (
-    <div role="tablist" className={cx("scrollbar-none flex max-w-full overflow-x-auto", className)}>
-      <div className="inline-flex shrink-0 gap-1 rounded-full bg-sunken p-1">
+    <div className={cx("flex", className)}>
+      <div ref={track} role="tablist" onKeyDown={onKeyDown} className="scrollbar-none relative flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-sunken p-1 sm:gap-1">
         {options.map((o) => {
           const on = o.value === value;
           return (
             <button
               key={o.value}
+              type="button"
               role="tab"
               aria-selected={on}
+              tabIndex={on ? 0 : -1}
               onClick={() => onChange(o.value)}
               className={cx(
-                "flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[14px] transition-[background-color,color,box-shadow]",
+                "flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[14px] transition-[background-color,color,box-shadow] sm:h-9 sm:px-4",
                 on ? "bg-surface font-medium text-ink shadow-card" : "text-muted hover:text-ink"
               )}
             >
@@ -362,11 +380,34 @@ export function StarInput({ value, onChange }) {
 
 /* ---------------------------------- Sheet --------------------------------- */
 
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([hidden]), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
+
 export function Sheet({ open, onClose, title, children, footer, wide }) {
   const panel = useRef(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === "Escape" && onClose?.();
+    const cameFrom = document.activeElement;
+    const onKey = (e) => {
+      if (e.key === "Escape") close.current?.();
+      if (e.key !== "Tab" || !panel.current) return;
+      // Keep Tab inside the sheet while it's open.
+      const stops = [...panel.current.querySelectorAll(FOCUSABLE)];
+      if (!stops.length) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const inside = panel.current.contains(document.activeElement);
+      if (e.shiftKey && (!inside || document.activeElement === first || document.activeElement === panel.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -374,8 +415,9 @@ export function Sheet({ open, onClose, title, children, footer, wide }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      cameFrom?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
@@ -392,11 +434,11 @@ export function Sheet({ open, onClose, title, children, footer, wide }) {
         <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-line-strong sm:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between gap-4 px-6 pb-2 pt-4 sm:pt-5">
           <h2 className="text-[19px] font-semibold tracking-tight">{title}</h2>
-          <button onClick={onClose} className="-mr-2 rounded-full p-2 text-muted hover:bg-hover hover:text-ink" aria-label={t("Close")}>
+          <button onClick={onClose} className="-mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-ink" aria-label={t("Close")}>
             <X className="size-5" strokeWidth={1.75} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-6 pb-6 pt-3">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-3">{children}</div>
         {footer && <div className="border-t border-line px-6 pt-4 pb-safe-pad">{footer}</div>}
       </div>
     </div>
@@ -426,12 +468,13 @@ export function PlaceholderRows({ rows = 3 }) {
   );
 }
 
-export function FullScreenLoader() {
+export function FullScreenLoader({ children }) {
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-paper px-6 text-center">
       <Wordmark className="opacity-60" />
       {offline && <p className="max-w-xs text-sm text-muted">{t("You're offline. Saarthi will open as soon as you're connected.")}</p>}
+      {children}
     </div>
   );
 }

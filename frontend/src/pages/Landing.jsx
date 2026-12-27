@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { Wordmark, cx } from "../components/ui";
 import { Receipt, Stamp, Ticket, PriceStub, WorkerIdCard, docketNo } from "../components/brand";
-import { QrCode } from "../components/gigworld";
+import QrCode from "../components/QrCode";
 import { LanguageRow, LanguageSelect } from "../components/LanguagePicker";
 import { SERVICES, getService, serviceLabel } from "../lib/constants";
 import { money, timeAgo } from "../lib/format";
@@ -63,7 +63,7 @@ export default function Landing() {
       <Cursor />
       <LandingHeader />
       <main>
-        <div className={cx(wrap, "pt-3 md:hidden")}><LanguageRow className="max-[430px]:grid max-[430px]:grid-cols-3 max-[430px]:[&>svg]:hidden max-[430px]:[&>button]:min-h-9" /></div>
+        <div className={cx(wrap, "pt-2 md:hidden")}><LanguageRow /></div>
         <Hero />
         <LaunchFilm />
         <TradeMarquee />
@@ -137,7 +137,7 @@ function LandingHeader() {
       data-lp-header
       className={cx(
         "lp-header sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
-        scrolled || menu ? "border-line bg-paper/85 shadow-card backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-paper"
+        scrolled || menu ? "border-line bg-paper shadow-card" : "border-transparent bg-paper"
       )}
     >
       <div className={cx(wrap, "flex h-16 items-center gap-6")}>
@@ -178,11 +178,11 @@ function LandingHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <LanguageSelect className="!hidden !h-9 !w-36 !rounded-full text-sm md:!block" />
-          <TransitionLink to="/login" className="link-sweep whitespace-nowrap rounded-full border border-line-strong px-4 py-2 text-[14px] font-medium transition-colors hover:bg-hover sm:border-transparent sm:px-3">
+          <LanguageSelect className="!hidden !h-10 !w-36 !rounded-full text-sm md:!block" />
+          <TransitionLink to="/login" className="inline-flex h-10 items-center whitespace-nowrap rounded-full border border-line-strong px-4 text-[14px] font-medium transition-colors hover:bg-hover sm:border-transparent sm:px-3">
             {t("Sign in")}
           </TransitionLink>
-          <TransitionLink to="/signup" className="shine hidden whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-on-ink shadow-card transition-[background-color,transform] duration-300 hover:-translate-y-px hover:bg-ink/90 sm:inline-flex">
+          <TransitionLink to="/signup" className="shine hidden h-10 items-center whitespace-nowrap rounded-full bg-ink px-4 text-[14px] font-medium text-on-ink shadow-card transition-[background-color,transform] duration-300 hover:-translate-y-px hover:bg-ink/90 sm:inline-flex">
             {t("Join Saarthi")}
           </TransitionLink>
           <button
@@ -191,7 +191,7 @@ function LandingHeader() {
             aria-expanded={menu}
             aria-controls="lp-menu"
             aria-label={menu ? t("Close") : t("Menu")}
-            className="flex size-10 items-center justify-center rounded-full border border-line-strong transition-colors hover:bg-hover lg:hidden"
+            className="flex size-11 items-center justify-center rounded-full border border-line-strong transition-colors hover:bg-hover lg:hidden"
           >
             {menu ? <X className="size-[18px]" /> : <Menu className="size-[18px]" />}
           </button>
@@ -259,14 +259,17 @@ function Hero() {
             <Cta to="/signup?role=worker" primary>{t("I want work")}</Cta>
             <Cta to="/signup?role=customer">{t("I want to hire")}</Cta>
           </div>
-          <SectionLink id="watch" className="link-sweep mr-5 mt-5 inline-flex items-center gap-2 font-medium">
-            <Play className="size-4 fill-current text-accent-fill" /> {t("Watch video")}
-          </SectionLink>
-          <SectionLink id="gig-id" className="group fade-up mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium" style={{ "--d": "320ms" }}>
-            <span className="link-sweep">{t("See Suresh’s profile")}</span>
-            <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-1" />
-          </SectionLink>
-          <ul className="fade-up mt-10 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted" style={{ "--d": "380ms" }}>
+          <div className="fade-up mt-4 flex flex-wrap items-center gap-x-6 text-[15px] font-medium" style={{ "--d": "320ms" }}>
+            <SectionLink id="watch" className="group inline-flex min-h-11 items-center gap-2">
+              <Play className="size-4 fill-current text-accent-fill" aria-hidden="true" />
+              <span className="link-sweep">{t("Watch video")}</span>
+            </SectionLink>
+            <SectionLink id="gig-id" className="group inline-flex min-h-11 items-center gap-1.5">
+              <span className="link-sweep">{t("See Suresh’s profile")}</span>
+              <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-1" aria-hidden="true" />
+            </SectionLink>
+          </div>
+          <ul className="fade-up mt-6 sm:mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted" style={{ "--d": "380ms" }}>
             {points.map((p) => (
               <li key={p} className="inline-flex items-center gap-1.5">
                 <Check className="size-3.5 text-good" strokeWidth={3} />
@@ -353,7 +356,7 @@ function HeroScene() {
                   </div>
                 </div>
                 <div className="relative mx-2.5 aspect-[4/3.4] overflow-hidden rounded-2xl bg-sunken">
-                  <img src="/landing/table.jpg" alt="" className="kenburns size-full object-cover" />
+                  <img src="/landing/table.webp" alt="" className="kenburns size-full object-cover" />
                   <span className="absolute bottom-2.5 left-2.5">
                     <span className="stamp animate-stamp bg-surface/95 text-[10px] text-good" style={{ animationDelay: "1.25s" }}>
                       <Check className="size-3" strokeWidth={3} /> {t("Customer confirmed")}
@@ -532,15 +535,15 @@ function HowItWorks() {
 /* -------------------------------- Gig World -------------------------------- */
 
 const feedPosts = () => [
-  { id: "f1", name: "Suresh Yadav", trade: "Carpenter", area: "Andheri West", h: 2, img: "/landing/shelf.jpg", ratio: "4/3", caption: t("Three teak shelves, fixed into the wall. Each holds 40 kg."), verified: true, stars: 5, respect: 48 },
-  { id: "f2", name: "Arjun Patil", trade: "Electrician", area: "Powai", h: 3, img: "/landing/fan.jpg", ratio: "4/3", caption: t("Three ceiling fans in a new flat. Balanced, no wobble."), verified: true, stars: 5, respect: 34 },
-  { id: "f3", name: "Vikram Singh", trade: "Plumber", area: "Bandra West", h: 9, img: "/landing/tap.jpg", ratio: "4/3", caption: t("New mixer tap and the old pipe under the sink replaced."), verified: false, stars: 0, respect: 9 },
-  { id: "f4", name: "Meena Shetty", trade: "Cleaner", area: "Andheri East", h: 20, img: "/landing/bath.jpg", ratio: "1/1", caption: t("Deep clean of a bathroom before the family moved in."), verified: true, stars: 5, respect: 21 },
-  { id: "f5", name: "Salim Qureshi", trade: "Painter", area: "Juhu", h: 30, img: "/landing/paint.jpg", ratio: "3/2", caption: t("Charcoal grey on the bedroom wall, two coats."), verified: false, stars: 0, respect: 12 },
+  { id: "f1", name: "Suresh Yadav", trade: "Carpenter", area: "Andheri West", h: 2, img: "/landing/shelf.webp", ratio: "4/3", caption: t("Three teak shelves, fixed into the wall. Each holds 40 kg."), verified: true, stars: 5, respect: 48 },
+  { id: "f2", name: "Arjun Patil", trade: "Electrician", area: "Powai", h: 3, img: "/landing/fan.webp", ratio: "4/3", caption: t("Three ceiling fans in a new flat. Balanced, no wobble."), verified: true, stars: 5, respect: 34 },
+  { id: "f3", name: "Vikram Singh", trade: "Plumber", area: "Bandra West", h: 9, img: "/landing/tap.webp", ratio: "4/3", caption: t("New mixer tap and the old pipe under the sink replaced."), verified: false, stars: 0, respect: 9 },
+  { id: "f4", name: "Meena Shetty", trade: "Cleaner", area: "Andheri East", h: 20, img: "/landing/bath.webp", ratio: "1/1", caption: t("Deep clean of a bathroom before the family moved in."), verified: true, stars: 5, respect: 21 },
+  { id: "f5", name: "Salim Qureshi", trade: "Painter", area: "Juhu", h: 30, img: "/landing/paint.webp", ratio: "3/2", caption: t("Charcoal grey on the bedroom wall, two coats."), verified: false, stars: 0, respect: 12 },
 ];
 const livePosts = () => [
-  { id: "l1", name: "Ravi Kumar", trade: "Plumber", area: "Andheri West", h: 0, img: "/landing/sink.jpg", ratio: "4/3", caption: t("New washer and tap cartridge. Dry now."), verified: true, stars: 5, respect: 0 },
-  { id: "l2", name: "Arjun Patil", trade: "Electrician", area: "Andheri West", h: 0, img: "/landing/switch.jpg", ratio: "4/3", caption: t("Moved a switchboard to the new wall and earthed every socket."), verified: true, stars: 4, respect: 0 },
+  { id: "l1", name: "Ravi Kumar", trade: "Plumber", area: "Andheri West", h: 0, img: "/landing/sink.webp", ratio: "4/3", caption: t("New washer and tap cartridge. Dry now."), verified: true, stars: 5, respect: 0 },
+  { id: "l2", name: "Arjun Patil", trade: "Electrician", area: "Andheri West", h: 0, img: "/landing/switch.webp", ratio: "4/3", caption: t("Moved a switchboard to the new wall and earthed every socket."), verified: true, stars: 4, respect: 0 },
 ];
 const FEED_TRADES = ["Carpenter", "Plumber", "Electrician", "Painter", "Cleaner"];
 
@@ -790,7 +793,7 @@ function GigIdShowcase() {
                 <TransitionLink to="/id/suresh" className="link-sweep inline-flex items-center gap-1 text-sm font-medium">{t("View profile")} <ArrowRight className="size-4" /></TransitionLink>
               </div>
               <div className="mb-3 grid grid-cols-2 gap-2">
-                {["table", "shelf"].map((photo) => <img key={photo} className="aspect-[5/3] w-full rounded-xl object-cover" loading="lazy" src={`/landing/${photo}.jpg`} alt={photo === "table" ? t("Dining table") : t("Kitchen shelves, polished")} />)}
+                {["table", "shelf"].map((photo) => <img key={photo} className="aspect-[5/3] w-full rounded-xl object-cover" loading="lazy" src={`/landing/${photo}.webp`} alt={photo === "table" ? t("Dining table") : t("Kitchen shelves, polished")} />)}
               </div>
               <ol className="divide-y divide-line">
                 {history.map((h) => (

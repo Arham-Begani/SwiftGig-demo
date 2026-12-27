@@ -9,6 +9,7 @@ import { ContactButtons } from "../../components/contact";
 import { acceptJob, cancelJob, completeJob, conversationIdFor, isExpired, jobWorkerId, submitJob, withdrawJob } from "../../lib/api";
 import { getService, PAY_TYPES, urgencyLabel } from "../../lib/constants";
 import { formatDate, money, timeAgo, toDate } from "../../lib/format";
+import { usePageTitle } from "../../lib/title";
 import { Avatar, BackLink, Button, ButtonLink, Empty, Field, Input, Meta, Page, Panel, Placeholder, Rating, Sheet, StarInput, StatusText, Tag, Textarea, cx } from "../../components/ui";
 import { Price, Timeline, UrgentTag, isUrgent, placeOf } from "../../components/rows";
 import { PriceStub, Receipt, Stamp, Ticket, docketNo, jobStamp } from "../../components/brand";
@@ -22,6 +23,7 @@ export default function JobDetail() {
   const worker = useUserProfile(workerId);
   const customer = useUserProfile(job?.employerId);
   const [photo, setPhoto] = useState(null);
+  usePageTitle(job?.jobTitle);
   const fallback = me.role === "worker" ? "/" : "/jobs";
   // The exact address is private: only the customer and the worker on the job can read it.
   const canSeeAddress = Boolean(job && (job.employerId === me.uid || workerId === me.uid));
@@ -56,21 +58,21 @@ export default function JobDetail() {
   const justFinished = job.status === "completed" && Date.now() - (toDate(job.completedAt)?.getTime() || 0) < 60000;
 
   return (
-    <Page>
-      <BackLink fallback={fallback} className="mb-5" />
+    <Page className="max-lg:pb-20">
+      <BackLink fallback={fallback} className="mb-3 sm:mb-5" />
 
       <Ticket
         as="header"
-        className="mb-10"
+        className="mb-5 sm:mb-10"
         tone={isUrgent(job) && job.status === "open" && !expired ? "urgent" : undefined}
         stub={<PriceStub job={job} label={isAssigned ? t("You'll earn") : isOwner ? t("Your budget") : t("Pays")} />}
       >
-        <div className="relative px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7">
+        <div className="relative px-5 pb-4 pt-5 sm:px-7 sm:pb-6 sm:pt-7">
           <p className="docket-label flex items-center gap-2">
             <service.icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
             {t(service.label)} · {t("Posted {when}", { when: timeAgo(job.createdAt) })}
           </p>
-          <h1 className="mt-2 max-w-[18ch] font-display text-[38px] sm:text-[50px]">{job.jobTitle || t(service.label)}</h1>
+          <h1 className="mt-2 max-w-[18ch] font-display text-[34px] sm:text-[50px]">{job.jobTitle || t(service.label)}</h1>
           <p className="mt-2 text-[16px] text-ink-2">{placeOf(job) || t("Shared in chat")}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
             {expired ? <StatusText tone="neutral" label={t("Expired")} /> : <StatusText status={job.status} />}
@@ -251,6 +253,7 @@ function ActionPanel({ job, me, isOwner, isAssigned, expired, worker, autoDone, 
   const customerName = job.employerName || t("the customer");
   const workerName = job.workerName || t("Your worker");
   let content = null;
+  let bar = null; // the main button, always in reach above the tab bar on phones
 
   if (isOwner) {
     if (job.status === "open" && expired) {
@@ -274,9 +277,10 @@ function ActionPanel({ job, me, isOwner, isAssigned, expired, worker, autoDone, 
         </Box>
       );
     } else if (job.status === "submitted") {
+      bar = <Button size="lg" className="w-full" onClick={() => setSheet("confirm")}>{t("Confirm and pay")}</Button>;
       content = (
         <Box strong title={t("{name} says the job is done", { name: workerName })} body={t("Check the work, pay them, then confirm and leave a rating.")}>
-          <Button size="lg" className="w-full" onClick={() => setSheet("confirm")}>{t("Confirm and pay")}</Button>
+          <div className="hidden lg:block">{bar}</div>
           <ButtonLink to={`/messages/${conversationIdFor(me.uid, jobWorkerId(job))}`} variant="ghost" className="w-full">{t("Something's not right? Message them")}</ButtonLink>
         </Box>
       );
@@ -320,17 +324,22 @@ function ActionPanel({ job, me, isOwner, isAssigned, expired, worker, autoDone, 
       content = <Box title={t("{name} cancelled this job", { name: customerName })} body={t("Sorry about that. There are more jobs waiting for you.")} ><ButtonLink to="/" variant="secondary" className="w-full">{t("Find another job")}</ButtonLink></Box>;
     }
   } else if (job.status === "open" && !expired) {
+    if (me.role === "worker") {
+      bar = (
+        <Button
+          size="lg"
+          className="w-full"
+          loading={busy}
+          onClick={() => run(() => acceptJob(job, me), t("The job is yours. Message {name} to agree a time.", { name: customerName }))}
+        >
+          {t("Accept job")} · {money(job.price)}{PAY_TYPES[job.paymentType]?.suffix ? t(PAY_TYPES[job.paymentType].suffix) : ""}
+        </Button>
+      );
+    }
     content =
       me.role === "worker" ? (
         <Box strong title={t("Interested?")} body={t("If you accept, the job is yours and you can message the customer straight away.")}>
-          <Button
-            size="lg"
-            className="w-full"
-            loading={busy}
-            onClick={() => run(() => acceptJob(job, me), t("The job is yours. Message {name} to agree a time.", { name: customerName }))}
-          >
-            {t("Accept job")} · {money(job.price)}{PAY_TYPES[job.paymentType]?.suffix ? t(PAY_TYPES[job.paymentType].suffix) : ""}
-          </Button>
+          <div className="hidden lg:block">{bar}</div>
         </Box>
       ) : (
         <Box title={t("Open job")} body={t("Switch to work mode in your profile to accept jobs.")} />
@@ -344,6 +353,9 @@ function ActionPanel({ job, me, isOwner, isAssigned, expired, worker, autoDone, 
   return (
     <>
       {content}
+      {bar && (
+        <div className="fixed inset-x-0 bottom-[calc(69px+env(safe-area-inset-bottom))] z-20 border-t border-line bg-paper px-4 py-2.5 sm:px-6 lg:hidden">{bar}</div>
+      )}
 
       <DoneSheet open={sheet === "done"} onClose={close} busy={busy} customerName={customerName} onSubmit={(note) => run(() => submitJob(job, me, note), t("Marked as done. We've asked {name} to confirm.", { name: customerName }))} />
       <ConfirmSheet open={sheet === "confirm"} onClose={close} busy={busy} job={job} worker={worker} onSubmit={(data) => run(() => completeJob(job, me, data), t("Done. Thanks for leaving a rating."))} />
@@ -382,7 +394,7 @@ function Box({ title, body, strong, children }) {
     <Panel className={cx("p-4", strong && "border-ink")}>
       <p className="text-[17px] font-semibold leading-snug">{title}</p>
       {body && <p className="mt-1 text-[15px] text-ink-2">{body}</p>}
-      {children && <div className="mt-4 space-y-2">{children}</div>}
+      {children && <div className="mt-4 space-y-2 max-lg:has-[>:only-child.hidden]:hidden">{children}</div>}
     </Panel>
   );
 }

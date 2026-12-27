@@ -3,6 +3,8 @@
 See README.md for the product overview, data model and job lifecycle.
 
 ## Layout
+- `frontend/src/Root.jsx` — decides what loads first. Signed-out visitors get the landing page **without Firebase**; the app (`AccountApp.jsx`) loads in the background or when they go anywhere else. Nothing the landing page imports may import `firebase` (use `lib/session.js`, not `AuthContext`). `vite.config.js` has a small plugin that preloads the right chunks.
+- `frontend/src/lib/pages.js` — every lazy page; add new pages here so tabs can preload them.
 - `frontend/src/lib/` — `firebase.js` (init + emulator switch), `api.js` (**all writes**), `queries.js` (live read hooks), `constants.js` (services catalog, statuses), `match.js` (job matching & earnings), `format.js`
 - `frontend/src/components/ui.jsx` — design-system primitives (Button, Panel, Sheet, Tabs, Choice, Chip, Field, StatusText…); `rows.jsx` — job/worker list rows and the job timeline. Colours come from tokens in `index.css` (`bg-paper`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `accent`…), which also handle dark mode.
 - `frontend/src/pages/{auth,worker,customer,shared,world}` — screens. `App.jsx` routes `/` by role; workers also get `/my-work`, customers `/jobs`, `/post`. Everyone gets Gig World (`/world`, `/world?tab=workers`; workers post at `/world/new`).
@@ -29,6 +31,9 @@ See README.md for the product overview, data model and job lifecycle.
 
 ## Conventions
 - Mobile first (test at 360–375px). Workers' primary action must be reachable without scrolling.
+- Fonts are small subsets we host ourselves (`src/fonts/`, built by `scripts/build-fonts.sh`), not Google Fonts. If you need a character that isn't in the subset, rebuild them.
+- Live lists take a cache key (`useLiveQuery(…, deps, key)`), so going back to a tab shows the last result at once instead of a placeholder. The cache is memory only and is cleared when the signed-in user changes.
+- Workers' and customers' main action on a job stays pinned to the bottom on phones. `/post` and `/world/new` hide the tab bar.
 - Cheap phones and 2G are the target: no `backdrop-blur`, lazy-load heavy code (`firebase/storage` via `getStorageLazy()`, the QR generator), feeds paginate, photos are compressed in the browser and shown as 480px thumbnails, and data saver (`useDataSaver`) hides photos until tapped. `public/sw.js` caches the shell, hashed assets and work photos — bump its `VERSION` if you change caching.
 - Stored role values: `worker`, `customer` (legacy `employer` = customer). Worker on a job: `workerId` (legacy `acceptedBy`).
 - No secrets in the repo: `.env` files and service-account keys are git-ignored.

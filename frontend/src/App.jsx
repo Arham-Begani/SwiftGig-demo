@@ -1,32 +1,34 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
-import { maybeSignedIn, useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/AuthContext";
 import { FullScreenLoader, Spinner } from "./components/ui";
 import AppShell from "./components/AppShell";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import Onboarding from "./pages/auth/Onboarding";
-import { isNativeApp } from "./lib/native";
+import { appMode, maybeSignedIn } from "./lib/session";
 import NotFound from "./pages/shared/NotFound";
+import { pages } from "./lib/pages";
+import { PageBoundary } from "./components/LoadFailed";
 import { clearDestination, pendingDestination, rememberDestination } from "./lib/redirect";
 
-const WorkerJobs = lazy(() => import("./pages/worker/Jobs"));
-const MyWork = lazy(() => import("./pages/worker/MyWork"));
-const CustomerHome = lazy(() => import("./pages/customer/Home"));
-const MyJobs = lazy(() => import("./pages/customer/MyJobs"));
-const PostJob = lazy(() => import("./pages/customer/PostJob"));
-const GigWorld = lazy(() => import("./pages/world/GigWorld"));
-const NewPost = lazy(() => import("./pages/world/NewPost"));
-const JobDetail = lazy(() => import("./pages/shared/JobDetail"));
-const Messages = lazy(() => import("./pages/shared/Messages"));
-const Profile = lazy(() => import("./pages/shared/Profile"));
-const GigId = lazy(() => import("./pages/shared/GigId"));
-const Landing = lazy(() => import("./pages/Landing"));
-const Welcome = lazy(() => import("./pages/auth/Welcome"));
-const Notifications = lazy(() => import("./pages/shared/Notifications"));
-const Help = lazy(() => import("./pages/shared/Help"));
-const Privacy = lazy(() => import("./pages/shared/Privacy"));
-const DeleteAccountPage = lazy(() => import("./pages/shared/DeleteAccountPage"));
+const WorkerJobs = lazy(pages.workerJobs);
+const MyWork = lazy(pages.myWork);
+const CustomerHome = lazy(pages.customerHome);
+const MyJobs = lazy(pages.myJobs);
+const PostJob = lazy(pages.postJob);
+const GigWorld = lazy(pages.gigWorld);
+const NewPost = lazy(pages.newPost);
+const JobDetail = lazy(pages.jobDetail);
+const Messages = lazy(pages.messages);
+const Profile = lazy(pages.profile);
+const GigId = lazy(pages.gigId);
+const Landing = lazy(pages.landing);
+const Welcome = lazy(pages.welcome);
+const Notifications = lazy(pages.notifications);
+const Help = lazy(pages.help);
+const Privacy = lazy(pages.privacy);
+const DeleteAccountPage = lazy(pages.deleteAccount);
 
 function RequireAuth({ children }) {
   const { me, authUser, needsOnboarding, signedOutOnPurpose } = useAuth();
@@ -50,28 +52,23 @@ function RequireAuth({ children }) {
 
 /** Wraps a lazy page so each route shows a quiet loader while its code downloads. */
 const page = (el) => (
-  <Suspense
-    fallback={
-      <div className="flex min-h-[50dvh] items-center justify-center">
-        <Spinner />
-      </div>
-    }
-  >
-    {el}
-  </Suspense>
+  <PageBoundary>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50dvh] items-center justify-center">
+          <Spinner />
+        </div>
+      }
+    >
+      {el}
+    </Suspense>
+  </PageBoundary>
 );
 
 function ByRole({ worker, customer }) {
   const { me } = useAuth();
   return me.role === "worker" ? worker : customer;
 }
-
-// Running as an app: the Android build, or the web app installed to the home screen.
-const appMode =
-  isNativeApp || (typeof window !== "undefined" && !!window.matchMedia?.("(display-mode: standalone)").matches);
-
-// Start downloading the landing page right away for web visitors at "/", instead of after sign-in is checked.
-if (!appMode && typeof window !== "undefined" && window.location.pathname === "/") import("./pages/Landing");
 
 export default function App() {
   const { loading, authUser, needsOnboarding, leaving, signedOutOnPurpose } = useAuth();

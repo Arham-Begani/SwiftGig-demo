@@ -7,7 +7,7 @@ import { SERVICES, getService, serviceLabel } from "../../lib/constants";
 import { formatDate } from "../../lib/format";
 import { Avatar, Button, ButtonLink, Chip, Empty, Page, Placeholder, Spinner, Tabs, cx } from "../../components/ui";
 import { Stamp } from "../../components/brand";
-import { DataSaverToggle, OfflineBanner, PostCard, PostViewer } from "../../components/gigworld";
+import { DataSaverToggle, PostCard, PostViewer } from "../../components/gigworld";
 import { t } from "../../i18n";
 
 const WorkersDirectory = lazy(() => import("./WorkersDirectory"));
@@ -43,6 +43,8 @@ export default function GigWorld() {
     return [...new Set([...mine, ...rest])];
   }, [me.skills]);
 
+  const heading =
+    tab === "workers" ? (me.city ? t("Workers in {city}", { city: me.city }) : t("Workers near you")) : isWorker ? t("Show your work.") : t("Recent work");
   const filtered = trade || nearMe || verifiedOnly;
   const clear = () => {
     setTrade("");
@@ -51,8 +53,8 @@ export default function GigWorld() {
   };
   const scopeChips = (
     <>
-      {me.city && <Chip on={nearMe} onClick={() => setNearMe((v) => !v)}>{t("In {city}", { city: me.city })}</Chip>}
-      <Chip on={verifiedOnly} onClick={() => setVerifiedOnly((v) => !v)}>{t("Verified only")}</Chip>
+      {me.city && <Chip on={nearMe} className="!px-3" onClick={() => setNearMe((v) => !v)}>{t("In {city}", { city: me.city })}</Chip>}
+      <Chip on={verifiedOnly} className="!px-3" onClick={() => setVerifiedOnly((v) => !v)}>{t("Verified only")}</Chip>
     </>
   );
 
@@ -74,7 +76,7 @@ export default function GigWorld() {
           {t("Work photos")} · {formatDate(new Date(), { day: "numeric", month: "short" })}
           {me.city ? ` · ${me.city}` : ""}
         </p>
-        <h1 className="mt-1.5 font-display text-[40px] sm:text-[60px]">{t("Show your work.")}</h1>
+        <h1 className="mt-1.5 font-display text-[40px] sm:text-[60px]">{heading}</h1>
         <p className="mt-1.5 hidden max-w-xl text-muted sm:block">
           {t("Real jobs by real workers. A green tick means the job was done and paid for through Saarthi — it can't be faked.")}
         </p>
@@ -97,7 +99,6 @@ export default function GigWorld() {
       ) : (
         <div className="lg:grid lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:gap-10">
           <div className="min-w-0">
-            <OfflineBanner />
             {isWorker && <ShareYourWork me={me} />}
 
             {/* Phone & tablet filters; on desktop they move to the side rail. */}

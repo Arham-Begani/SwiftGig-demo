@@ -857,4 +857,13 @@ export default {
   "{name}'s work profile": "{name} வேலைப் பக்கம்",
   "{n} like": "{n} விருப்பம்",
   "{n} likes": "{n} விருப்பங்கள்",
+  "Message not sent. Try again.": "செய்தி செல்லவில்லை. மீண்டும் முயலவும்.",
+  "Photo couldn't be sent.": "படத்தை அனுப்ப முடியவில்லை.",
+  "Recent work": "சமீபத்திய வேலை",
+  "Shown to customers when they pay you, so they can pay in one tap.": "பணம் கொடுக்கும்போது வாடிக்கையாளர்களுக்குத் தெரியும், ஒரே தட்டலில் பணம் செலுத்தலாம்.",
+  "Skip to content": "நேராக முக்கியப் பகுதிக்குச் செல்",
+  "Start over": "புதிதாகத் தொடங்கு",
+  "This page didn't load": "இந்தப் பக்கம் திறக்கவில்லை",
+  "View job": "வேலையைப் பார்",
+  "We kept what you wrote last time.": "சென்ற முறை நீங்கள் எழுதியதை வைத்திருக்கிறோம்.",
 };

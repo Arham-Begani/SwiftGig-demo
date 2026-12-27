@@ -111,4 +111,21 @@ export function I18nProvider({ children }) {
   );
 }
 
+const CHOSEN_KEY = "sg-lang-chosen";
+/** Was a language picked by hand in this visit? Then it wins over the one saved on the profile. */
+export function languageChosenNow() {
+  try {
+    return sessionStorage.getItem(CHOSEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function rememberLanguageChoice() {
+  try {
+    sessionStorage.setItem(CHOSEN_KEY, "1");
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export const useI18n = () => useContext(I18nContext);

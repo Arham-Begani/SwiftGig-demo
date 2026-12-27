@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Copy, Flag, ImageOff, MoreHorizontal, Share2, Star, ThumbsUp, Trash2, WifiOff } from "lucide-react";
+import { Check, Copy, Flag, ImageOff, MoreHorizontal, Share2, Star, ThumbsUp, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { deletePost, ensureConversation, reportPost, setRespect } from "../lib/api";
@@ -12,72 +12,8 @@ import { PUBLIC_ORIGIN, canShare, shareLink } from "../lib/native";
 import { Avatar, Button, Sheet, cx } from "./ui";
 import { docketNo } from "./brand";
 import { WhatsAppMark } from "./contact";
-
-/* ---------------------------------------------------------------------------
- * Network awareness: data saver + offline.
- * ------------------------------------------------------------------------ */
-
-const SAVER_KEY = "sg-datasaver";
-function slowConnection() {
-  const c = typeof navigator !== "undefined" ? navigator.connection : null;
-  return !!c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""));
-}
-let saverListeners = new Set();
-function readSaver() {
-  try {
-    const v = localStorage.getItem(SAVER_KEY);
-    if (v === "on") return true;
-    if (v === "off") return false;
-  } catch {
-    /* storage unavailable */
-  }
-  return slowConnection();
-}
-
-/** Data saver: photos load only when tapped. On by default on 2G / "save data" connections. */
-export function useDataSaver() {
-  const on = useSyncExternalStore(
-    (cb) => {
-      saverListeners.add(cb);
-      return () => saverListeners.delete(cb);
-    },
-    readSaver
-  );
-  const set = (v) => {
-    try {
-      localStorage.setItem(SAVER_KEY, v ? "on" : "off");
-    } catch {
-      /* storage unavailable */
-    }
-    saverListeners.forEach((l) => l());
-  };
-  return [on, set];
-}
-
-export function useOnline() {
-  return useSyncExternalStore(
-    (cb) => {
-      window.addEventListener("online", cb);
-      window.addEventListener("offline", cb);
-      return () => {
-        window.removeEventListener("online", cb);
-        window.removeEventListener("offline", cb);
-      };
-    },
-    () => navigator.onLine
-  );
-}
-
-export function OfflineBanner() {
-  const online = useOnline();
-  if (online) return null;
-  return (
-    <div role="status" className="mb-4 flex items-center gap-2.5 rounded-2xl bg-warn-wash px-4 py-3 text-sm text-ink">
-      <WifiOff className="size-4 shrink-0 text-warn" />
-      {t("You're offline. Showing what was saved on this phone.")}
-    </div>
-  );
-}
+import { useDataSaver } from "../lib/network";
+import QrCode from "./QrCode";
 
 /* ---------------------------------------------------------------------------
  * Photos
@@ -430,32 +366,6 @@ export function ShareSheet({ open, onClose, workerId, name, mine }) {
         <p className="mt-2 text-[13px] text-muted">{t("Anyone can open it — no app or account needed.")}</p>
       </div>
     </Sheet>
-  );
-}
-
-/** QR code drawn as an SVG. The generator is loaded only when a QR is shown. */
-export function QrCode({ value, size = 196 }) {
-  const [svg, setSvg] = useState("");
-  useEffect(() => {
-    let alive = true;
-    import("qrcode-generator").then(({ default: qrcode }) => {
-      const qr = qrcode(0, "M");
-      qr.addData(value);
-      qr.make();
-      if (alive) setSvg(qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }));
-    });
-    return () => {
-      alive = false;
-    };
-  }, [value]);
-  return (
-    <div
-      className="mx-auto rounded-2xl border border-line bg-white p-3 shadow-card [&_svg]:size-full"
-      style={{ width: size, height: size }}
-      role="img"
-      aria-label={t("QR code for {url}", { url: value })}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
   );
 }
 

@@ -1,13 +1,18 @@
 import { t, tn } from "../i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Briefcase, Camera, ChevronsUpDown, ClipboardList, Globe, Home, IdCard, MessageSquare, UserRound, Wallet, Plus } from "lucide-react";
+import { WifiOff, Bell, Briefcase, Camera, ChevronsUpDown, ClipboardList, Globe, Home, IdCard, MessageSquare, UserRound, Wallet, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useConversations, useNotifications } from "../lib/queries";
 import { isUnread, saveProfile } from "../lib/api";
 import { Avatar, Switch, Wordmark, cx } from "./ui";
 import { docketNo } from "./brand";
-import { LanguageSelect, LanguageSync } from "./LanguagePicker";
+import { LanguageSelect } from "./LanguagePicker";
+import LanguageSync from "./LanguageSync";
+import { whenIdle } from "../lib/loadApp";
+import { useOnline } from "../lib/network";
+import { preloadPages } from "../lib/pages";
+import { usePageTitle } from "../lib/title";
 
 const NAV = {
   worker: [
@@ -26,6 +31,33 @@ const NAV = {
   ],
 };
 
+/** The browser tab's name. Pages about one job or person set their own. */
+function pageName(path, isWorker) {
+  const names = {
+    "/": isWorker ? t("Jobs") : t("Home"),
+    "/my-work": t("My work"),
+    "/jobs": t("My jobs"),
+    "/post": t("Post a job"),
+    "/world": t("Work photos"),
+    "/world/new": t("Post work"),
+    "/notifications": t("Notifications"),
+    "/profile": t("Profile"),
+    "/help": t("Help"),
+  };
+  return names[path] || (path.startsWith("/messages") ? t("Messages") : "");
+}
+
+function OfflineBar() {
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <div role="status" className="flex items-center justify-center gap-2 bg-warn-wash px-4 py-2 text-center text-sm text-ink">
+      <WifiOff className="size-4 shrink-0 text-warn" />
+      {t("You're offline. Showing what was saved on this phone.")}
+    </div>
+  );
+}
+
 export default function AppShell() {
   const { me } = useAuth();
   const navigate = useNavigate();
@@ -39,12 +71,14 @@ export default function AppShell() {
   const unreadNotifs = useMemo(() => notifications.data.filter((n) => !n.read).length, [notifications.data]);
   const badges = { messages: unreadMessages };
 
-  // A chat thread on a phone gets the whole screen.
+  // On a phone, a chat gets the whole screen, and a form gives its own button the tab bar's place.
   const immersive = /^\/messages\/.+/.test(location.pathname);
+  const composing = location.pathname === "/post" || location.pathname === "/world/new";
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+  usePageTitle(pageName(location.pathname, isWorker));
+
+  // Get the other tabs' code ready while the phone has nothing else to do.
+  useEffect(() => whenIdle(() => preloadPages(me.role), 1200), [me.role]);
 
   const primary = isWorker
     ? { to: "/world/new", label: t("Post work"), icon: Camera }
@@ -52,6 +86,9 @@ export default function AppShell() {
 
   return (
     <div className="min-h-dvh">
+      <a href="#main" className="sr-only z-[70] rounded-xl bg-ink px-4 py-3 text-on-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+        {t("Skip to content")}
+      </a>
       {/* --------------------- Desktop: sidebar, like a workbench --------------------- */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-rail lg:flex" aria-label={t("Main")}>
         <div className="flex h-16 shrink-0 items-center px-5">
@@ -90,10 +127,10 @@ export default function AppShell() {
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {isWorker ? (
               <AvailabilityToggle me={me} />
-            ) : (
+            ) : composing ? null : (
               <button
                 onClick={() => navigate("/post")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-sm font-medium text-on-ink shadow-card transition-colors hover:bg-ink/88"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4 text-sm font-medium text-on-ink shadow-card transition-colors hover:bg-ink/88"
               >
                 <Plus className="size-4" /> {t("Post a job")}
               </button>
@@ -101,7 +138,7 @@ export default function AppShell() {
             <Link
               to="/notifications"
               aria-label={unreadNotifs ? t("Notifications, {n} unread", { n: unreadNotifs }) : t("Notifications")}
-              className="relative inline-flex size-10 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              className="relative inline-flex size-11 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-hover hover:text-ink"
             >
               <Bell className="size-5" strokeWidth={1.75} />
               {unreadNotifs ? <span className="absolute right-2 top-2 size-2 rounded-full bg-accent-fill ring-2 ring-paper" /> : null}
@@ -112,27 +149,28 @@ export default function AppShell() {
 
       <LanguageSync />
       {/* ------------------------------ Content ------------------------------ */}
-      <main className={cx("lg:pl-[264px]", immersive ? "" : "pb-24 lg:pb-0")}>
+      <main id="main" tabIndex={-1} className={cx("outline-none lg:pl-[264px]", !immersive && !composing && "pb-24 lg:pb-0")}>
+        <OfflineBar />
         <Outlet />
       </main>
 
       {/* ---------------------------- Bottom tabs ---------------------------- */}
-      {!immersive && (
+      {!immersive && !composing && (
         <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-safe lg:hidden" aria-label={t("Main")}>
-          <div className="mx-auto flex h-[68px] max-w-lg px-1">
+          <div className="mx-auto flex h-[68px] max-w-lg px-0.5">
             {nav.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                className={({ isActive }) => cx("relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] transition-colors", isActive ? "font-semibold text-ink" : "text-muted")}
+                className={({ isActive }) => cx("relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-tight transition-colors", isActive ? "font-semibold text-ink" : "text-muted")}
               >
                 {({ isActive }) => (
                   <>
                     <span className={cx("flex h-8 w-14 items-center justify-center rounded-full transition-colors", isActive && "bg-sunken")}>
                       <item.icon className="size-[21px]" strokeWidth={isActive ? 2.1 : 1.6} />
                     </span>
-                    {t(item.label)}
+                    <span className="max-w-full truncate tracking-[-0.01em]">{t(item.label)}</span>
                     {item.badge && badges[item.badge] ? (
                       <span className="num absolute left-1/2 top-1.5 ml-2.5 min-w-[18px] rounded-full bg-accent-fill px-1 text-center text-[10px] font-semibold leading-[18px] text-white ring-2 ring-surface">{badges[item.badge]}</span>
                     ) : null}

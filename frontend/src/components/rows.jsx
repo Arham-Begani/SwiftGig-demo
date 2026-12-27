@@ -23,7 +23,7 @@ export function Price({ job, className }) {
   return (
     <span className={cx("num whitespace-nowrap font-semibold", className)}>
       {money(job?.price)}
-      {suffix && <span className="font-normal text-muted">{suffix}</span>}
+      {suffix && <span className="font-normal text-muted">{t(suffix)}</span>}
     </span>
   );
 }
@@ -40,22 +40,26 @@ export function OpenJobRow({ job, me }) {
   return (
     <Link to={`/jobs/${job.id}`} className="group block px-4 py-4 transition-colors hover:bg-hover sm:px-5">
       <div className="flex items-start justify-between gap-4">
-        <h3 className="min-w-0 text-[16px] font-medium leading-snug group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4">
-          {job.jobTitle || serviceLabel(job.service)}
-        </h3>
-        <div className="text-right">
+        <div className="min-w-0">
+          <h3 className="text-[16px] font-medium leading-snug group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4">
+            {job.jobTitle || serviceLabel(job.service)}
+          </h3>
+          <p className="mt-1 text-[13px] text-muted">
+            {serviceLabel(job.service)} · {placeOf(job) || t("Area shared after accepting")}{"\u00a0"}· <span className="whitespace-nowrap">{timeAgo(job.createdAt)}</span>
+          </p>
+        </div>
+        <div className="shrink-0 text-right">
           <Price job={job} className="text-[17px]" />
+          <p className="mt-0.5 font-mono text-[11px] text-muted">{t("No.")} {docketNo(job.id)}</p>
         </div>
       </div>
-      <p className="mt-1 text-[13px] text-muted">
-        {serviceLabel(job.service)} · {placeOf(job) || t("Area shared after accepting")} · {timeAgo(job.createdAt)}
-      </p>
       {job.description && <p className="mt-1.5 line-clamp-1 text-sm text-ink-2">{job.description}</p>}
-      <div className="mt-2 flex items-center gap-1.5">
-        {invited && <Tag tone="accent">{t("Asked for you")}</Tag>}
-        {isUrgent(job) && <UrgentTag />}
-        <span className="ml-auto font-mono text-[11px] text-muted">{t("No.")} {docketNo(job.id)}</span>
-      </div>
+      {(invited || isUrgent(job)) && (
+        <div className="mt-2 flex items-center gap-1.5">
+          {invited && <Tag tone="accent">{t("Asked for you")}</Tag>}
+          {isUrgent(job) && <UrgentTag />}
+        </div>
+      )}
     </Link>
   );
 }
@@ -98,7 +102,7 @@ export function WorkerRow({ worker }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-4">
           <p className="truncate text-[16px] font-medium">{worker.name}</p>
-          {worker.rate ? <span className="num whitespace-nowrap text-sm font-medium">{money(worker.rate)}<span className="font-normal text-muted">/hr</span></span> : null}
+          {worker.rate ? <span className="num whitespace-nowrap text-sm font-medium">{money(worker.rate)}<span className="font-normal text-muted">{t("/hr")}</span></span> : null}
         </div>
         <p className="truncate text-[13px] text-muted">
           {skills.slice(0, 3).join(", ") || t("No skills listed")}
@@ -189,7 +193,7 @@ function MiniStub({ job }) {
     <div className="flex h-full flex-col justify-center px-4 py-3">
       <p className="font-display text-[22px] leading-none">
         {money(job.price)}
-        {suffix && <span className="font-sans text-[12px] font-normal text-muted">{suffix}</span>}
+        {suffix && <span className="font-sans text-[12px] font-normal text-muted">{t(suffix)}</span>}
       </p>
       <p className="mt-1.5 font-mono text-[11px] text-muted">{t("No.")} {docketNo(job.id)}</p>
     </div>

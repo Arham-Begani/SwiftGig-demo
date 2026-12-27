@@ -19,7 +19,7 @@ function useMerged(a, b, sortField) {
 }
 
 export function useOpenJobs(enabled = true) {
-  const res = useLiveQuery(() => (enabled ? query(collection(db, "jobs"), where("status", "==", "open"), limit(300)) : null), [enabled]);
+  const res = useLiveQuery(() => (enabled ? query(collection(db, "jobs"), where("status", "==", "open"), limit(300)) : null), [enabled], enabled && "open-jobs");
   return useMemo(
     () => ({ ...res, data: res.data.filter((j) => !isExpired(j)).sort(byNewest("createdAt")) }),
     [res]
@@ -28,8 +28,8 @@ export function useOpenJobs(enabled = true) {
 
 /** Jobs a worker has taken (new `workerId` field + legacy `acceptedBy`). */
 export function useWorkerJobs(uid) {
-  const a = useLiveQuery(() => (uid ? query(collection(db, "jobs"), where("workerId", "==", uid)) : null), [uid]);
-  const b = useLiveQuery(() => (uid ? query(collection(db, "jobs"), where("acceptedBy", "==", uid)) : null), [uid]);
+  const a = useLiveQuery(() => (uid ? query(collection(db, "jobs"), where("workerId", "==", uid)) : null), [uid], uid && `jobs-worker-${uid}`);
+  const b = useLiveQuery(() => (uid ? query(collection(db, "jobs"), where("acceptedBy", "==", uid)) : null), [uid], uid && `jobs-accepted-${uid}`);
   const merged = useMerged(a, b, "acceptedAt");
   // Withdrawn jobs keep neither field, but stale cache can briefly include them — filter defensively.
   return useMemo(
@@ -39,32 +39,32 @@ export function useWorkerJobs(uid) {
 }
 
 export function useCustomerJobs(uid) {
-  const res = useLiveQuery(() => (uid ? query(collection(db, "jobs"), where("employerId", "==", uid)) : null), [uid]);
+  const res = useLiveQuery(() => (uid ? query(collection(db, "jobs"), where("employerId", "==", uid)) : null), [uid], uid && `jobs-customer-${uid}`);
   return useMemo(() => ({ ...res, data: [...res.data].sort(byNewest("createdAt")) }), [res]);
 }
 
 export function useJob(id) {
-  return useLiveDoc(() => (id ? doc(db, "jobs", id) : null), [id]);
+  return useLiveDoc(() => (id ? doc(db, "jobs", id) : null), [id], id && `job-${id}`);
 }
 
 export function useUserProfile(uid) {
-  const res = useLiveDoc(() => (uid ? doc(db, "users", uid) : null), [uid]);
+  const res = useLiveDoc(() => (uid ? doc(db, "users", uid) : null), [uid], uid && `user-${uid}`);
   return useMemo(() => ({ ...res, data: res.data ? normalizeUser(res.data.id, res.data) : null }), [res]);
 }
 
 export function useWorkers() {
-  const res = useLiveQuery(() => query(collection(db, "users"), where("role", "==", "worker"), limit(300)), []);
+  const res = useLiveQuery(() => query(collection(db, "users"), where("role", "==", "worker"), limit(300)), [], "workers");
   return useMemo(() => ({ ...res, data: res.data.map((d) => normalizeUser(d.id, d)) }), [res]);
 }
 
 export function useReviews(workerId) {
-  const res = useLiveQuery(() => (workerId ? query(collection(db, "reviews"), where("workerId", "==", workerId), limit(100)) : null), [workerId]);
+  const res = useLiveQuery(() => (workerId ? query(collection(db, "reviews"), where("workerId", "==", workerId), limit(100)) : null), [workerId], workerId && `reviews-${workerId}`);
   return useMemo(() => ({ ...res, data: [...res.data].sort(byNewest("createdAt")) }), [res]);
 }
 
 /** A worker's Gig World posts, newest first. Publicly readable. */
 export function useWorkerPosts(workerId) {
-  const res = useLiveQuery(() => (workerId ? query(collection(db, "work_updates"), where("workerId", "==", workerId), limit(60)) : null), [workerId]);
+  const res = useLiveQuery(() => (workerId ? query(collection(db, "work_updates"), where("workerId", "==", workerId), limit(60)) : null), [workerId], workerId && `posts-${workerId}`);
   return useMemo(() => ({ ...res, data: res.data.filter((p) => p.imageUrl).map(normalizePost).sort(byNewest("timestamp")) }), [res]);
 }
 
@@ -118,20 +118,28 @@ export function useJobAddress(jobId) {
  * Gig World feed: newest posts first, a page at a time (keeps data use low on slow networks).
  * Filters by trade and/or city use composite indexes (firestore.indexes.json).
  */
+const feedCache = new Map(); // filter → what was on screen, so coming back doesn't start over
+const FEED_FRESH_MS = 2 * 60 * 1000;
+/** Call after adding a post, so it shows up when the feed opens. */
+export const clearFeedCache = () => feedCache.clear();
+
 export function useFeed({ trade = "", cityKey = "" } = {}, pageSize = 12) {
-  const [state, setState] = useState({ items: [], loading: true, more: false, done: false, error: null });
+  const key = `${trade}|${cityKey}`;
+  const [state, setState] = useState(() => {
+    const kept = feedCache.get(key);
+    return { items: kept?.items || [], loading: !kept, more: false, done: kept?.done || false, error: null };
+  });
   const cursor = useRef(null);
   const busy = useRef(false);
   const generation = useRef(0); // bumps on every filter change / refresh
-  const key = `${trade}|${cityKey}`;
 
   const load = useCallback(
-    async (reset) => {
+    async (reset, keepItems = false) => {
       // A fresh load always wins; "show more" waits its turn.
       if (!reset && busy.current) return;
       const gen = reset ? ++generation.current : generation.current;
       busy.current = true;
-      setState((s) => ({ ...s, loading: reset, more: !reset, error: null, ...(reset ? { items: [], done: false } : {}) }));
+      if (!keepItems) setState((s) => ({ ...s, loading: reset, more: !reset, error: null, ...(reset ? { items: [], done: false } : {}) }));
       if (reset) cursor.current = null;
       try {
         const parts = [collection(db, "work_updates")];
@@ -144,10 +152,16 @@ export function useFeed({ trade = "", cityKey = "" } = {}, pageSize = 12) {
         if (gen !== generation.current) return; // filters changed while this was on its way — drop it
         cursor.current = snap.docs.at(-1) || cursor.current;
         const page = snap.docs.map((d) => normalizePost({ id: d.id, ...d.data() })).filter((p) => p.full);
-        setState((s) => ({ ...s, items: reset ? page : [...s.items, ...page], loading: false, more: false, done: snap.docs.length < pageSize }));
+        const done = snap.docs.length < pageSize;
+        setState((s) => {
+          const items = reset ? page : [...s.items, ...page];
+          feedCache.set(key, { items, done, cursor: cursor.current, at: Date.now() });
+          return { ...s, items, loading: false, more: false, done };
+        });
       } catch (error) {
         if (gen !== generation.current) return;
         console.error("Feed failed", error);
+        if (keepItems) return;
         setState((s) => ({ ...s, loading: false, more: false, error }));
       } finally {
         if (gen === generation.current) busy.current = false;
@@ -158,11 +172,30 @@ export function useFeed({ trade = "", cityKey = "" } = {}, pageSize = 12) {
   );
 
   useEffect(() => {
-    load(true);
-  }, [load]);
+    const kept = feedCache.get(key);
+    if (!kept) {
+      load(true);
+      return;
+    }
+    generation.current++;
+    busy.current = false;
+    cursor.current = kept.cursor;
+    setState({ items: kept.items, loading: false, more: false, done: kept.done, error: null });
+    if (Date.now() - kept.at > FEED_FRESH_MS) load(true, true);
+  }, [load, key]);
 
-  const patch = useCallback((id, fn) => setState((s) => ({ ...s, items: s.items.map((p) => (p.id === id ? fn(p) : p)) })), []);
-  const remove = useCallback((id) => setState((s) => ({ ...s, items: s.items.filter((p) => p.id !== id) })), []);
+  const edit = useCallback(
+    (change) =>
+      setState((s) => {
+        const items = change(s.items);
+        const kept = feedCache.get(key);
+        if (kept) feedCache.set(key, { ...kept, items });
+        return { ...s, items };
+      }),
+    [key]
+  );
+  const patch = useCallback((id, fn) => edit((items) => items.map((p) => (p.id === id ? fn(p) : p))), [edit]);
+  const remove = useCallback((id) => edit((items) => items.filter((p) => p.id !== id)), [edit]);
   return { ...state, loadMore: () => load(false), refresh: () => load(true), patch, remove };
 }
 
@@ -195,8 +228,8 @@ export function useMyRespects(uid, postIds) {
 }
 
 export function useConversations(uid) {
-  const a = useLiveQuery(() => (uid ? query(collection(db, "conversations"), where("employerId", "==", uid)) : null), [uid]);
-  const b = useLiveQuery(() => (uid ? query(collection(db, "conversations"), where("workerId", "==", uid)) : null), [uid]);
+  const a = useLiveQuery(() => (uid ? query(collection(db, "conversations"), where("employerId", "==", uid)) : null), [uid], uid && `chats-customer-${uid}`);
+  const b = useLiveQuery(() => (uid ? query(collection(db, "conversations"), where("workerId", "==", uid)) : null), [uid], uid && `chats-worker-${uid}`);
   const merged = useMerged(a, b);
   return useMemo(() => {
     const data = [...merged.data].sort(
@@ -209,11 +242,12 @@ export function useConversations(uid) {
 export function useMessages(conversationId) {
   return useLiveQuery(
     () => (conversationId ? query(collection(db, "conversations", conversationId, "messages"), orderBy("timestamp", "asc"), limitToLast(300)) : null),
-    [conversationId]
+    [conversationId],
+    conversationId && `messages-${conversationId}`
   );
 }
 
 export function useNotifications(uid) {
-  const res = useLiveQuery(() => (uid ? query(collection(db, "notifications"), where("userId", "==", uid), limit(200)) : null), [uid]);
+  const res = useLiveQuery(() => (uid ? query(collection(db, "notifications"), where("userId", "==", uid), limit(200)) : null), [uid], uid && `notifications-${uid}`);
   return useMemo(() => ({ ...res, data: [...res.data].sort(byNewest("createdAt")) }), [res]);
 }
